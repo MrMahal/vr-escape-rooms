@@ -39,7 +39,7 @@ for x in [X0 + i * (X1 - X0) / 3 for i in range(4)]:
     for s in (-1, 1): column(x if x < X1 - .1 else X1 - .13, s * W, SPR - .08, marble, gold, .11, seg=16)
 for y in (-W / 3, W / 3): column(X0, y, SPR - .08, marble, gold, .11, seg=16)
 # ceiling: flat round the edge, a mirrored dome in the middle, eaves outside
-RD = 2.25; extrude('ce', [(X0 - .08, -W - .08), (X1, -W - .08), (X1, W + .08), (X0 - .08, W + .08)], .02, (0, 0, H + .01), pink if 0 else teal, holes=[circle(RD, 72, CX, 0)[::-1]])
+RD = 2.25; extrude('ce', [(X0 - .07, -W - .07), (X1, -W - .07), (X1, W + .07), (X0 - .07, W + .07)], .02, (0, 0, H + .01), pink if 0 else teal, holes=[circle(RD, 72, CX, 0)[::-1]])
 n = 14; pr = [(RD * math.cos(i * math.pi / 2 / n), H + 1.05 * math.sin(i * math.pi / 2 / n)) for i in range(n + 1)]; pr[-1] = (0, H + 1.05); o = lathe('dome', pr, (CX, 0, 0), mirror, seg=64, smooth=80); o.data.flip_normals() if o.data.polygons[4].normal.z > 0 else None
 lathe('dr', [(RD - .06, H - .03), (RD - .06, H + .06), (RD + .02, H + .08)], (CX, 0, 0), gold, seg=72); o = lathe('dr2', [(RD - .06, H - .03), (RD + .10, H - .03), (RD + .12, H + .0)], (CX, 0, 0), gold, seg=72)
 for i in range(32): a = 2 * math.pi * i / 32; sphere('ds', .028, (CX + (RD + .20) * math.cos(a), (RD + .20) * math.sin(a), H - .008), gold, seg=10, scale=(1, 1, .5))
@@ -52,7 +52,7 @@ box('ev', (.85, 2 * W + 1.6, .06), (X0 - .50, 0, H + .06), marble, bevel=.01, ro
 backdrop('sky', 34, -11.75, 41.65, 0, 360, (CX, 0, 0), picture('pal_lakep', f'{G}/pal_lake.png', 1), n=72); lk = extrude('lake', circle(33.8, 72, CX, 0), .02, (0, 0, -.75), flat('lakew', (.012, .02, .06), .1), 'dyn'); lk['unlit'] = 1; lk['nobake'] = 1
 # the peacock throne
 TX = X0 + 1.02; box('tb', (1.30, 1.70, .14), (TX, 0, .07), marble, bevel=.02); box('tb2', (1.02, 1.34, .12), (TX - .08, 0, .20), marble, bevel=.02); box('tbg', (1.04, 1.36, .02), (TX - .08, 0, .148), gold, bevel=.004)
-box('ts', (.66, .98, .30), (TX - .14, 0, .41), gold, bevel=.03); box('tc', (.62, .90, .12), (TX - .10, 0, .61), silk, bevel=.045); [sphere('tf', .07, (TX + .15, s * .44, .30), gold, seg=16) for s in (-1, 1)]; [cyl('tbo', .095, .86, (TX - .30, 0, .80), silk, seg=20, rot=(90, 0, 0), bevel=.03)]
+box('ts', (.66, .98, .30), (TX - .14, 0, .41), gold, bevel=.03); box('tc', (.62, .90, .12), (TX - .10, 0, .61), silk, bevel=.045); [sphere('tf', .07, (TX + .15, s * .44, .30), gold, seg=16) for s in (-1, 1)]; [cyl('tbo', .095, .86, (TX - .30, 0, .755), silk, seg=20, rot=(90, 0, 0), bevel=.03)]
 for s in (-1, 1):
     box('ta', (.60, .09, .07), (TX - .12, s * .50, .86), gold, bevel=.02); cyl('tap', .035, .28, (TX + .12, s * .50, .70), gold, seg=14); sphere('tak', .060, (TX + .19, s * .50, .87), gold, seg=16)
 BKX = TX - .50; BZ = .86; box('tk', (.10, .80, .46), (TX - .465, 0, .50), gold, bevel=.012)

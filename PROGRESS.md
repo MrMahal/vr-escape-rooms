@@ -3,8 +3,10 @@
 ## Where we are
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
-- **Themes 1 to 3 are published:** Clockmaker's Mansion (final lighting), Lost Temple (final lighting), Wizard's Academy (quick lighting, finals baking in the order library, cellar, tower). Each played start to finish by the robot with a mouse and on a pretend Quest 3, on easy, medium and hard.
-- **Theme 4, Maharaja's Palace, built and in testing.** Art `tools/art/palace*.py`, `palart.py`; code `src/rooms/palace.js` and `src/rooms/palace/`. Puzzles: court = rangoli, screens, procession; treasury = jewels, ledger, attar; pavilion = kites, diyas, throne, fireworks. Tests: `play-palace.mjs`, `logic-palace.mjs`, and the palace lines in `test/run.mjs`. Publish once those pass (`npm run build`, add `docs/a/palace_*`, `docs/voice/palace`).
+- **Themes 1 to 3 are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy. Each played start to finish by the robot with a mouse and on a pretend Quest 3, on easy, medium and hard.
+- **Theme 4, Maharaja's Palace: built and passing.** Final lighting baking, then publish (`npm run build`, add `docs/a/palace_*`, `docs/voice/palace`).
+- **Theme 5, Space Station "Halcyon": built, in testing.** Art `tools/art/space.py` (kit), `spcart.py` (paintings), `space_hub.py`, `space_lab.py`, `space_bridge.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`. Publish the same way once those pass and the final lighting is in.
+- Voice: `node test/lines.mjs <room> out.json`, then `tools/voice/make.py`. Hints 1 and 2 are recorded, so they must be the same words on every level. Check the count (10 story lines + 18 hints = 28 per theme) before publishing.
 - Lessons: a `Thing` can take `within` (exact shape) and `mid` when boxes would overlap; backdrops named lake/garden/jungle/sunset/dawn/vista pack at 4096 wide (they were being squashed to 1024); the test machine runs about 3 frames a second in busy rooms, so give endings long timeouts; send each test to its own log file.
 - Quick look at a room without baking: `cd tools/art && python look.py <room> <out prefix> "x,y,yaw,pitch;..."`.
 - Drawing budget: `Section.fuse` merges plain pieces, `candles()` draws all flames of a room at once, `Theme.tidy` hides loose items in other rooms, `hoverable(o, true)` merges a prop's plain colours. `test/budget.mjs` limit is 160.
@@ -12,7 +14,7 @@
 - `test/robot.mjs` is the shared robot player for new themes. `npm test -- mansion|temple|wizard|quick`.
 - Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
-- Next themes in order: Maharaja's Palace, Space Station, Museum Heist. Multiplayer after that.
+- Next theme: Museum Heist. Multiplayer after that.
 
 ## Decisions
 
@@ -93,6 +95,25 @@ Lake pavilion
 8. diyas: light every lamp in one unbroken path without crossing a lamp twice.
 9. throne: seat the gems from the clues of the first two rooms -> fireworks, boat home.
 
+## Space Station puzzle plan (theme 5)
+
+The crew has gone home for the holidays and the station is asleep. Guide: Pip, a small round robot. Rooms along -x: `space_hub`, `space_lab`, `space_bridge`, joined by sliding hatches.
+
+Crew deck (big window onto a ringed planet)
+1. grid: light squares so every row and column reaches its total.
+2. signal: listen to a tune with lights, play it back, three times, longer each time.
+3. cargo: fit every crate into the bay, no gaps -> hatch.
+
+Science deck
+4. rods: find the hidden colours from green and amber feedback -> reactor wakes.
+5. dna: fill in the eaten signs from their partners and the repeat -> greenhouse.
+6. rover: give Dusty her whole list of moves: crystal, then home pad -> hatch.
+
+Bridge
+7. course: star route that burns exactly the fuel there is.
+8. dock: three dials line up the hatch; on medium and hard they affect each other.
+9. launch: checklist of switches, using the first reactor rod and the fuel figure -> shutters open on Earth.
+
 ## Rebuilding the art from scratch
 
-Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, IM Fell English, Pinyon Script). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`.
+Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, IM Fell English, Pinyon Script, and Chakra Petch Bold saved as `Chakra.ttf`). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`.

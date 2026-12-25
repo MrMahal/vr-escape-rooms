@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-export const FONTS = [['Cinzel', 'Cinzel.ttf'], ['Fell', 'IMFeENrm28P.ttf'], ['FellItalic', 'IMFeENit28P.ttf'], ['Script', 'PinyonScript-Regular.ttf']];
+export const FONTS = [['Cinzel', 'Cinzel.ttf'], ['Fell', 'IMFeENrm28P.ttf'], ['FellItalic', 'IMFeENit28P.ttf'], ['Script', 'PinyonScript-Regular.ttf'], ['Chakra', 'ChakraPetch-Bold.woff2']];
 export const loadFonts = () => Promise.all(FONTS.map(([n, f]) => new FontFace(n, `url(fonts/${f})`).load().then(x => document.fonts.add(x)).catch(() => {})));
 
 /** Canvas texture helper: draw(ctx, w, h). Call .redraw() after state changes. */
