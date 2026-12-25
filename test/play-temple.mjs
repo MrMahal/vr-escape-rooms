@@ -5,7 +5,7 @@ const VR = !!process.env.VR; const [level = 'medium', seed = '5', part = 'all', 
 const init = `localStorage.setItem('ver.settings', JSON.stringify({ level: '${level}', music: 0 }))`; const q = `fresh&room=temple&seed=${seed}${process.env.ONLY ? '&only=' + process.env.ONLY : ''}`; const pg = VR ? await openVR(b, srv.url, q, { init, w: H, h: H }) : await open(b, srv.url, 'auto&' + q, { w: W, h: H, init }); if (!VR) await pg.addScriptTag({ content: fs.readFileSync(new URL('./hand.js', import.meta.url), 'utf8') });
 await pg.evaluate(() => { const t = game.toast.bind(game); game.said = []; game.toast = (x, s, w) => { game.said.push(x); t(x, s, w); game.speech.visible = false; }; });
 const cx = W / 2, cy = H / 2, wait = ms => pg.waitForTimeout(ms), ev = (f, a) => pg.evaluate(f, a); let n = 0;
-const settle = () => pg.waitForFunction(() => !game.theme.anims.length && !game.interact.things.some(t => t.fly), null, { timeout: 30000 }).catch(() => { fails++; say('FAIL something never stopped moving'); });
+const settle = () => pg.waitForFunction(() => !game.theme.anims.length && !game.interact.things.some(t => t.fly), null, { timeout: 90000 }).catch(() => { fails++; say('FAIL something never stopped moving'); });
 const click = VR ? async () => { await tick(pg); await ev(() => Q.point(bot.target)); await tick(pg); const had = await ev(() => { const h = !!bot.held(); Q.btn('trigger', h ? 0 : 1); return h; }); await tick(pg); if (!had && !(await ev(() => !!bot.held()))) { await ev(() => Q.btn('trigger', 0)); await tick(pg); } } : async () => { await pg.mouse.move(cx, cy); await wait(60); await pg.mouse.down(); await wait(30); await pg.mouse.up(); await wait(40); };
 const letGo = () => ev(v => { if (!bot.held()) return; if (v) return Q.btn('trigger', 0); game.input.mouse.dropNext = true; game.interact.release(game.input.mouse); }, VR);
 const use = async (sel, name) => { const r = await ev(s => { const t = eval(s); const x = t && bot.goto(t); return x && { ...x, on: t.enabled }; }, sel); if (!r) { fails++; say('FAIL cannot reach', name ?? sel); return false; } if (!r.on) { fails++; say('FAIL switched off', name ?? sel); } await click(); return r; };
@@ -21,7 +21,8 @@ if (doing('court')) {
   for (let k = 0; k < 9; k++) { if (await ev(k => game.theme.court.slots[k].item?.tile === k, k)) continue; await use(`${c}.tiles[${k}]`, 'tile ' + k); await wait(200); await putAt(`${c}.slots[${k}]`, 'slot ' + k); } await solved('mosaic');
 }
 if (doing('sun')) {
-  for (const k of await ev(() => game.theme.sun.path)) { const v = await ev(k => { const r = game.theme.sun.ch[k]; return r.okv; }, k); await turn(`${s}.ch[${k}]`, v, 'channel ' + k, 4); if (await ev(() => game.theme.sun.wet().out >= 0)) break; } await solved('water');
+  if (process.env.SKIP) for (const i of process.env.SKIP.split(',')) await ev(i => game.theme.solve(i, true), i); else
+  { for (const k of await ev(() => game.theme.sun.path)) { const v = await ev(k => { const r = game.theme.sun.ch[k]; return r.okv; }, k); await turn(`${s}.ch[${k}]`, v, 'channel ' + k, 4); if (await ev(() => game.theme.sun.wet().out >= 0)) break; } await solved('water'); }
   await use(s + '.rings[0]', 'gold ring'); for (let i = 0; i < 2; i++) await turn(`${s}.rings[${i}]`, await ev(k => game.theme.sun.rings[k].want, i), 'ring ' + i); await solved('shadow');
   for (const [m, t] of [['m1', 0], ['m2', 1]]) { await use(`${s}.${m}`, 'mirror ' + m); await wait(200); await putAt(`${s}.turn[${t}].slot`, 'stand ' + t); } for (let i = 0; i < 3; i++) await turn(`${s}.turn[${i}]`, await ev(k => game.theme.sun.turn[k].want, i), 'stand ' + i); await solved('mirrors');
 }

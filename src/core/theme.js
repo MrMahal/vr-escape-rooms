@@ -8,6 +8,7 @@ export const ease = t => t * t * (3 - 2 * t);
 const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane());
 
 /** One baked section of a theme. */
+const NP = new THREE.Plane();
 export class Section {
   constructor(game, name) { this.game = game; this.name = name; this.group = new THREE.Group(); this.group.visible = false; this.glow = { value: 1 }; this.tint = { value: new THREE.Vector3(1, 1, 1) }; this.key = { value: new THREE.Vector3(0, 2, 0) }; this.nodes = {}; this.flames = []; }
   async load(offset = [0, 0, 0]) {
@@ -25,7 +26,7 @@ export class Section {
   /** Reflection probe, captured once from the room itself. */
   probe(at) {
     const g = this.game, r = g.renderer; const was = this.group.visible; const others = g.scene.children.filter(c => c !== this.group && c.visible && !c.isLight); others.forEach(c => c.visible = false); this.group.visible = true;
-    const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false }); const cam = new THREE.CubeCamera(.05, 60, rt); cam.position.copy(at); g.scene.add(cam); const xr = r.xr.enabled; r.xr.enabled = false; const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; cam.update(r, g.scene); r.toneMapping = tm; const pm = new THREE.PMREMGenerator(r); const env = pm.fromCubemap(rt.texture).texture; r.xr.enabled = xr; g.scene.remove(cam); rt.dispose(); pm.dispose(); others.forEach(c => c.visible = true); this.group.visible = was; this.env = env;
+    const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false }); const cam = new THREE.CubeCamera(.05, 60, rt); cam.position.copy(at); g.scene.add(cam); const xr = r.xr.enabled; r.xr.enabled = false; const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; cam.update(r, g.scene); r.toneMapping = tm; const pm = new THREE.PMREMGenerator(r); this.envRT = pm.fromCubemap(rt.texture); const env = this.envRT.texture; r.xr.enabled = xr; g.scene.remove(cam); rt.dispose(); pm.dispose(); others.forEach(c => c.visible = true); this.group.visible = was; this.env = env;
     this.group.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.needsUpdate = true; } });
   }
   /** Draw only what can be seen through a doorway. `quad` is its four corners; null draws everything. */
@@ -42,6 +43,15 @@ export class Section {
 /** Common machinery for every escape room. */
 export class Theme {
   constructor(game, { seed, level }) { this.game = game; this.seed = seed; this.level = level; this.rand = rng(seed); this.sections = []; this.puzzles = []; this.solved = new Set(); this.anims = []; this.loops = []; this.extra = new THREE.Group(); game.scene.add(this.extra); this.current = 0; this.opened = 0; }
+  /** Which rooms can be seen from room i: everything joined to it by open doors. */
+  joined(i) { return this.sections.map((_, k) => { for (let a = Math.min(i, k); a < Math.max(i, k); a++) if (!this.gates[a]) return false; return true; }); }
+  /** Cut each other room down to what shows through its doorway. A room two doors away only shows if the doors line up. */
+  peek(e, i) {
+    this.sections.forEach((s, k) => {
+      if (!s.group.visible) return; if (k === i) return s.through(e, null, this.view[k]); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
+      const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
+    });
+  }
   easy() { return this.level === 'easy'; } hard() { return this.level === 'hard'; }
   puzzle(id, section, needs, hints, onSolve) { this.puzzles.push({ id, section, needs, hints, onSolve }); }
   /** Runs now, and again if the difficulty is changed before starting. */
@@ -55,13 +65,13 @@ export class Theme {
   anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done }); }
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
   /** The guide turns its head to watch you, and blinks. */
-  watchYou(o, e, dt, t) { const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
+  watchYou(o, e, dt, t) { for (const q of this.owls) q.visible = q === o; const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
   tick(dt) { for (const a of [...this.anims]) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } } this.update?.(dt); }
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
     const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
-    for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.env?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
+    for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.envRT?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
   }
 }
 export { flameMesh, shared, Y };

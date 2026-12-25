@@ -33,7 +33,7 @@ for nm, z, h, d in (('pl', 0, .30, .10), ('st', 3.05, .18, .10), ('co', H - .34,
 
 # niche behind a little stone door (north end of the west wall)
 wall('y', NY + .24, X0 - .34, X0, NZ - .24, NZ + .24, plain, face=-1); wall('y', NY - .24, X0 - .34, X0, NZ - .24, NZ + .24, plain, face=1); slab(X0 - .34, X0, NY - .24, NY + .24, NZ - .24, plain); slab(X0 - .34, X0, NY - .24, NY + .24, NZ + .24, plain, up=False); wall('x', X0 - .34, NY - .24, NY + .24, NZ - .24, NZ + .24, plain, face=1)
-o = join('nichedoor', [box('nd', (.07, .53, .53), (X0 - .042, NY, NZ), plain, 'move', bevel=.008, grain=False), lathe('ndb', [(0, 0), (.13, 0), (.13, .02), (.10, .035), (0, .035)], (X0 - .012, NY, NZ), bronze, 'move', 32, (0, 90, 0))], 'move', (X0 - .042, NY, NZ)); o['open_loc'] = (0, 0, .56)
+o = join('nichedoor', [box('nd', (.07, .53, .53), (X0 - .082, NY, NZ), plain, 'move', bevel=.008, grain=False), lathe('ndb', [(0, 0), (.13, 0), (.13, .02), (.10, .035), (0, .035)], (X0 - .048, NY, NZ), bronze, 'move', 32, (0, 90, 0))], 'move', (X0 - .082, NY, NZ)); o['open_loc'] = (0, 0, .56)
 for q in (-1, 1): box('nj', (.07, .10, .62), (X0 + .03, NY + q * .30, NZ), trim, bevel=.012, grain=False)
 box('nl', (.09, .76, .11), (X0 + .04, NY, NZ + .31), trim, bevel=.014); box('ns', (.14, .76, .08), (X0 + .06, NY, NZ - .31), trim, bevel=.014); empty('niche', (X0 - .17, NY, NZ - .235))
 

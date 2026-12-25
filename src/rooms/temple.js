@@ -27,7 +27,7 @@ export default class Temple extends Theme {
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }
   get maps() { return this._maps ??= []; }
   spawn() { return this.maps[this.gates[1] && this.solved.size ? 2 : this.gates[0] ? 1 : 0].spawn; }
-  enter(i) { this.current = i; const vis = [0, 1, 2].map(k => k === i || (k === i + 1 && this.gates[i]) || (k === i - 1 && this.gates[k])); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
+  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
   openGate(i) { this.gates[i] = true; this.enter(this.current); }
   sectionAt(x) { return x > -3.85 ? 0 : x > -11.55 ? 1 : 2; }
   start(resumed) {
@@ -36,7 +36,7 @@ export default class Temple extends Theme {
   }
   speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voice/temple/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Pilar'); }
   update(dt) {
-    const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.sections.forEach((s, k) => { if (s.group.visible) s.through(e, k === i ? null : this.portals[Math.min(i, k)], this.view[k]); });
+    const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }

@@ -2,7 +2,7 @@
 from jungle import *; from jungle import _finish; import art2d
 random.seed(12); reset(); G = f'{ASSETS}/gen'
 X0, X1, Y0, Y1, H = -18.7, -11.9, -3.4, 3.4, 3.9; CX = (X0 + X1) / 2
-wallm = tex('sandstone_blocks_05', 2.4, tint=(.50, .38, .27), key='sanctwall', nor=1.0); floor = tex('slab_tiles', 2.2, tint=(.36, .30, .25), key='sanctfloor', nor=.8); trim = tex('rock_pitted_mossy', 1.5, tint=(0.6, 0.46, 0.31), key='sancttrim', nor=.9); plain = tex('rock_pitted_mossy', 1.9, tint=(0.5, 0.385, 0.265), key='sanctplain', nor=.8); green = tex('old_sandstone_02', 1.2, tint=(.05, .26, .20), key='jade', nor=.5)
+wallm = tex('sandstone_blocks_05', 2.4, tint=(.36, .37, .315), key='sanctwall', nor=1.0); floor = tex('slab_tiles', 2.2, tint=(.22, .245, .235), key='sanctfloor', nor=.8); trim = tex('rock_pitted_mossy', 1.5, tint=(.50, .465, .375), key='sancttrim', nor=.9); plain = tex('rock_pitted_mossy', 1.9, tint=(.35, .385, .325), key='sanctplain', nor=.8); slate = tex('sandstone_blocks_08', 5.0, tint=(.60, .53, .40), key='sancttablet', nor=.5); green = tex('old_sandstone_02', 1.2, tint=(.05, .26, .20), key='jade', nor=.5)
 bronze = flat('bronze', (.42, .27, .11), .38, 1.0); gold = flat('gold', (.95, .64, .20), .25, 1.0); coal = flat('coal', (.02, .018, .016), .9); dark = flat('darkhole', (.012, .012, .010), 1); red = flat('redpaint', (.36, .055, .03), .8); teal = flat('tealpaint', (.02, .20, .19), .75); bark = tex('bark_willow', .7, tint=(.40, .31, .20), key='vinebark', nor=1.0); wood = tex('medieval_wood', 1.0, tint=(.30, .17, .08), key='boatwood', nor=.7)
 art2d.jungle(f'{G}/sunset.png', sunset=True)
 if not os.path.exists(f'{G}/daysky.png'): art2d.daysky(f'{G}/daysky.png')
@@ -39,13 +39,13 @@ for r in range(3):
     for c in range(4): x, y = -13.15 - r * .80, -1.20 + c * .80; box('st', (.72, .72, .03), (x, y, .008), trim, bevel=.008); empty(f'step{r * 4 + c}', (x, y, .0245))
 empty('order', (X1 - .27, 0, DH + .17), (0, 0, -90)); empty('order2', (-15.50 + .09, 0, .62), (0, 0, 90))
 # stone grille that sinks to open the altar
-GX = -15.50; B = [box('gb', (.12, 6.56 - .60, .14), (GX, 0, z), trim, 'move', bevel=.014) for z in (.10, 1.10)] + [cyl('gp', .035, .92, (GX, -2.90 + i * .29, .60), bronze, 'move', 12) for i in range(21) if abs(-2.90 + i * .29) > .55] + [box('gc', (.10, 1.10, .50), (GX, 0, .62), plain, 'move', bevel=.012)]
+GX = -15.50; B = [box('gb', (.12, 6.56 - .60, .14), (GX, 0, z), trim, 'move', bevel=.014) for z in (.10, 1.10)] + [cyl('gp', .035, .92, (GX, -2.90 + i * .29, .60), bronze, 'move', 12) for i in range(21) if abs(-2.90 + i * .29) > .55] + [box('gc', (.10, 1.10, .50), (GX, 0, .62), slate, 'move', bevel=.012)]
 o = join('grille', B, 'move', (GX, 0, 0)); o['open_loc'] = (0, 0, -1.24)
 for q in (-1, 1): box('gpost', (.24, .24, 1.24), (GX, q * 3.10, .62), trim, bevel=.02, grain=False); sphere('gball', .11, (GX, q * 3.10, 1.30), gold, seg=20)
 # calendar stone, north wall
 KX, KZ, KR = -17.0, 1.62, .86; lathe('kb', [(0, 0), (KR + .14, 0), (KR + .14, .10), (KR + .06, .13), (KR + .02, .13), (KR + .02, .06), (0, .06)], (KX, Y1, KZ), trim, seg=64, rot=(90, 0, 0)); empty('calendar', (KX, Y1 - .062, KZ))
 for n, a, b, m in (('cal0', .62, .86, plain), ('cal1', .39, .61, plain), ('cal2', .16, .38, plain)): lathe(n, [(a, 0), (b, 0), (b, .035), (b - .008, .043), (a + .008, .043), (a, .035)], (KX, Y1 - .062, KZ), m, 'dyn', 64, (90, 0, 0), smooth=20)
-lathe('kc', [(0, 0), (.15, 0), (.15, .05), (.11, .07), (0, .075)], (KX, Y1 - .062, KZ), gold, seg=40, rot=(90, 0, 0)); extrude('kp', [(-.07, .12), (.07, .12), (0, 0)], .05, (KX, Y1 - .155, KZ + KR - .02), gold, rot=(90, 0, 0)) ; box('kpb', (.22, .16, .16), (KX, Y1 - .09, KZ + KR + .16), trim, bevel=.02); empty('caltext', (KX - 1.25, Y1 - .035, 1.55)); box('ctb', (.50, .05, .84), (KX - 1.25, Y1 - .012, 1.55), plain, bevel=.012, grain=False)
+lathe('kc', [(0, 0), (.15, 0), (.15, .05), (.11, .07), (0, .075)], (KX, Y1 - .062, KZ), gold, seg=40, rot=(90, 0, 0)); extrude('kp', [(-.07, .12), (.07, .12), (0, 0)], .05, (KX, Y1 - .155, KZ + KR - .02), gold, rot=(90, 0, 0)) ; box('kpb', (.22, .16, .16), (KX, Y1 - .09, KZ + KR + .16), trim, bevel=.02); empty('caltext', (KX - 1.25, Y1 - .035, 1.55)); box('ctb', (.50, .05, .84), (KX - 1.25, Y1 - .012, 1.55), slate, bevel=.012, grain=False)
 # offerings chest
 QX, QY = -15.95, 2.92; box('qc', (.72, .52, .46), (QX, QY, .23), plain, bevel=.02); box('qr', (.78, .58, .07), (QX, QY, .035), trim, bevel=.014) if 0 else None
 B = [box('ql', (.78, .58, .09), (QX, QY, .507), trim, 'move', bevel=.02), box('ql2', (.50, .32, .05), (QX, QY, .57), trim, 'move', bevel=.016), sphere('ql3', .05, (QX, QY, .60), gold, 'move', 16, (1.6, 1, .8))]; o = join('chestlid', B, 'move', (QX, QY + .29, .462)); o['open_loc'] = (0, .06, .30); o['open_rot'] = (-62, 0, 0); empty('chest', (QX, QY, .47))
@@ -59,7 +59,7 @@ slab(AX - AW / 2, AX + AW / 2, Y0 - .42, Y0, AZ - AH / 2, plain); slab(AX - AW /
 for q in (-1, 1): box('aj', (.12, .12, AH + .16), (AX + q * (AW / 2 + .055), Y0 + .05, AZ), trim, bevel=.016, grain=False); box('ajg', (.03, .02, AH), (AX + q * (AW / 2 + .055), Y0 + .115, AZ), gold, bevel=.004, grain=False)
 box('al', (AW + .34, .16, .13), (AX, Y0 + .07, AZ + AH / 2 + .065), trim, bevel=.016); box('as', (AW + .28, .16, .08), (AX, Y0 + .07, AZ - AH / 2 - .04), trim, bevel=.014)
 o = join('bars', [cyl('br', .011, AH + .02, (AX - .16 + k * .08, Y0 - .035, AZ), bronze, 'move', 10) for k in range(5)] + [box('brt', (AW - .03, .02, .03), (AX, Y0 - .035, AZ - AH / 2 + .03), bronze, 'move', bevel=.003)], 'move', (AX, Y0 - .035, AZ)); o['open_loc'] = (0, 0, AH + .04); empty('idol', (AX, Y0 - .22, AZ - AH / 2)); empty('clues', (AX - 1.20 - .27, Y0 + .035, 2.0)) if 0 else None
-for q, n in ((-1, 'clueL'), (1, 'clueR')): box('cb', (.66, .05, .70), (AX + q * .80, Y0 + .012, 2.02), plain, bevel=.012, grain=False); empty(n, (AX + q * .80, Y0 + .039, 2.02))
+for q, n in ((-1, 'clueL'), (1, 'clueR')): box('cb', (.66, .05, .70), (AX + q * .80, Y0 + .012, 2.02), slate, bevel=.012, grain=False); empty(n, (AX + q * .80, Y0 + .039, 2.02))
 # altar and the sun boat
 BX = -17.15; box('at1', (.86, 1.30, .14), (BX, 0, .07), trim, bevel=.02); box('at2', (.66, 1.10, .62), (BX, 0, .45), plain, bevel=.02); box('at3', (.80, 1.24, .12), (BX, 0, .82), trim, bevel=.022)
 for q in (-1, 1): box('atg', (.015, .90, .05), (BX + q * .334, 0, .60), gold, bevel=.003); box('atg', (.015, .90, .05), (BX + q * .334, 0, .32), gold, bevel=.003)
@@ -94,7 +94,7 @@ for k, (a, l, r) in enumerate(((.5, 1.7, .018), (1.9, 1.2, .015), (3.6, 1.9, .02
 gx, gy = -14.95, -2.35; vine([(gx, gy, 0), (gx + .02, gy, .7), (gx - .02, gy + .02, 1.22)], .045, bark, 31, .012); vine([(gx, gy, 1.02), (gx + .16, gy + .08, 1.18), (gx + .24, gy + .10, 1.20)], .022, bark, 32, .01); empty('guide', (gx - .02, gy + .02, 1.205), (0, 0, 60)); piece('fern_02', 'c', (gx, gy, 0), 0, .45, 900)
 empty('spawn', (-12.35, 0, 0), (0, 0, 90))
 # light
-sun = lamp('SUN', (CX, 0, 9), (1, .74, .46), 6, angle=1.2); sun.rotation_euler = Vector((.20, -.16, -1)).to_track_quat('-Z', 'Y').to_euler(); lamp('AREA', (CX, 0, H + 1.9), (.80, .80, .95), 200, 1.4)
-for x, y in ((-12.75, -2.55), (-12.75, 2.55), (-18.05, 1.75), (-18.05, -1.75)): lamp('POINT', (x, y, 1.25), (1, .56, .24), 44, .12)
-lamp('POINT', (CX, 0, 3.0), (1, .76, .48), 60, .6); lamp('POINT', (AX, -1.6, 2.7), (1, .74, .46), 34, .4); lamp('POINT', (KX, 1.5, 2.7), (1, .74, .46), 34, .4); lamp('POINT', (AX, Y0 - .14, AZ + .28), (1, .86, .55), 3, .05); lamp('AREA', (X0 - 2.2, 0, 2.6), (1, .60, .34), 60, 1.8, (0, -60, 0)); lamp('POINT', (X0 - 1.2, 0, 2.2), (1, .66, .40), 24, .4)
+sun = lamp('SUN', (CX, 0, 9), (1, .74, .46), 6, angle=1.2); sun.rotation_euler = Vector((.20, -.16, -1)).to_track_quat('-Z', 'Y').to_euler(); lamp('AREA', (CX, 0, H + 1.9), (.74, .84, 1), 300, 1.4)
+for x, y in ((-12.75, -2.55), (-12.75, 2.55), (-18.05, 1.75), (-18.05, -1.75)): lamp('POINT', (x, y, 1.25), (1, .60, .30), 42, .12)
+lamp('POINT', (CX, 0, 3.0), (1, .84, .64), 66, .6); lamp('POINT', (AX, -1.6, 2.7), (1, .84, .64), 48, .4); lamp('POINT', (KX, 1.5, 2.7), (1, .84, .64), 48, .4); lamp('POINT', (AX, Y0 - .14, AZ + .28), (1, .86, .55), 3, .05); lamp('AREA', (X0 - 2.2, 0, 2.6), (1, .60, .34), 60, 1.8, (0, -60, 0)); lamp('POINT', (X0 - 1.2, 0, 2.2), (1, .66, .40), 24, .4)
 finish_room('temple_sanctum', 2048, 224)

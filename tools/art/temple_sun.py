@@ -2,7 +2,7 @@
 from jungle import *; import art2d
 random.seed(8); reset(); G = f'{ASSETS}/gen'
 X0, X1, Y0, Y1, H = -11.2, -4.2, -3.2, 3.2, 4.4; CX = (X0 + X1) / 2
-wallm = tex('sandstone_blocks_05', 2.4, tint=(.66, .49, .29), key='hallwall', nor=1.0); floor = tex('slab_tiles', 2.2, tint=(.50, .39, .25), key='hallfloor', nor=.8); trim = tex('rock_pitted_mossy', 1.5, tint=(0.66, 0.5, 0.31), key='halltrim', nor=.9); plain = tex('rock_pitted_mossy', 1.9, tint=(0.6, 0.45, 0.27), key='hallplain', nor=.8); mossy = tex('mossy_rock', 1.3, key='mossrock', nor=.8)
+wallm = tex('sandstone_blocks_05', 2.4, tint=(.64, .51, .35), key='hallwall', nor=1.0); floor = tex('slab_tiles', 2.2, tint=(.50, .39, .25), key='hallfloor', nor=.8); trim = tex('rock_pitted_mossy', 1.5, tint=(0.62, 0.50, 0.35), key='halltrim', nor=.9); plain = tex('rock_pitted_mossy', 1.9, tint=(0.57, 0.46, 0.31), key='hallplain', nor=.8); mossy = tex('mossy_rock', 1.3, key='mossrock', nor=.8)
 bronze = flat('bronze', (.42, .27, .11), .38, 1.0); gold = flat('gold', (.95, .64, .20), .25, 1.0); coal = flat('coal', (.02, .018, .016), .9); dark = flat('darkhole', (.012, .012, .010), 1); red = flat('redpaint', (.36, .055, .03), .8); teal = flat('tealpaint', (.02, .20, .19), .75); bark = tex('bark_willow', .7, tint=(.40, .31, .20), key='vinebark', nor=1.0)
 if not os.path.exists(f'{G}/daysky.png'): art2d.daysky(f'{G}/daysky.png')
 DW, DH, PX = .62, 2.25, -11.9; HX0, HX1, HY0, HY1 = -8.55, -7.05, -.65, .65
@@ -69,7 +69,7 @@ empty('shadow', (LX, Y0 + .047, 1.62)); SY = -1.90; lathe('sb', [(0, 0), (.30, 0
 join('ring_out', [lathe('ro', [(.185, 0), (.262, 0), (.262, .035), (.185, .035)], (LX, SY, .782), bronze, 'dyn', 48)] + [sphere('rk', .016, (LX + .275 * math.cos(k * math.pi / 4), SY + .275 * math.sin(k * math.pi / 4), .80), gold, 'dyn', 12) for k in range(8)], 'dyn', (LX, SY, .782)); join('ring_in', [lathe('ri', [(0, 0), (.178, 0), (.178, .050), (.165, .058), (0, .058)], (LX, SY, .782), gold, 'dyn', 48)], 'dyn', (LX, SY, .782))
 # niche with a sliding stone
 wall('x', NX + .24, Y0 - .34, Y0, NZ - .24, NZ + .24, plain, face=-1); wall('x', NX - .24, Y0 - .34, Y0, NZ - .24, NZ + .24, plain, face=1); slab(NX - .24, NX + .24, Y0 - .34, Y0, NZ - .24, plain); slab(NX - .24, NX + .24, Y0 - .34, Y0, NZ + .24, plain, up=False); wall('y', Y0 - .34, NX - .24, NX + .24, NZ - .24, NZ + .24, plain, face=1)
-o = join('nichedoor2', [box('nd', (.53, .07, .53), (NX, Y0 - .042, NZ), trim, 'move', bevel=.008, grain=False), lathe('ndb', [(0, 0), (.13, 0), (.13, .02), (.10, .035), (0, .035)], (NX, Y0 - .012, NZ), gold, 'move', 32, (-90, 0, 0))], 'move', (NX, Y0 - .042, NZ)); o['open_loc'] = (0, 0, .56)
+o = join('nichedoor2', [box('nd', (.53, .07, .53), (NX, Y0 - .082, NZ), trim, 'move', bevel=.008, grain=False), lathe('ndb', [(0, 0), (.13, 0), (.13, .02), (.10, .035), (0, .035)], (NX, Y0 - .048, NZ), gold, 'move', 32, (-90, 0, 0))], 'move', (NX, Y0 - .082, NZ)); o['open_loc'] = (0, 0, .56)
 for q in (-1, 1): box('nj', (.10, .07, .62), (NX + q * .30, Y0 + .03, NZ), trim, bevel=.012, grain=False)
 box('nl', (.76, .09, .11), (NX, Y0 + .04, NZ + .31), trim, bevel=.014); box('ns', (.76, .14, .08), (NX, Y0 + .06, NZ - .31), trim, bevel=.014); empty('niche2', (NX, Y0 - .17, NZ - .235))
 # three mirror stands
@@ -85,7 +85,7 @@ model('brass_pot_01', (-4.70, -2.35, 0) if 0 else (-10.75, -1.05, 0), 30, 1.1, b
 gx, gy = -4.85, 2.0; vine([(gx, gy, 0), (gx + .02, gy, .7), (gx - .02, gy + .02, 1.22)], .045, bark, 31, .012); vine([(gx, gy, 1.02), (gx - .16, gy - .08, 1.18), (gx - .24, gy - .12, 1.20)], .022, bark, 32, .01); empty('guide', (gx - .02, gy + .02, 1.205), (0, 0, -140 + 90)); piece('fern_02', 'c', (gx, gy, 0), 0, .45, 900)
 empty('spawn', (-4.75, 0, 0), (0, 0, 90))
 # light
-sun = lamp('SUN', (CX, 0, 9), (1, .84, .58), 8, angle=1.2); sun.rotation_euler = Vector((-.14, .12, -1)).to_track_quat('-Z', 'Y').to_euler(); lamp('AREA', (CX, 0, H + .9), (.72, .84, 1), 170, 1.4, size_y=1.2)
+sun = lamp('SUN', (CX, 0, 9), (1, .90, .72), 10, angle=1.2); sun.rotation_euler = Vector((-.14, .12, -1)).to_track_quat('-Z', 'Y').to_euler(); lamp('AREA', (CX, 0, H + .9), (.72, .84, 1), 230, 1.4, size_y=1.2)
 lamp('POINT', (LX, LY + .05, 1.15), (1, .55, .22), 60, .10)
-for x, y, p in ((-5.3, 1.2, 40), (-5.3, -1.4, 40), (-10.2, 1.2, 40), (-10.2, -1.2, 40), (-7.8, 1.9, 26)): lamp('POINT', (x, y, 3.0), (1, .74, .42), p, .4)
+for x, y, p in ((-5.3, 1.2, 40), (-5.3, -1.4, 40), (-10.2, 1.2, 40), (-10.2, -1.2, 40), (-7.8, 1.9, 26)): lamp('POINT', (x, y, 3.0), (1, .80, .55), p, .4)
 finish_room('temple_sun', 2048, 224)

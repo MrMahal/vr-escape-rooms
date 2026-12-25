@@ -50,6 +50,25 @@ Sanctum (dome, golden idol)
 9. offerings: four figures on four shelves, solved from three carved clues -> idol is freed.
 10. idol: put the idol on the sun boat -> doors open to sunset.
 
+## Wizard's Academy puzzle plan (theme 3, draft)
+
+Night, candlelight, coloured glass. Guide: Hettie the toad on a velvet cushion. Rooms along -x again: `wizard_cellar`, `wizard_library`, `wizard_tower`; code `src/rooms/wizard/`.
+
+Potions cellar (vaulted stone, bubbling cauldron, shelves of jars)
+1. brew: recipe names ingredients by riddle; drop the right jars into the cauldron in order. Wrong one: it burps green smoke and starts again.
+2. colours: four empty flasks under a stained glass window; droppers of red, yellow and blue; mix each flask to match its pane (orange, green, violet and so on). A third drop pours away.
+3. gargoyle: give the finished potion to the stone gargoyle -> it yawns, wall opens.
+
+Library of portraits
+4. portraits: four painted wizards each say something, exactly one lies (generated, unique answer); touch the one who took the wand.
+5. candles: wand in hand, tap floating candles up and down until their heights match the skyline in the painting.
+6. runes: 3x3 rune table, each touch flips its neighbours, light them all (always solvable, short) -> bookcase turns.
+
+Observatory
+7. stars: join stars on the dome with the wand to draw the constellation in the chart.
+8. telescope: turn two wheels to find the planet the riddle names; the eyepiece picture shows its sign.
+9. spell: touch the floating signs in the order the stars and planet gave -> dragon's egg hatches, balcony opens to dawn.
+
 ## Rebuilding the art from scratch
 
 Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, IM Fell English, Pinyon Script). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`.
