@@ -408,6 +408,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     bpy.ops.object.mode_set(mode='OBJECT')
     print(name, 'static tris', tris(st) if st else 0, 'move', sum(tris(o) for o in movers), 'mats', len(st.material_slots) if st else 0, flush=True)
 
+    if os.environ.get('DRY'): return       # just checking that the room builds
     image = bpy.data.images.new('LMIMG', res, res, float_buffer=True, alpha=True)
     image.colorspace_settings.name = 'Non-Color'
     image.generated_color = (0, 0, 0, 0)
@@ -430,7 +431,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
                 t.select = False
             n.select = True; nt.nodes.active = n; tmp += [(nt, n), (nt, u)]
     sc = bpy.context.scene
-    sc.cycles.samples = 24 if FAST else min(samples, int(os.environ.get('SAMPLES', 96)))
+    sc.cycles.samples = 12 if FAST else min(samples, int(os.environ.get('SAMPLES', 96)))
     sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 5
     sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
     sc.cycles.sample_clamp_indirect = 8

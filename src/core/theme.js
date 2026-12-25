@@ -48,17 +48,19 @@ export class Theme {
   onLevel(fn) { (this.levelFns ??= []).push(fn); fn(); }
   relevel() { this.levelFns?.forEach(f => f()); }
   open(id) { return !this.solved.has(id); }
-  ready(id) { const p = this.puzzles.find(q => q.id === id); return !this.solved.has(id) && p.needs.every(n => this.solved.has(n)); }
+  ready(id) { const p = this.puzzles.find(q => q.id === id); return !!p && !this.solved.has(id) && p.needs.every(n => this.solved.has(n)); }
   get next() { return this.puzzles.filter(p => this.ready(p.id)); }
   solve(id, instant = false) { if (this.solved.has(id)) return; const p = this.puzzles.find(q => q.id === id); this.solved.add(id); if (!instant) { audio.play('success', null, .7); this.game.onSolved(p); } p.onSolve?.(instant); if (!instant) this.game.save(); this.after?.(id, instant); }
   /** Tween helper. fn gets 0..1 eased. */
   anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done }); }
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
+  /** The guide turns its head to watch you, and blinks. */
+  watchYou(o, e, dt, t) { const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
   tick(dt) { for (const a of [...this.anims]) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } } this.update?.(dt); }
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
-    const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); m.dispose?.(); } }); };
+    const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
     for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.env?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
   }
 }

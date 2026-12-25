@@ -2,11 +2,12 @@
 
 ## Where we are
 
-- **Theme 1, Clockmaker's Mansion: all three rooms built, all 11 puzzles coded.** The robot player (`test/play.mjs`) solves every one with real mouse clicks.
-- Still to do for theme 1: owl voice files (`tools/voice/make.py`), geometry checks, simulated headset test, save/resume and all-seeds test, final-quality bakes, build to `docs/`. Never tried on a real headset yet.
-- Then the other themes in order.
-- Repo is still private. GitHub refuses visibility changes from Claude's side, so the owner has to do it: Settings > General > Danger Zone > Change visibility.
-- Hosting: GitHub Pages from `main` `/docs`. The owner has to switch it on (repo public, then Settings > Pages); the Pages API is blocked for Claude.
+- **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
+- **Theme 1, Clockmaker's Mansion: finished and published** with quick lighting. Played start to finish by the robot with a mouse and on a pretend Quest 3. Comfort, save/resume and geometry tests exist (`npm test`).
+- Final-quality lighting for theme 1 is being baked. When done: look at screenshots (fireplace, window, tower doors), run `npm test`, `rm -rf docs/js && npx vite build`, push, then `node test/site.mjs <live url>`.
+- **Theme 2, Lost Temple:** all three rooms and ten puzzles are written (`src/rooms/temple/`, `tools/art/temple_*.py`). Robot: `node test/play-temple.mjs <level> <seed> <all|court|sun|sanctum>` (`VR=1` for headset, `ONLY=1` loads just the first room). To do: finish art, test every puzzle, voices (`test/lines.mjs temple`, then `tools/voice/make.py`), geometry/comfort/budget/logic tests for the temple, publish.
+- Don't build `docs/js` while a listed room's art is missing from `docs/a`.
+- Next themes in order: Wizard's Academy, Maharaja's Palace, Space Station, Museum Heist. Multiplayer after that.
 
 ## Decisions
 
@@ -28,6 +29,26 @@
 9. Tower: fit the escapement wheel.
 10. Weigh the unmarked weight, load exactly the right total.
 11. Set the great clock from behind (the face reads backwards), ring the bell -> dawn, out.
+
+## Lost Temple puzzle plan
+
+Rooms run along -x like the mansion. Guide: Pilar the macaw. Art files `temple_court`, `temple_sun`, `temple_sanctum`; code in `src/rooms/temple/`.
+
+Courtyard (jungle ruin, daylight through a broken roof)
+1. totems: turn three animal pillars to match the carved procession -> niche opens with the sun's face tile.
+2. fire: carry the torch to four braziers, lighting them in order of their Maya numbers (dot 1, bar 5; the journal explains) -> stone shutter lifts off the mosaic. Wrong order: they blow out.
+3. mosaic: fit the face, swap the 3x3 tiles until the sun is whole -> secret door.
+
+Hall of the Sun (gold stone, pool)
+4. water: turn channel stones so water runs from spout to basin -> a bronze mirror floats up.
+5. shadow: turn a twisted sculpture in front of a fire until its shadow is a bird -> second mirror.
+6. mirrors: put both mirrors on their stands and steer the sunbeam to the sun's eye -> secret door.
+
+Sanctum (dome, golden idol)
+7. steps: teleport across glyph tiles in the order carved over the door -> grille sinks, altar opens.
+8. calendar: three stone rings: animal, Maya number (a sum), moon phase (look up through the oculus) -> offerings chest.
+9. offerings: four figures on four shelves, solved from three carved clues -> idol is freed.
+10. idol: put the idol on the sun boat -> doors open to sunset.
 
 ## Rebuilding the art from scratch
 

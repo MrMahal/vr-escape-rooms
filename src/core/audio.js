@@ -52,6 +52,8 @@ const S = {
   zap: (o, t) => { tone(o, 900, t, .16, .25, { type: 'sawtooth', to: 140 }); hiss(o, t, .3, .18, { f: 3000, q: 1 }); },
   beep: (o, t) => { tone(o, 1180, t, .14, .07, { type: 'square' }); }, beepok: (o, t) => { tone(o, 880, t, .13, .09, { type: 'square' }); tone(o, 1320, t + .1, .13, .16, { type: 'square' }); },
   magic: (o, t) => { for (let i = 0; i < 9; i++) tone(o, NOTE(74 + [0, 2, 4, 7, 9, 12, 14, 16, 19][i]), t + i * .05, .08, .7); hiss(o, t, .10, .9, { f: 6000, q: 1, at: .2 }); },
+  slab: (o, t) => { hiss(o, t, .8, .34, { type: 'lowpass', f: 420, q: 1, to: 170, at: .03 }); hiss(o, t, .16, .28, { f: 1100, q: .8, to: 600, at: .03 }); tone(o, 74, t + .30, .7, .14, { to: 44 }); hiss(o, t + .30, .4, .05, { f: 900, q: 1 }); },
+  whoosh: (o, t) => { hiss(o, t, .55, .5, { f: 380, q: .8, to: 1500, at: .08 }); hiss(o, t + .1, .25, .5, { type: 'lowpass', f: 700, to: 200 }); },
   splash: (o, t) => { hiss(o, t, .5, .5, { type: 'lowpass', f: 1400, to: 300 }); for (let i = 0; i < 5; i++) tone(o, 500 + Math.random() * 700, t + .1 + i * .07, .08, .06, { to: 1500 }); },
 };
 export function play(name, at, vol = 1, delay = 0) { if (!ctx || ctx.state !== 'running') return; S[name](out(at, vol), ctx.currentTime + .005 + delay); }
@@ -68,6 +70,7 @@ export function loop(kind, at, vol = 1) {
   if (kind === 'machine') { bed('lowpass', 150, .7, .35, .5); let k = 0; timer = setInterval(() => { (k++ % 2 ? S.tock : S.ratchet)(o, ctx.currentTime + .01); }, 500); }
   if (kind === 'water') { bed('lowpass', 700, .5, .16, .21); bed('bandpass', 1900, 1, .03, .33); }
   if (kind === 'drip') timer = setInterval(() => { if (Math.random() < .35) { const t = ctx.currentTime, f = 700 + Math.random() * 900; tone(o, f, t, .22, .07, { to: f * 1.9 }); } }, 900);
+  if (kind === 'birds') { bed('bandpass', 4300, 6, .012, .4); bed('lowpass', 500, .4, .03, .09); timer = setInterval(() => { if (Math.random() > .16) return; const t = ctx.currentTime + .02, f = 1500 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 4), up = Math.random() < .5 ? 1.35 : .75; for (let i = 0; i < n; i++) tone(o, f * (1 + .06 * i), t + i * .13, .06, .08, { to: f * up }); }, 420); }
   if (kind === 'hum') { hum(55, .14); hum(110.4, .06); hum(165.8, .025, 'triangle'); bed('lowpass', 240, .5, .10); }
   if (kind === 'magic') { hum(220, .015); hum(330.6, .012); hum(441, .010); bed('bandpass', 5200, 4, .010, .2); }
   o.gain.setTargetAtTime(vol * volumes.sfx, ctx.currentTime, .6);

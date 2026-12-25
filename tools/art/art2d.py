@@ -187,3 +187,42 @@ def engraving(path, kind, w=1024, h=640):
     for i in range(260): x, y = r.uniform(0, w), r.uniform(0, h); d.point((x, y), fill=(150, 126, 92))
     d.rectangle((22, 22, w - 23, h - 23), outline=ink, width=3); d.rectangle((32, 32, w - 33, h - 33), outline=ink, width=1)
     wear(im, .22, 5, (5, 24, 120)).save(path); return path
+
+
+def daysky(path, w=2048, h=2048):
+    """Late afternoon sky seen straight up through a broken roof."""
+    c = noise(w, h, (3, 7, 16, 40, 110), 31); cl = np.clip((c - .47) * 4.2, 0, 1)[..., None]; g = noise(w, h, (2, 4), 5)[..., None]
+    a = np.array([84, 140, 196]) * (1 - g * .5) + np.array([160, 190, 206]) * g * .5; lit = np.clip((noise(w, h, (4, 9, 24), 77) - .3) * 1.8, 0, 1)[..., None]
+    a = a * (1 - cl) + (np.array([255, 236, 204]) * lit + np.array([190, 178, 176]) * (1 - lit)) * cl
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path); return path
+
+
+def jungle(path, w=2048, h=1024, sunset=False):
+    """Misty layers of palms and broad leaves, for what lies beyond the walls."""
+    y = np.linspace(0, 1, h)[:, None]; top, mid, low = ((92, 84, 142), (255, 158, 92), (255, 214, 140)) if sunset else ((150, 190, 206), (206, 220, 196), (176, 196, 140)); s = np.array([0, .5, 1])
+    a = np.stack([np.interp(y[:, 0], s, [c[k] for c in (top, mid, low)]) for k in range(3)], 1)[:, None, :].repeat(w, 1).astype(np.float32)
+    n = noise(w, h, (4, 10, 26), 3)[..., None]; a = a * (.86 + .28 * n)
+    if sunset:
+        yy, xx = np.mgrid[0:h, 0:w]; dd = np.hypot(xx - w * .5, (yy - h * .40) * 1.0)[..., None]; a += np.array([255, 214, 140]) * (np.clip((54 - dd) / 4, 0, 1) * 1.1 + np.exp(-dd / 90) * .5 + np.exp(-dd / 330) * .45)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); random.seed(44)
+    def frond(d, x, y, L, ang, col, droop=.9):
+        pts = []; px, py, t = x, y, ang
+        for i in range(16): pts.append((px, py, t)); px += math.cos(t) * L / 16; py += math.sin(t) * L / 16; t += droop / 16 * (1 if math.cos(ang) > 0 else -1)
+        d.line([(p[0], p[1]) for p in pts], fill=col, width=max(2, int(L / 90)))
+        for i, (qx, qy, qt) in enumerate(pts[2:], 2):
+            l = L * .30 * math.sin(math.pi * min(1, i / 15.5)) + 6
+            for s in (-1, 1): b = qt + s * 1.05; tx, ty = qx + math.cos(b) * l, qy + math.sin(b) * l + l * .25; d.polygon([(qx, qy), (qx + math.cos(qt) * L * .035, qy + math.sin(qt) * L * .035), (tx, ty)], fill=col)
+    layers = [((190, 206, 172), .50, 14, 200), ((150, 180, 126), .62, 11, 250), ((100, 140, 82), .76, 9, 300), ((54, 88, 46), .92, 7, 380)] if not sunset else [((226, 142, 104), .66, 12, 90), ((168, 92, 82), .74, 10, 130), ((98, 56, 66), .84, 8, 190), ((36, 25, 38), .97, 6, 260)]
+    for k, (col, base, n, L) in enumerate(layers):
+        d = ImageDraw.Draw(im)
+        if sunset and k == 1:
+            for q in range(7): bw = 250 - q * 32; yb = h * .74 - q * 27; d.rectangle((w * .74 - bw, yb - 27, w * .74 + bw, yb + 60), fill=col)
+            d.rectangle((w * .74 - 40, h * .74 - 235, w * .74 + 40, h * .74 - 150), fill=col); d.polygon([(w * .74 - 26, h * .74 - 200), (w * .74 + 26, h * .74 - 200), (w * .74 + 74, h * .8), (w * .74 - 74, h * .8)], fill=(150, 82, 76))
+        for i in range(60): x = random.uniform(-50, w + 50); r = random.uniform(40, 110) * (1 + k * .25); yy = h * base + random.uniform(10, 90); d.ellipse((x - r, yy - r * .7, x + r, yy + r * 1.6), fill=col)
+        d.rectangle((0, min(h, h * base + 80), w, h), fill=col)
+        for i in range(n):
+            x = w * (i + random.random()) / n; yy = h * (base - random.uniform(.06, .22)); lean = random.uniform(-30, 30); d.line([(x + lean, h), (x, yy)], fill=col, width=7 + k * 4)
+            for q in range(9): frond(d, x, yy, L * random.uniform(.7, 1.1), -math.pi * (q + .5) / 9 + random.uniform(-.1, .1), col, random.uniform(.9, 1.5))
+        im = im.filter(ImageFilter.GaussianBlur(2.2 - k * .55))
+        if k < 3: fog = Image.new('RGB', (w, h), (255, 196, 140) if sunset else (206, 218, 188)); im = Image.blend(im, fog, .13)
+    im.save(path); return path

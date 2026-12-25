@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { canvasTex } from './ui.js';
 /** The brass owl who gives hints. Built from simple shapes so any theme can recolour it. */
 export function owl(body = 0xb9853f, dark = 0x5a3a1c, eye = 0xffb347) {
   const g = new THREE.Group(); const M = (c, r = .28, m = 1) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); x.userData.hover = { value: 0 }; return x; }; const b = M(body), d = M(dark, .42), e = new THREE.MeshStandardMaterial({ color: 0x20120a, emissive: eye, emissiveIntensity: 1.5, roughness: .1 }); e.userData.hover = { value: 0 };
@@ -26,3 +27,17 @@ export function cyl(r, h, m, r2 = r, seg = 24) { return new THREE.Mesh(new THREE
 export function card(w, h, map, opt = {}) { const m = new THREE.MeshStandardMaterial({ map, roughness: .85, metalness: 0, side: THREE.DoubleSide, ...opt }); m.userData.hover = { value: 0 }; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
 /** A sheet with different art on each side. */
 export function twoSided(w, h, front, back, t = .0012) { const g = new THREE.Group(); const a = card(w, h, front, { side: THREE.FrontSide }), b = card(w, h, back, { side: THREE.FrontSide }); a.position.z = t / 2; b.position.z = -t / 2; b.rotation.y = Math.PI; g.add(a, b); return g; }
+/** Pilar the scarlet macaw. Same bones as the owl: a head that turns, eyes that blink. */
+export function macaw() {
+  const g = new THREE.Group(); const M = (c, r = .55) => mat(c, r); const red = M(0xc21d14), blue = M(0x1450b8), yel = M(0xe8a912), white = M(0xf0e6d6), blk = M(0x15110f, .35), eye = mat(0x120c06, .1); const S = new THREE.SphereGeometry(1, 26, 18);
+  const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0, p = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); p.add(o); return o; };
+  add(S, red, 0, .115, 0, .056, .092, .052, .22); add(S, red, 0, .085, .012, .046, .062, .046, .2);
+  for (const s of [-1, 1]) { add(S, red, s * .050, .150, -.004, .020, .038, .036, .25, 0, s * .12); add(S, yel, s * .055, .112, -.016, .0155, .034, .036, .3, 0, s * .08); add(S, blue, s * .054, .066, -.030, .0135, .056, .032, .36, 0, s * .03); for (let t = -1; t <= 1; t++) add(S, blk, s * .022 + t * .008, .010, .026, .0042, .006, .015); add(S, red, s * .022, .028, .014, .015, .024, .016); }
+  for (let i = -2; i <= 2; i++) add(S, i % 2 ? blue : red, i * .009, -.075 + Math.abs(i) * .018, -.070, .0075, .115 - Math.abs(i) * .014, .0045, .30, 0, i * .045);
+  const head = new THREE.Group(); head.position.set(0, .212, .016); g.add(head); add(S, red, 0, .010, 0, .045, .046, .047, 0, 0, 0, head); const eyes = [];
+  for (const s of [-1, 1]) { add(S, white, s * .028, .008, .022, .018, .025, .021, 0, 0, 0, head); eyes.push(add(S, eye, s * .0415, .017, .028, .0075, .0085, .0085, 0, 0, 0, head)); add(S, yel, s * .0405, .017, .0265, .0062, .0105, .0105, 0, 0, 0, head); }
+  add(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * .62), white, 0, .006, .040, .0165, .026, .034, .5, 0, 0, head); add(new THREE.ConeGeometry(.0125, .040, 14), white, 0, -.018, .064, 1, 1, 1, Math.PI * .93, 0, 0, head); add(S, blk, 0, -.022, .040, .012, .012, .018, 0, 0, 0, head);
+  g.userData = { head, eyes, eyeY: .0085 }; return g;
+}
+/** Marks cut or painted on a surface that's already there. */
+export function decal(w, h, draw, px = 512, opt = {}) { const t = canvasTex(px, Math.round(px * h / w), draw); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...opt }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.renderOrder = 1; return o; }

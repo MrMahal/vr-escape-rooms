@@ -45,7 +45,7 @@ export default class Mansion extends Theme {
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current) this.enter(i); this.sections.forEach((s, k) => { if (s.group.visible) s.through(e, k === i ? null : this.portals[Math.min(i, k)], this.view[k]); });
     const t = shared.time.value; this.sections[0].glow.value = 1 + .035 * Math.sin(t * 7.1) * Math.sin(t * 3.3);
-    const o = this.owls[this.current]; const h = o.userData.head; const d = o.worldToLocal(e.clone()); const yaw = THREE.MathUtils.clamp(Math.atan2(d.x, d.z), -1.2, 1.2); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = .0125 * bl; });
+    const o = this.owls[this.current]; this.watchYou(o, e, dt, t);
     for (const f of this.ticks ?? []) f(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
