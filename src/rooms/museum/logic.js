@@ -74,7 +74,7 @@ export function makeGems(R, level) {
   const n = { easy: 4, medium: 5, hard: 6 }[level]; for (let t = 0; t < 9999; t++) {
     const real = { glow: R.int(4), weight: 42 + R.int(28), cold: 2 + R.int(3) }, G = [real]; const other = (a, k) => { const v = R.int(k - 1); return v >= a ? v + 1 : v; };
     for (let i = 1; i < n; i++) { const g = { ...real }, w = R.shuffle([0, 1, 2]).slice(0, i <= 3 ? 1 : 2); const forced = i <= 3 ? [i - 1] : w; for (const q of forced) { if (q === 0) g.glow = other(real.glow, 4); if (q === 1) g.weight = real.weight + R.pick([-9, -7, -5, 5, 7, 9]); if (q === 2) g.cold = 1 + other(real.cold - 1, 5); } G.push(g); }
-    const key = g => `${g.glow},${g.weight},${g.cold}`; if (set(G.map(key)).size < n) continue; const order = R.shuffle(range(n)), gems = order.map(i => G[i]), sol = order.indexOf(0);
-    if (level !== 'hard') return { gems, sol, card: null }; const lo = real.weight - 2 - R.int(3), hi = real.weight + 2 + R.int(3); if (gems.filter(g => g.glow === real.glow && g.weight > lo && g.weight < hi && g.cold === real.cold).length !== 1) continue; return { gems, sol, card: { lo, hi } };
+    const key = g => `${g.glow},${g.weight},${g.cold}`; if (set(G.map(key)).size < n) continue; const order = R.shuffle(range(n)), gems = order.map(i => ({ ...G[i], glow: GLOW[G[i].glow] })), sol = order.indexOf(0);
+    if (level !== 'hard') return { gems, sol, card: null }; const lo = real.weight - 2 - R.int(3), hi = real.weight + 2 + R.int(3); if (gems.filter(g => g.glow === GLOW[real.glow] && g.weight > lo && g.weight < hi && g.cold === real.cold).length !== 1) continue; return { gems, sol, card: { lo, hi } };
   } throw new Error('no gems');
 }

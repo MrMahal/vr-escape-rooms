@@ -1,6 +1,6 @@
 """Paintings for the Midnight Museum."""
 import os, math, random, numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from art2d import noise as _noise
 def noise(w, h, c, seed=0): return _noise(w, h, (c,), seed)
 G = os.environ['ASSETS'] + '/gen'; FO = os.environ['FONTS']
@@ -32,6 +32,13 @@ def moon(p, W=1200, H=1980):
     bx, by = W * .63, H * .735; D.polygon([(bx - 92, by), (bx + 96, by), (bx + 66, by + 36), (bx - 66, by + 36)], fill=(28, 20, 26, 255)); D.polygon([(bx - 4, by - 8), (bx - 4, by - 206), (bx + 86, by - 18)], fill=(226, 214, 188, 255)); D.polygon([(bx - 12, by - 8), (bx - 12, by - 180), (bx - 72, by - 16)], fill=(196, 180, 154, 255)); D.line([(bx - 8, by), (bx - 8, by - 216)], fill=(40, 28, 24, 255), width=6)
     a = oil(arr(im.filter(ImageFilter.GaussianBlur(.8))), 8, 9); save(a, p)
 
+def skylight(p, W=2048, H=1024):
+    """Straight up through the roof: stars, a faint milky way and a bright moon behind thin cloud."""
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32); a = np.zeros((H, W, 3), np.float32) + np.array([15, 27, 66]); b = np.exp(-((Y - (H * .22 + X * .30)) / 150) ** 2); n = noise(W, H, 60, 2) * .6 + noise(W, H, 22, 3) * .4; a += (b * (.35 + n * 1.0))[:, :, None] * np.array([38, 44, 78]); R = random.Random(4)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); D = ImageDraw.Draw(im)
+    for i in range(1500): x, y, r = R.random() * W, R.random() * H, R.choice((.6, .6, .9, .9, 1.3, 1.9)); v = R.randint(130, 255); D.ellipse((x - r, y - r, x + r, y + r), fill=(v, v, min(255, v + 20)))
+    a = arr(im); cx, cy, r = W * .64, H * .40, 62; d = np.hypot(X - cx, Y - cy); a += (np.exp(-np.maximum(d - r, 0) / 120) * (d >= r))[:, :, None] * np.array([92, 102, 120]); m = np.clip((r - d) / 2, 0, 1); k = noise(W, H, 16, 7); a = a * (1 - m[:, :, None]) + m[:, :, None] * (np.array([250, 246, 224]) * (1 - .30 * np.clip(k - .45, 0, 1))[:, :, None])
+    c = np.clip((noise(W, H, 200, 5) * .6 + noise(W, H, 70, 6) * .4 - .50) * 3.0, 0, .60); c = np.asarray(Image.fromarray((c * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(26))).astype(np.float32) / 255 * .8; lit_ = 70 + 120 * np.exp(-d / 260); a = a * (1 - c[:, :, None]) + c[:, :, None] * (lit_[:, :, None] * np.array([.78, .88, 1.12])); save(a, p)
 def star(D, x, y, r, col, a0=-90): D.polygon([(x + (r if k % 2 == 0 else r * .40) * math.cos(math.radians(a0 + k * 36)), y + (r if k % 2 == 0 else r * .40) * math.sin(math.radians(a0 + k * 36))) for k in range(10)], fill=col)
 def tombsky(p, N=1024):
     """The ceiling of an Egyptian tomb: rows of gold stars on deep blue."""
@@ -131,7 +138,7 @@ def oils(folder):
     """Paintings of the other rooms, for the gallery walls."""
     for n, src, box in (('jungle', 'jungle', None), ('lake', 'pal_lake', (2900, 200, 4900, 1700)), ('saturn', 'spc_saturn', None), ('dusk', 'sunset', None), ('garden', 'pal_garden', (1200, 100, 2800, 1300))):
         im = Image.open(f'{G}/{src}.png').convert('RGB'); im = im.crop(box) if box else im; w = 1000; im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS); a = oil(arr(im.filter(ImageFilter.MedianFilter(5))), 12, 5); a = a * np.array([1.02, .97, .86]); save(a, f'{folder}/mus_oil_{n}.png')
-J = {'mus_dawn': dawncity, 'mus_moon': moon, 'mus_sky': tombsky, 'mus_frieze': frieze, 'mus_signs': signs, 'mus_boxes': boxes, 'mus_plates': plates, 'mus_checker': checker}
+J = {'mus_dawn': dawncity, 'mus_moon': moon, 'mus_sky': tombsky, 'mus_roof': skylight, 'mus_frieze': frieze, 'mus_signs': signs, 'mus_boxes': boxes, 'mus_boxesm': lambda p: ImageOps.mirror(Image.open(p.replace('boxesm', 'boxes'))).save(p), 'mus_plates': plates, 'mus_checker': checker}
 def make(only=None, force=False):
     for k, f in J.items():
         p = f'{G}/{k}.png'

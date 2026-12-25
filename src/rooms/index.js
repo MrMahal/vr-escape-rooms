@@ -4,4 +4,5 @@ export const ROOMS = [
   { id: 'wizard', title: "The Wizard's Academy", sub: 'Potions, portraits, and a dragon egg due at dawn.', load: () => import('./wizard.js') },
   { id: 'palace', title: "The Maharaja's Palace", sub: 'Mirrors, jewels, and a city waiting for fireworks.', load: () => import('./palace.js') },
   { id: 'space', title: 'Halcyon Station', sub: 'A sleeping space station, a chatty robot, and a long way home.', load: () => import('./space.js') },
+  // { id: 'museum', title: 'Museum Heist', sub: 'Midnight, a fake jewel, and a stone cat with a plan.', load: () => import('./museum.js') },
 ];

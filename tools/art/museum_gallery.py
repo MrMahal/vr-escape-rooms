@@ -12,11 +12,11 @@ slab(X0, X1, -W, W, 0, floor)
 for a, b, c, d in ((X0, -SX, -W, W), (SX, X1, -W, W), (-SX, SX, -W, -SY), (-SX, SX, SY, W)): slab(a, b, c, d, H, plaster, up=False, name='ceil')
 wall('y', W, X0, X1, 0, H, paper, face=-1); wall('y', -W, X0, X1, 0, H, paper, face=1); wall('x', X1, -W, W, 0, H, paper, face=-1); wall('x', X0, -W, W, 0, H, paper, [(-PW / 2, PW / 2, 0, Z0 + PH)], face=1)
 # skylight with the night above it
-for ax, p, a0, a1, f in (('y', -SY, -SX, SX, 1), ('y', SY, -SX, SX, -1), ('x', -SX, -SY, SY, 1), ('x', SX, -SY, SY, -1)): wall(ax, p, a0, a1, H, H + .60, plaster, face=f); run(ax, p, a0 - (.12 if ax == 'y' else 0), a1 + (.12 if ax == 'y' else 0), H - .04, .10, .12, marble, -f, bevel=.012); run(ax, p, a0, a1, H + .56, .06, .05, bronze, f, bevel=.004)
+for ax, p, a0, a1, f in (('y', -SY, -SX, SX, 1), ('y', SY, -SX, SX, -1), ('x', -SX, -SY, SY, 1), ('x', SX, -SY, SY, -1)): wall(ax, p, a0, a1, H, H + .60, plaster, face=f); run(ax, p + f * .022, a0 - (.12 if ax == 'y' else -.022), a1 + (.12 if ax == 'y' else -.022), H - .04, .10, .142, marble, -f, bevel=.012); run(ax, p, a0, a1, H + .56, .06, .05, bronze, f, bevel=.004)
 for i in range(1, 5): box('sb', (.045, 2 * SY, .06), (-SX + i * 2 * SX / 5, 0, H + .56), bronze, bevel=.004)
 box('sb', (2 * SX, .045, .05), (0, 0, H + .56), bronze, bevel=.004)
-if not os.path.exists(f'{G}/night.png'): art2d.nightsky(f'{G}/night.png')
-s = plane('nightvista', 14, 7, (0, 0, H + 2.6), picture('nightp', f'{G}/night.png', 1), 'dyn', rot=(90, 0, 0)); s['unlit'] = 1; s['nobake'] = 1
+musart.make()
+s = plane('nightvista', 14, 7, (0, 0, H + 2.6), picture('mus_roofp', f'{G}/mus_roof.png', 1), 'dyn', rot=(90, 0, 0)); s['unlit'] = 1; s['nobake'] = 1
 # coffers and cornice
 for x in (-2.62, 2.62): box('cb', (.22, 2 * W - .3, .16), (x, 0, H - .078), plaster, bevel=.012, grain=False)
 for y in (-2.0, 2.0): [box('cb', (l, .22, .15), (c, y, H - .074), plaster, bevel=.012) for c, l in ((0, 5.02), (-3.09, .72), (3.09, .72))]
@@ -77,7 +77,7 @@ plinth(2.72, 2.28, .78, .62, marble, gold); model('horse_statue_01', (2.72, 2.28
 GX, GY = 1.52, 1.52; plinth(GX, GY, .98, .42, marble, gold); empty('guide', (GX, GY, .981), (0, 0, 100))
 for x, y in ((-2.6, 2.66), (-.55, 0)): plinth(x, y, .70, .36, dark, gold) if y else None; model('antique_ceramic_vase_01', (x, y, .70), 40, 1.35, budget=5000) if y else None
 # light
-lamp('AREA', (0, 0, H + .50), (.46, .62, 1), 60, 3.2, (0, 0, 0), size_y=1.7)
+lamp('AREA', (0, 0, H + .50), (.46, .62, 1), 56, 2.3, (0, 0, 0), size_y=1.0)
 for x, y in ((-2.62, -2.5), (-2.62, 0), (-2.62, 2.5), (2.62, -2.5), (2.62, 0), (2.62, 2.5)): lathe('dl', [(0, 0), (.05, 0), (.07, -.02), (.055, -.02), (.05, -.006), (0, -.006)], (x, y, H - .157), gold, seg=20); lamp('POINT', (x, y, H - .30), (1, .80, .56), 10, .06)
 lamp('SPOT', (0, 0, H + .3), (.80, .88, 1), 70, .12, (0, 0, 0)); lamp('AREA', (X0 + .55, 0, 2.62), (1, .82, .56), 12, 1.0, (0, 30, 0), size_y=.1) if 0 else None; lamp('POINT', (BX - .4, -W + .75, 1.45), (1, .78, .5), 5, .08); lamp('POINT', (X0 + 1.1, 0, 2.5), (1, .82, .58), 8, .08)
 finish_room('museum_gallery', 2048, 224)

@@ -2,9 +2,9 @@
 from mus import *; from mus import _finish
 random.seed(63); reset(); X0, X1, W, H = -18.8, -11.9, 2.9, 3.0; CX = (X0 + X1) / 2
 _lamp = lamp
-def lamp(k, at, col, power, *a, **q): return _lamp(k, at, col, power * 3.0, *a, **q)
+def lamp(k, at, col, power, *a, **q): return _lamp(k, at, col, power * 3.9, *a, **q)
 import mus; mus.lamp = lamp
-plate = picture('vplates', f'{G}/mus_plates.png', .42, .35); plate['tile'] = 2.0; boxes = picture('vboxes', f'{G}/mus_boxes.png', .38, .3); boxes['tile'] = 1.6; floor = tex('marble_01', 1.3, tint=(.085, .095, .11), key='vaultfloor', nor=.15); inlay = flat('brassinlay', (.62, .42, .15), .3, 1.0)
+plate = picture('vplates', f'{G}/mus_plates.png', .42, .35); plate['tile'] = 2.0; boxes = picture('vboxes', f'{G}/mus_boxes.png', .38, .3); boxes['tile'] = 1.6; boxesm = picture('vboxesm', f'{G}/mus_boxesm.png', .38, .3); boxesm['tile'] = 1.6; floor = tex('marble_01', 1.3, tint=(.17, .19, .23), key='vaultfloor', nor=.15); inlay = flat('brassinlay', (.62, .42, .15), .3, 1.0)
 steel = flat('steel', (.40, .43, .47), .30, 1.0); dark = flat('gunmetal', (.050, .056, .066), .42, .3); gold = flat('gold', (.95, .66, .22), .22, 1.0); brass = flat('brass', (.72, .48, .17), .28, 1.0); enamel = flat('enamel', (.018, .040, .036), .22); wood = tex('fine_grained_wood', 1.2, tint=(.26, .13, .07), key='vaultwood', nor=.4); crate = tex('worn_planks', 1.0, tint=(.46, .32, .19), key='vaultcrate', nor=.7); felt = flat('greenfelt', (.03, .16, .10), .95); velvet = tex('velour_velvet', .7, tint=(.05, .07, .26), key='vaultvelvet', nor=.6); stone = tex('marble_01', 1.4, tint=(.52, .50, .47), key='vaultstone', nor=.2); tubeg = flat('tubeglow', (.85, .95, 1), .5, 0, (.72, .88, 1), 5.0); redg = flat('redglow', (1, .2, .1), .5, 0, (1, .10, .04), 4.0); canvas = flat('sacking', (.42, .34, .22), .95)
 DW, DH, CZ, CR = .62, 2.12, 1.28, .98
 slab(X0, X1, -W, W, 0, floor); slab(X0, X1, -W, W, H, plate, up=False, name='ceil')
@@ -13,10 +13,10 @@ extrude('ww', [(-W, 0), (W, 0), (W, H), (-W, H)], .02, (X0 - .01, 0, 0), plate, 
 for s in (-1, 1): wall('y', s * W, X0, X1, 0, H, plate, face=-s)
 # banks of deposit boxes, set a little proud of the walls
 def bank(a, b, z0, z1, s):
-    p = s * W; box('bk', (b - a, .10, z1 - z0), ((a + b) / 2, s * (W - .05), (z0 + z1) / 2), boxes, bevel=0, grain=False)
+    p = s * W; box('bk', (b - a, .10, z1 - z0), ((a + b) / 2, s * (W - .05), (z0 + z1) / 2), boxes if s > 0 else boxesm, bevel=0, grain=False)
     for q in (a - .02, b + .02): box('bt', (.05, .13, z1 - z0 + .10), (q, s * (W - .065), (z0 + z1) / 2), brass, bevel=.006, grain=False)
     for z in (z0 - .025, z1 + .025): box('bt', (b - a, .13, .05), ((a + b) / 2, s * (W - .065), z), brass, bevel=.006)
-bank(-15.75 + .10, -14.85, .50, 2.10, 1); bank(-18.62, -17.42, .50, 2.10, 1); bank(-13.98, -12.78, .50, 2.10, -1); bank(-18.62, -16.62, .50, 2.10, -1)
+bank(-15.53, -14.85, .50, 2.10, 1); bank(-18.62, -17.42, .50, 2.10, 1); bank(-13.98, -12.78, .50, 2.10, -1); bank(-18.62, -16.62, .50, 2.10, -1)
 for ax, p, a0, a1, f, gp in (('y', W, X0, X1, -1, [(-16.99, -15.61)]), ('y', -W, X0, X1, 1, ()), ('x', X1, -W, W, -1, [(-.84, .84)]), ('x', X0, -W, W, 1, ())): run(ax, p, a0, a1, .09, .18, .06, dark, f, bevel=.01, gaps=gp); run(ax, p, a0, a1, H - .10, .20, .10, dark, f, bevel=.014); run(ax, p, a0, a1, H - .24, .04, .05, brass, f, bevel=.006)
 for x in (-14.2, -16.5): box('gb', (.26, 2 * W - .22, .16), (x, 0, H - .078), dark, bevel=.012, grain=False); [box('gp', (.26, .14, H - .02), (x, s * (W - .07), H / 2), dark, bevel=.012, grain=False) for s in (-1, 1)]; [sphere('gr', .018, (x + q * .09, s * (W - .142), z), steel, seg=10, scale=(1, .5, 1)) for s in (-1, 1) for q in (-1, 1) for z in (.35, .75, 1.15, 1.55, 1.95, 2.35, 2.70)]
 for y in (-1.15, 1.15): 
