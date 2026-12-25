@@ -56,6 +56,10 @@ export class Theme {
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
   tick(dt) { for (const a of [...this.anims]) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } } this.update?.(dt); }
-  dispose() { this.loops.forEach(l => l.stop()); audio.music(null); this.sections.forEach(s => { this.game.scene.remove(s.group); s.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) m[k]?.dispose(); m.dispose(); } }); s.lm.dispose(); s.env?.dispose(); }); this.game.scene.remove(this.extra); this.lights?.forEach(l => this.game.scene.remove(l)); for (const t of this.game.interact.things) if (t.kind === 'item') this.game.scene.remove(t.o); this.game.interact.clear(); }
+  dispose() {
+    this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
+    const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); m.dispose?.(); } }); };
+    for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.env?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
+  }
 }
 export { flameMesh, shared, Y };

@@ -228,6 +228,9 @@ def extrude(name, outline, depth, at, mat, kind='static', rot=(0, 0, 0), holes=(
     t = obj(name + '_c', cu); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(t)
+    bm = bmesh.new(); bm.from_mesh(me)           # holes are bridged with zero-width faces; drop them or they show as hairlines
+    bad = [f for f in bm.faces if f.calc_area() / max(e.calc_length() for e in f.edges) < 5e-5]
+    bmesh.ops.delete(bm, geom=bad, context='FACES_ONLY'); bm.to_mesh(me); bm.free()
     o = obj(name, me); o.location = at; o.rotation_euler = [rad(x) for x in rot]
     return _finish(o, mat, kind, 0, 'box', smooth)
 
@@ -427,7 +430,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
                 t.select = False
             n.select = True; nt.nodes.active = n; tmp += [(nt, n), (nt, u)]
     sc = bpy.context.scene
-    sc.cycles.samples = 24 if FAST else samples
+    sc.cycles.samples = 24 if FAST else min(samples, int(os.environ.get('SAMPLES', 96)))
     sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 5
     sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
     sc.cycles.sample_clamp_indirect = 8

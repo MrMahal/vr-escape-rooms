@@ -56,11 +56,11 @@ m = .030
 G1 = (mx + .16, .30, 1.44); big('mg0', 44, m, .05, G1, brass)                       # great wheel r .66
 def nxt(p, ta, tb, ang): r = (ta + tb) * m / 2; return (p[0], p[1] + r * math.cos(rad(ang)), p[2] + r * math.sin(rad(ang)))
 G2 = nxt(G1, 44, 16, 214); big('mg1', 16, m, .05, G2, copper, 4)
-G3 = nxt(G2, 16, 26, 100); big('mg2', 26, m, .05, (G3[0], G3[1], G3[2]), iron, 5)
+G3 = nxt(G2, 16, 26, 125); big('mg2', 26, m, .05, (G3[0], G3[1], G3[2]), iron, 5)
 G4 = (mx - .14, .30, 1.44); big('mg3', 30, m, .05, G4, iron, 5); G5 = nxt(G4, 30, 22, 60); big('mg4', 22, m, .05, G5, brass, 5)
 print('MACHINE', G1, G2, G3, G4, G5)
 for p, l in ((G1, 1.02), (G2, .9), (G3, 1.02), (G5, .9)): cyl('ax', .025, l, (mx, p[1], p[2]), steel, seg=16, rot=(0, 90, 0))
-for p, z0_, z1_ in ((G2, .42, 1.44), (G3, 1.44, 2.42), (G5, 1.44, 2.42)):          # straps that carry the axles which miss a bar
+for p, z0_, z1_ in ((G2, .42, 1.44), (G5, 1.44, 2.42)):          # straps that carry the axles which miss a bar
     for s in (-1, 1): box('strap', (.05, .10, z1_ - z0_), (mx + s * .42, p[1], (z0_ + z1_) / 2), iron, grain=False, bevel=.005); lathe('bush', [(.026, -.03), (.055, -.03), (.055, .03), (.026, .03)], (mx + s * .42, p[1], p[2]), brass, seg=22, rot=(0, 90, 0))
 cyl('shaft', .028, X0 * -1 + mx - .40, ((X0 + .0 + mx - .40) / 2, 0, DZ), steel, seg=16, rot=(0, 90, 0)); box('shb', (.10, .30, .12), (mx - .42, 0, 2.52), iron, bevel=.008)
 cyl('shd', .10, .10, (mx - .55, 0, DZ), brass, seg=24, rot=(0, 90, 0)); box('shs', (.07, .07, .30), (mx - .42, 0, DZ - .15), iron, grain=False, bevel=.005)
@@ -108,7 +108,7 @@ join('rope', [cyl('rp', .014, 5.0, (rx, ry, 3.75), rope, 'dyn', 12), cyl('rg', .
 for s in (-1, 1): box('ej', (.18, .16, EH + .04), (EX + s * (EW + .09), Y1 - .08, (EH + .04) / 2), trim, bevel=.016, grain=False)
 box('el', (2 * EW + .52, .20, .26), (EX, Y1 - .10, EH + .13), trim, bevel=.02)
 for s, n in ((-1, 'exitL'), (1, 'exitR')):
-    P = [box('d', (EW - .004, .06, EH - .01), (EX + s * EW / 2, Y1 + .03, EH / 2), bench, 'move', bevel=.006, grain=False)]
+    P = [box('d', (EW + .028, .06, EH + .03), (EX + s * (EW / 2 + .016), Y1 + .033, EH / 2 + .017), bench, 'move', bevel=.006, grain=False)]
     for z in (.45, 1.28, 2.12): P.append(box('ds', (EW - .06, .024, .09), (EX + s * EW / 2, Y1 - .006, z), iron, 'move', bevel=.006))
     for k in range(1, 4): P.append(box('dv', (.012, .010, EH - .06), (EX + s * EW * k / 4, Y1 - .002, EH / 2), beam, 'move', bevel=0, grain=False))
     if s > 0: P.append(box('da', (.07, .022, EH - .02), (EX, Y1 - .018, EH / 2), bench, 'move', bevel=.006, grain=False))
@@ -117,7 +117,7 @@ for s, n in ((-1, 'exitL'), (1, 'exitR')):
 slab(EX - 1.5, EX + 1.5, Y1, Y1 + 1.5, -.005, flag)
 box('bra', (3.0, .10, .08), (EX, Y1 + 1.45, 1.02), trim, bevel=.012)
 for i in range(13): lathe('balu', [(.05, 0), (.05, .06), (.03, .10), (.055, .34), (.03, .60), (.028, .82), (.05, .92), (.05, .98)], (EX - 1.44 + i * .24, Y1 + 1.45, 0), trim, seg=14)
-art2d.dawnsky(f'{G}/dawn.png'); d = plane('dawn', 11, 5.5, (EX, Y1 + 6.0, 1.9), picture('dawnsky', f'{G}/dawn.png', 1), 'dyn', rot=(0, 0, 0)); d['unlit'] = 1; d['nobake'] = 1
+art2d.dawnsky(f'{G}/dawn.png'); d = plane('dawn', 26, 13, (EX, Y1 + 9.0, 3.1), picture('dawnsky', f'{G}/dawn.png', 1), 'dyn', rot=(0, 0, 0)); d['unlit'] = 1; d['nobake'] = 1
 
 # dressing ---------------------------------------------------------------------------------------
 model('wooden_crate_02', (X1 - .45, -2.55, 0), 10, .8); model('wooden_crate_01', (-10.35, -2.62, 0), -8, .9); model('spinning_wheel_01', (-11.3, -2.5, 0), 60, .85, budget=9000) if 0 else None

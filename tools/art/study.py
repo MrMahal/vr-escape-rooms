@@ -19,7 +19,7 @@ slab(X0, X1, Y0, Y1, 0, floor)
 slab(X0, X1, Y0, Y1, H, plaster, up=False)
 WIN = (-1.05, .65, .85, 2.75)                      # y0 y1 z0 z1 on the east wall
 SEC = (-.575, .575, 0, 2.3)                        # passage behind the moving bookcase
-wall('y', Y1, X0, X1, 0, H, paper, [(-.5, .5, 0, .95)], face=-1)
+wall('y', Y1, X0, X1, 0, H, paper, [(-.53, .53, 0, .95)], face=-1)
 wall('y', Y0, X0, X1, 0, H, paper, [(-1.75, -.75, 0, 2.2)], face=1)
 wall('x', X1, Y0, Y1, 0, H, paper, [WIN], face=-1)
 wall('x', X0, Y0, Y1, 0, H, paper, [SEC], face=1)
@@ -59,6 +59,8 @@ cyl('rod', .018, ww + 1.1, (X1 - .16, wy, 3.0), brass, rot=(90, 0, 0), seg=12)
 for y in (wy - ww / 2 - .56, wy + ww / 2 + .56): sphere('fin', .035, (X1 - .16, y, 3.0), brass, seg=14)
 sky = plane('sky', 9, 4.5, (X1 + 3.2, wy, 2.35), picture('night', f'{G}/night.png', 1), 'dyn', rot=(0, 0, -90)); sky['unlit'] = 1; sky['nobake'] = 1
 
+slab(X1 + .25, X1 + 3.3, wy - 4.6, wy + 4.6, .45, flat('garden', (.010, .016, .022), .95))     # dark lawn, so you can't look under the night sky
+
 # fireplace --------------------------------------------------------------
 fy = Y1
 for s in (-1, 1):
@@ -67,8 +69,8 @@ for s in (-1, 1):
 box('lintel', (1.6, .34, .22), (0, fy - .17, 1.06), stone, bevel=.012); box('lp', (.9, .02, .12), (0, fy - .345, 1.06), stone, bevel=.012)
 box('shelf1', (1.72, .40, .05), (0, fy - .20, 1.19), stone, bevel=.014); box('shelf2', (1.84, .46, .045), (0, fy - .23, 1.235), stone, bevel=.012)
 box('hearth', (1.9, .62, .05), (0, fy - .55, .025), stone, bevel=.012)
-for s in (-1, 1): wall('x', s * .53, fy - .3, fy + .42, 0, 1.0, brick, face=-s)
-wall('y', fy + .42, -.55, .55, 0, 1.0, brick, face=-1); slab(-.55, .55, fy - .3, fy + .42, .96, brick, up=False); slab(-.55, .55, fy - .3, fy + .42, .052, brick)
+for s in (-1, 1): wall('x', s * .53, fy, fy + .42, 0, 1.0, brick, face=-s)
+wall('y', fy + .42, -.55, .55, 0, 1.0, brick, face=-1); slab(-.55, .55, fy, fy + .42, .95, brick, up=False); slab(-.55, .55, fy - .3, fy + .42, .052, brick)
 soot = tex('medieval_wood', .5, tint=(.075, .05, .04), key='logs'); iron = flat('iron', (.10, .10, .105), .5, .9)
 for x, y, z, a, b, r in ((-.06, .05, .20, 82, 90, .065), (.10, .15, .19, 95, 85, .06), (.0, .10, .31, 88, 70, .055)): cyl('log', r, .62, (x, fy + y, z), soot, seg=14, rot=(90, 0, a), smooth=50)
 for x in (-.26, -.13, 0, .13, .26): box('grate', (.022, .36, .022), (x, fy + .1, .125), iron, bevel=.004)

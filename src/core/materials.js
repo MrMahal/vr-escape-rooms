@@ -145,7 +145,7 @@ export function shaft(w, h, len, color = 0x8fb0ff, opacity = .10) {
     vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: `uniform vec3 c; uniform float o, L; uniform vec2 half_; uniform mat4 inv; varying vec3 vL; void main(){ vec3 e = ( inv * vec4( cameraPosition, 1.0 ) ).xyz; vec3 d = vL - e; vec3 lo = vec3( -half_, 0.0 ), hi = vec3( half_, L );
       vec3 t0 = ( lo - e ) / d, t1 = ( hi - e ) / d; vec3 a = min( t0, t1 ), b = max( t0, t1 ); float n = max( max( a.x, a.y ), max( a.z, 0.0 ) ), f = min( min( b.x, b.y ), min( b.z, 1.0 ) );
-      float k = 0.0; vec3 st = d * ( f - n ) / 5.0; for( int i = 0; i < 5; i ++ ){ vec3 p = e + d * n + st * ( float( i ) + 0.5 ); vec2 q = 1.0 - abs( p.xy ) / half_; k += smoothstep( 0.0, 0.35, min( q.x, q.y ) ) * ( 1.0 - p.z / L ); }
+      float k = 0.0; vec3 st = d * ( f - n ) / 5.0; for( int i = 0; i < 5; i ++ ){ vec3 p = e + d * n + st * ( float( i ) + 0.5 ); vec2 q = 1.0 - abs( p.xy ) / half_; k += smoothstep( 0.0, 0.35, min( q.x, q.y ) ) * ( 1.0 - p.z / L ) * smoothstep( 0.0, 0.12, p.z / L ); }
       gl_FragColor = vec4( c * o * k / 5.0 * length( st ) * 5.0, 1.0 ); }`,
   });
   const o = new THREE.Mesh(g, m); o.renderOrder = 4; o.onBeforeRender = () => m.uniforms.inv.value.copy(o.matrixWorld).invert(); return o;

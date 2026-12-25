@@ -1,0 +1,3 @@
+// Collect everything the guide says (story lines plus the first two hints of each puzzle) for tools/voice/make.py
+import { serve, launch, open } from './lib.mjs'; import fs from 'node:fs'; const [room, out] = process.argv.slice(2);
+const srv = await serve(), b = await launch(), pg = await open(b, srv.url, `fresh&auto&seed=1&room=${room}`, { w: 200, h: 150 }); const h = await pg.evaluate(() => game.theme.puzzles.flatMap(p => [0, 1].map(i => [`${p.id}_${i + 1}`, p.hints[i]]))); const { LINES } = await import(`../src/rooms/${room}/script.js`); const all = { ...LINES, ...Object.fromEntries(h) }; fs.writeFileSync(out, JSON.stringify(all, null, 1)); console.log(Object.keys(all).length, 'lines'); await b.close(); await srv.close(); process.exit(0);

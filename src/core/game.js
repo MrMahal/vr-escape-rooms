@@ -18,7 +18,7 @@ export class Game {
     this.last = performance.now(); this.fps = { n: 0, t: 0, slow: 0 }; r.setAnimationLoop(() => this.frame()); this.playing = false; this.elapsed = 0; this.lastAction = performance.now();
   }
   panel(w) { const p = new Panel(w); this.scene.add(p); this.panels.push(p); return p; }
-  set(k, v) { this.settings[k] = v; store('ver.settings', this.settings); if (k === 'music') audio.volumes.music = v; if (k === 'voice') audio.volumes.voice = v; if (k === 'posture') this.fitHeight(); }
+  set(k, v) { this.settings[k] = v; store('ver.settings', this.settings); if (k === 'music') audio.volumes.music = v; if (k === 'voice') audio.volumes.voice = v; if (k === 'posture') this.loco.blink(() => this.fitHeight()); }
   /** Sitting lifts you to standing eye height once, so shelves and dials stay in view. Nothing moves afterwards. */
   fitHeight() { if (!this.renderer.xr.isPresenting) { this.rig.position.y = 0; return; } const h = this.camera.position.y; this.rig.position.y = this.settings.posture === 'sitting' ? THREE.MathUtils.clamp(1.52 - h, 0, .75) : 0; }
   async onSession() { const s = this.renderer.xr.getSession(); log('session start'); try { const fr = s.supportedFrameRates; if (fr?.length) { const want = [...fr].includes(90) ? 90 : 72; await s.updateTargetFrameRate(want); this.rate = want; } } catch (e) { log('frame rate ' + e.message); } s.addEventListener('visibilitychange', () => { this.hidden = s.visibilityState !== 'visible'; if (this.hidden) audio.suspend(); else audio.resume(); }); this.xrFrames = 0; this.needPlace = true; }
