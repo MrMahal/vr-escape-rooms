@@ -121,8 +121,43 @@ def lake(path, W=8192, H=2048):
     a = np.asarray(im, np.float32) + np.asarray(g, np.float32) + 1.6 * np.asarray(g.filter(ImageFilter.GaussianBlur(14)), np.float32); Y = int(y); ref = a[Y - (H - Y):Y][::-1].copy(); xs = np.arange(W); out = ref.copy(); rr = np.random.default_rng(3)
     for i in range(H - Y): out[i] = np.roll(ref[i], int(7 * math.sin(i * .9) + rr.normal(0, 1 + i * .02)), 0) * (.62 - .25 * i / (H - Y)) + np.array((6, 9, 22))
     a[Y:] = np.asarray(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32); Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
+def inlay(path, size=2048):
+    """Marble floor with inlaid eight-pointed stars. Tiles."""
+    W = size; n = 2; im = Image.new('RGB', (W, W), (206, 192, 170)); d = ImageDraw.Draw(im); s = W / n; dk = (70, 24, 26); gn = (34, 66, 58); go = (176, 128, 58)
+    def star(x, y, r, col, rot=0, k=.62):
+        P = [pol(x, y, r if i % 2 == 0 else r * k, rot + i * math.pi / 8) for i in range(16)]; d.polygon(P, fill=col)
+    for i in range(-1, n + 1):
+        for j in range(-1, n + 1):
+            x, y = (i + .5) * s, (j + .5) * s; L = max(3, int(s * .012))
+            star(x, y, s * .40, go); star(x, y, s * .385, dk); star(x, y, s * .315, go); star(x, y, s * .30, (222, 208, 184)); star(x, y, s * .16, gn); d.ellipse([x - s * .05, y - s * .05, x + s * .05, y + s * .05], fill=go)
+            for k in range(8): d.polygon(petal(x, y, s * .17, s * .285, k * math.pi / 4 + math.pi / 8, s * .022), fill=dk)
+            a, b = i * s, j * s; star(a, b, s * .20, go, math.pi / 8); star(a, b, s * .188, gn, math.pi / 8); star(a, b, s * .09, (222, 208, 184), math.pi / 8)
+            for q in (0, 1): d.line([(a + s * .20 * (1 - q), b + s * .20 * q), (a + s * (.80 if not q else 0), b + s * (.80 if q else 0))], fill=dk, width=L)
+    v = noise(W, W, 5, 3) if False else None; im = im.filter(ImageFilter.GaussianBlur(.6)); wear(im, .20, 21).save(path)
+def mirrors(folder, size=1536):
+    """Sheesh Mahal mosaic: little tilted mirrors set in gilded plaster. Writes colour, normal and gloss maps. Tiles."""
+    W = size; r = random.Random(8); D = Image.new('RGB', (W, W), (150, 104, 48)); N = Image.new('RGB', (W, W), (128, 128, 255)); A = Image.new('RGB', (W, W), (255, 120, 60)); d, n, a = ImageDraw.Draw(D), ImageDraw.Draw(N), ImageDraw.Draw(A); k = 4; s = W / k
+    tints = ((226, 232, 238), (226, 232, 238), (214, 222, 232), (240, 214, 160)); cols = ((60, 120, 168), (150, 34, 50), (40, 116, 84))
+    def piece(P, col, tilt=.16):
+        for ox in (-W, 0, W):
+            for oy in (-W, 0, W):
+                Q = [(x + ox, y + oy) for x, y in P]
+                if max(x for x, _ in Q) < 0 or min(x for x, _ in Q) > W or max(y for _, y in Q) < 0 or min(y for _, y in Q) > W: continue
+                d.polygon(Q, fill=col); n.polygon(Q, fill=nn); a.polygon(Q, fill=(255, 18, 250))
+    def tl(t): u, v = r.uniform(-t, t), r.uniform(-t, t); z = math.sqrt(1 - u * u - v * v); return tuple(int(127.5 + 127.5 * q) for q in (u, v, z))
+    for i in range(k):
+        for j in range(k):
+            x, y = (i + .5) * s, (j + .5) * s
+            for q in range(12): nn = tl(.20); piece(petal(x, y, s * .13, s * .40, q * math.pi / 6, s * .055), r.choice(tints) if q % 3 else r.choice(cols))
+            for q in range(12): nn = tl(.24); piece(petal(x, y, s * .30, s * .47, (q + .5) * math.pi / 6, s * .036), r.choice(tints))
+            nn = tl(.05); piece([pol(x, y, s * .115, q * math.pi / 8) for q in range(16)], tints[0]); a0, b0 = i * s, j * s
+            for q in range(8): nn = tl(.24); piece(petal(a0, b0, s * .06, s * .26, q * math.pi / 4, s * .048), r.choice(tints))
+            nn = tl(.05); piece([pol(a0, b0, s * .05, q * math.pi / 5) for q in range(10)], cols[(i + j) % 3])
+    for im, q in ((D, 'diff'), (N, 'nor'), (A, 'arm')): im.save(f'{folder}/pal_mirror_{q}.jpg', quality=95)
 def make(force=False):
-    J = {'pal_pink': lambda p: buta(p, (214, 158, 136), (150, 40, 52), (58, 98, 72), (206, 156, 66)), 'pal_ruby': lambda p: buta(p, (92, 16, 28), (206, 152, 62), (150, 100, 44), (232, 190, 104), n=5), 'pal_ceil': ceiling, 'pal_gate': peacock, 'pal_garden': garden, 'pal_lake': lake}
+    T = os.environ['ASSETS'] + '/tex'
+    if force or not os.path.exists(f'{T}/pal_mirror_diff.jpg'): mirrors(T); print('painted mirrors')
+    J = {'pal_pink': lambda p: buta(p, (214, 158, 136), (150, 40, 52), (58, 98, 72), (206, 156, 66)), 'pal_ruby': lambda p: buta(p, (92, 16, 28), (206, 152, 62), (150, 100, 44), (232, 190, 104), n=5), 'pal_ceil': ceiling, 'pal_floor': inlay, 'pal_gate': peacock, 'pal_garden': garden, 'pal_lake': lake}
     for n, f in J.items():
         p = f'{G}/{n}.png'
         if force or not os.path.exists(p): f(p); print('painted', n)
