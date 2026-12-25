@@ -2,6 +2,8 @@
 look.py <room> out_prefix "x,y,yaw,pitch;..."   x,y are Blender floor coordinates, yaw 0 looks north (+y), 90 west."""
 import sys, math, os
 room, out, views = sys.argv[1:4]; src = open(f'{room}.py').read(); i = src.rindex('finish_room('); exec(compile(src[:i], room, 'exec'))
+for n in os.environ.get('HIDE', '').split(','):
+    if n in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n])
 import lib; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('N', 10)); sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.render.resolution_x, sc.render.resolution_y = 640, 400; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .6
 for o in bpy.data.objects:
     if o.type == 'MESH' and o.get('unlit'):

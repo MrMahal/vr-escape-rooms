@@ -48,7 +48,7 @@ LX = -13.02; box('lb', (1.62, .07, 1.30), (LX, W - .035, 1.56), dark, bevel=.014
 # the old safe, north, behind a grille
 SX, SY = -16.30, W - .42; bw, bd, bh = .98, .70, 1.42; z0 = .10
 for q in (-1, 1): box('sf', (.09, bd, bh), (SX + q * (bw / 2 - .045), SY, z0 + bh / 2), enamel, bevel=.012, grain=False)
-box('sf', (bw - .18, bd, .10), (SX, SY, z0 + .05), enamel, bevel=.006); box('sf', (bw - .18, bd, .12), (SX, SY, z0 + bh - .06), enamel, bevel=.006); box('sfb', (bw - .18, .05, bh - .22), (SX, SY + bd / 2 - .025, z0 + bh / 2 - .01), dark, bevel=0); box('sft', (bw + .06, bd + .05, .05), (SX, SY, z0 + bh + .025), enamel, bevel=.012); box('sfg', (bw + .02, bd + .01, .016), (SX, SY, z0 + bh - .012), gold, bevel=.003)
+box('sf', (bw - .18, bd, .10), (SX, SY, z0 + .05), enamel, bevel=.006); box('sf', (bw - .18, bd, .12), (SX, SY, z0 + bh - .06), enamel, bevel=.006); box('sfb', (bw - .18, .06, bh - .20), (SX, SY + bd / 2 - .105, z0 + bh / 2 - .01), dark, bevel=0); box('sft', (bw + .06, bd + .05, .05), (SX, SY, z0 + bh + .025), enamel, bevel=.012); box('sfg', (bw + .02, bd + .01, .016), (SX, SY, z0 + bh - .012), gold, bevel=.003)
 for q in (-1, 1): 
     for r in (-1, 1): lathe('sl', [(0, 0), (.05, 0), (.06, .03), (.045, .06), (.05, .10), (0, .10)], (SX + q * .40, SY + r * .26, 0), brass, seg=18)
 fy = SY - bd / 2; box('ssh', (bw - .19, bd - .10, .02), (SX, SY + .02, .92), steel, bevel=.003); box('stray', (.72, .30, .03), (SX, SY - .12, .945), velvet, bevel=.008); empty('tray', (SX, SY - .12, .961), (0, 0, 0)); box('sin', (bw - .19, bd - .10, .02), (SX, SY + .02, .50), steel, bevel=.003)
@@ -57,7 +57,7 @@ for i in range(2): box('bar', (.19, .075, .045), (SX - .11 + i * .22, SY + .02, 
 dw, dh = bw - .19, bh - .235; dz = z0 + .105 + dh / 2; D = [box('sd', (dw, .075, dh), (SX, fy + .035, dz), enamel, 'move', bevel=.010, grain=False)]
 for q in (-1, 1): D.append(box('sdg', (.010, .006, dh - .12), (SX + q * (dw / 2 - .05), fy - .004, dz), gold, 'move', bevel=0, grain=False)); D.append(box('sdg', (dw - .11, .006, .010), (SX, fy - .004, dz + q * (dh / 2 - .055)), gold, 'move', bevel=0)); D.append(cyl('hg', .018, .13, (SX - dw / 2 - .012, fy - .012, dz + q * .36), brass, 'move', 14))
 D += [lathe('sde', [(.140, 0), (.140, .012), (.165, .012), (.165, 0)], (SX, fy - .001, 1.12), gold, 'move', 48, (90, 0, 0)), cyl('shh', .030, .05, (SX + .22, fy - .024, .78), brass, 'move', 20, rot=(90, 0, 0)), box('shb', (.022, .020, .24), (SX + .22, fy - .055, .73), brass, 'move', bevel=.006, grain=False), sphere('shk', .022, (SX + .22, fy - .055, .61), brass, 'move', 14)]
-o = join('safedoor', D, 'move', (SX - dw / 2 - .012, fy - .012, dz)); empty('safedial', (SX, fy - .004, 1.12), (0, 0, 0)); empty('safegauge', (SX, fy - .004, 1.42 - .02), (0, 0, 0))
+o = join('safedoor', D, 'move', (SX - dw / 2 - .012, fy - .012, dz)); o['ghost'] = 1; _lamp('POINT', (SX, SY + .02, 1.32), (1, .86, .62), 2.2, .05); _lamp('POINT', (SX, SY + .02, .80), (1, .82, .55), 1.0, .05); empty('safedial', (SX, fy - .004, 1.12), (0, 0, 0)); empty('safegauge', (SX, fy - .004, 1.42 - .02), (0, 0, 0))
 gy = fy - .14; D = [box('gt', (1.30, .05, .06), (SX, gy, z), brass, 'move', bevel=.008) for z in (.06, .86, 1.70)] + [cyl('gb', .014, 1.66, (SX - .60 + i * .12, gy, .88), steel, 'move', 12) for i in range(11)]; o = join('grille', D, 'move', (SX, gy, 0)); o['open_loc'] = (0, 0, -1.80)
 for q in (-1, 1): box('gj', (.07, .11, 1.84), (SX + q * .685, gy, .92), dark, bevel=.010, grain=False)
 box('gjt', (1.44, .11, .09), (SX, gy, 1.885), dark, bevel=.010); 
@@ -84,4 +84,5 @@ box('al', (.16, .08, .10), (X1 - .05, 0, 2.52), dark, bevel=.008); sphere('alr',
 GX, GY = -13.05, -1.45; plinth(GX, GY, .98, .42, stone, gold); empty('guide', (GX, GY, .981), (0, 0, 140))
 box('lsb', (1.34, .06, 1.24), (LX + .0, W - .20, 1.55), dark, bevel=.014, grain=False) if 0 else None
 lamp('POINT', (px, 0, 2.5), (1, .84, .60), 9, .1); lamp('POINT', (SX, gy - .7, 2.1), (1, .80, .52), 8, .1); lamp('AREA', (X0 + .8, 0, 2.7), (1, .86, .66), 9, 1.4, (0, -40, 0), .1); lamp('POINT', (TX2, -W + 1.0, 1.9), (1, .82, .55), 7, .1); lamp('POINT', (-13.2, 0, 2.3), (1, .84, .62), 5, .1)
+_lamp('AREA', (X0 - 2.6, 0, 4.2), (1, .74, .46), 150, 4.0, (0, 28, 0), 5.0)
 finish_room('museum_vault', 2048, 224)
