@@ -101,8 +101,8 @@ def window(axis, s, W, a0, a1, z0, z1, M, bars=2, d=.30, pad=True):
 def console(x, y, w, d, h, M, face=0, tilt=22, name='con'):
     """Free-standing desk with a sloping top. face: degrees, 0 looks towards -y (you stand on the -y side)."""
     P = [(-d / 2 + .10, 0), (d / 2, 0), (d / 2, h + d * math.tan(rad(tilt)) * .82), (-d / 2 + .02, h), (-d / 2, h - .06), (-d / 2 + .06, h - .12)]; o = extrude(name, P, w, (0, 0, 0), M['shell'], rot=(90, 0, 90), bevel=.012); Q = [o]
-    for s in (-1, 1): Q.append(extrude(name + 's', [(-d / 2 + .13, .03), (d / 2 - .03, .03), (d / 2 - .03, h + d * math.tan(rad(tilt)) * .82 - .04), (-d / 2 + .06, h - .03), (-d / 2 + .10, h - .11)], .014, (s * (w / 2 + .005), 0, 0), M['orange'] if s < 0 else M['orange'], rot=(90, 0, 90)))
-    Q.append(box(name + 'g', (w - .26, .03, h * .52), (0, -d / 2 + .086, h * .47), M['grey'], bevel=.01)); Q.append(box(name + 'l', (w - .34, .036, .018), (0, -d / 2 + .084, h * .79), M['cool'], bevel=0)); [Q.append(box(name + 'v', (.22, .034, .014), (q * (w / 2 - .30), -d / 2 + .085, h * .30 + j * .030), M['black'], bevel=0)) for q in (-1, 1) for j in range(4)]
+    for s in (-1, 1): Q.append(extrude(name + 's', [(-d / 2 + .13, .03), (d / 2 - .03, .03), (d / 2 - .03, h + d * math.tan(rad(tilt)) * .82 - .04), (-d / 2 + .06, h - .03), (-d / 2 + .10, h - .11)], .014, (s * (w / 2 + .0085), 0, 0), M['orange'] if s < 0 else M['orange'], rot=(90, 0, 90)))
+    Q.append(box(name + 'g', (w - .26, .03, h * .52), (0, -d / 2 + .086, h * .47), M['grey'], bevel=.01)); Q.append(box(name + 'l', (w - .34, .036, .018), (0, -d / 2 + .084, h * .79), M['cool'], bevel=0)); [Q.append(box(name + 'v', (.22, .040, .014), (q * (w / 2 - .30), -d / 2 + .085, h * .30 + j * .030), M['black'], bevel=0)) for q in (-1, 1) for j in range(4)]
     Q.append(box(name + 'k', (w - .06, .02, .09), (0, -d / 2 + .10, .065), M['rubber'], bevel=0)); o = join(name, Q, 'static'); o.rotation_euler = (0, 0, rad(face)); o.location = (x, y, 0); bpy.context.view_layer.update(); return o
 
 
@@ -119,7 +119,7 @@ def screenbox(name, axis, pos, c, z, w, h, M, face, d=.05):
 
 
 def plaque(axis, pos, c, z, w, h, pic, face):
-    m = picture('sg_' + pic, f'{G}/{pic}.png', .55); r = {('y', -1): 0, ('y', 1): 180, ('x', 1): 90, ('x', -1): -90}[(axis, face)]; at = (pos + face * .006, c, z) if axis == 'x' else (c, pos + face * .006, z); plane('sign', w, h, at, m, rot=(0, 0, r)); return box('signb', (.010, w + .02, h + .02) if axis == 'x' else (w + .02, .010, h + .02), (pos, c, z) if axis == 'x' else (c, pos, z), flat('steel', (.36, .39, .43), .34, .85), bevel=0)
+    m = picture('sg_' + pic, f'{G}/{pic}.png', .55); r = {('y', -1): 0, ('y', 1): 180, ('x', 1): 90, ('x', -1): -90}[(axis, face)]; at = (pos + face * .0075, c, z) if axis == 'x' else (c, pos + face * .0075, z); plane('sign', w, h, at, m, rot=(0, 0, r)); return box('signb', (.010, w + .02, h + .02) if axis == 'x' else (w + .02, .010, h + .02), (pos, c, z) if axis == 'x' else (c, pos, z), flat('steel', (.36, .39, .43), .34, .85), bevel=0)
 
 
 def sprig(name, k, at, rot=0, size=.26, budget=2500):

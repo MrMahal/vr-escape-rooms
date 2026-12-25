@@ -107,9 +107,34 @@ def checker(p, N=2048):
     Y, X = np.mgrid[0:N, 0:N]; s = N // 2; dark = ((X // s + Y // s) % 2).astype(bool); L = np.zeros((N, N, 3), np.float32); v = np.abs(noise(N, N, 6, 11) - .5) * 2; v2 = np.abs(noise(N, N, 14, 14) - .5) * 2; vein = np.clip(1 - v * 14, 0, 1) * .7 + np.clip(1 - v2 * 18, 0, 1) * .35; c = noise(N, N, 9, 17); L[:] = np.array([226, 220, 208]); L -= (vein * 74)[:, :, None]; L += ((c - .5) * 26)[:, :, None]; B = np.zeros_like(L) + np.array([30, 32, 36]); B += (vein * 92)[:, :, None] * np.array([1, .96, .88]); B += ((c - .5) * 14)[:, :, None]; a = np.where(dark[:, :, None], B, L)
     for q in (0, s): a[max(0, q - 2):q + 3, :] = (70, 66, 60); a[:, max(0, q - 2):q + 3] = (70, 66, 60)
     save(a, p)
-J = {'mus_moon': moon, 'mus_sky': tombsky, 'mus_frieze': frieze, 'mus_signs': signs, 'mus_boxes': boxes, 'mus_plates': plates, 'mus_checker': checker}
+def dawncity(p, W=4096, H=1536):
+    """The city waking up over the river, seen from the back of the museum."""
+    R = random.Random(9); a = grad(W, H, [(0, (58, 92, 150)), (.22, (128, 138, 176)), (.42, (236, 176, 150)), (.56, (255, 208, 142)), (.62, (255, 224, 170)), (.625, (150, 132, 140)), (1, (54, 62, 88))]); Y, X = np.mgrid[0:H, 0:W].astype(np.float32); sx, sy = W * .5, H * .565; d = np.hypot(X - sx, (Y - sy) * 1.15); a += (np.exp(-d / 330) * 120)[:, :, None] * np.array([1, .78, .42]); a += (np.exp(-np.maximum(d - 62, 0) / 40) * 160)[:, :, None] * np.array([1, .92, .7]); n = noise(W, H, 9, 3) * .6 + noise(W, H, 30, 4) * .4; k = np.clip((n - .52) * 5, 0, 1) * np.clip(1 - np.abs(Y / H - .30) * 4.2, 0, 1); a = a * (1 - k[:, :, None] * .45) + np.array([255, 196, 172]) * k[:, :, None] * .45
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); D = ImageDraw.Draw(im, 'RGBA'); hz = H * .622
+    for lay, (col, hmin, hmax, wmin, wmax) in enumerate((((196, 158, 160), 60, 210, 50, 120), ((140, 116, 138), 50, 170, 60, 140), ((78, 70, 98), 40, 120, 70, 170))):
+        x = -40
+        while x < W:
+            w = R.randint(wmin, wmax); h = R.randint(hmin, hmax) * (.45 if abs(x + w / 2 - sx) < 260 else 1); t = R.random(); D.rectangle([x, hz - h, x + w, hz + 4], fill=col + (255,))
+            if t < .20: D.polygon([(x, hz - h), (x + w / 2, hz - h - w * .5), (x + w, hz - h)], fill=col + (255,))
+            elif t < .30: D.pieslice([x + w * .1, hz - h - w * .4, x + w * .9, hz - h + w * .4], 180, 360, fill=col + (255,)); D.line([(x + w / 2, hz - h - w * .4), (x + w / 2, hz - h - w * .4 - 30)], fill=col + (255,), width=4)
+            elif t < .38: D.polygon([(x + w * .3, hz - h), (x + w * .5, hz - h - w * 1.7), (x + w * .7, hz - h)], fill=col + (255,))
+            if lay: [D.rectangle([x + 10 + i * 17, hz - h + 14 + j * 22, x + 17 + i * 17, hz - h + 24 + j * 22], fill=(255, 214, 130, 210)) for i in range(max(0, (w - 14) // 17)) for j in range(max(0, int(h - 20) // 22)) if R.random() < .30]
+            x += w + R.randint(-8, 14)
+    # a clock tower and a bridge
+    tx = W * .335; D.rectangle([tx - 34, hz - 330, tx + 34, hz], fill=(66, 60, 88, 255)); D.polygon([(tx - 40, hz - 330), (tx, hz - 450), (tx + 40, hz - 330)], fill=(66, 60, 88, 255)); D.ellipse([tx - 24, hz - 312, tx + 24, hz - 264], fill=(255, 230, 170, 255)); D.line([(tx, hz - 288), (tx, hz - 306)], fill=(60, 40, 40, 255), width=4); D.line([(tx, hz - 288), (tx + 12, hz - 282)], fill=(60, 40, 40, 255), width=4)
+    b0, b1 = W * .60, W * .80; D.rectangle([b0, hz + 26, b1, hz + 42], fill=(60, 54, 80, 255)); [D.rectangle([q - 20, hz - 130, q + 20, hz + 78], fill=(60, 54, 80, 255)) for q in (b0 + 210, b1 - 210)]; m = (b0 + b1) / 2; r = (b1 - b0) / 2 - 210; D.line([(m + r * t / 20, hz - 118 + 128 * (1 - (t / 20) ** 2)) for t in range(-20, 21)], fill=(60, 54, 80, 255), width=9)
+    for k in range(520): t = R.random() ** 1.6; y = hz + 14 + t * (H - hz - 20); x = sx + R.gauss(0, 1) * (70 + 620 * t); w = 24 + 150 * t; D.ellipse([x - w / 2, y - 1.5 - 3 * t, x + w / 2, y + 1.5 + 3 * t], fill=(255, 216, 150, int(170 - 90 * t)))
+    for k in range(380): t = R.random(); y = hz + 40 + t * (H - hz - 40); x = R.random() * W; w = 40 + 170 * t; D.line([(x, y), (x + w, y)], fill=(214, 184, 190, 46), width=int(1 + 3 * t))
+    for x, y, s in ((.44, .22, 26), (.47, .25, 20), (.415, .26, 17), (.60, .19, 22)): X0, Y0 = x * W, y * H; D.arc([X0 - 2 * s, Y0 - s, X0, Y0 + s], 200, 340, fill=(60, 54, 80, 220), width=4); D.arc([X0, Y0 - s, X0 + 2 * s, Y0 + s], 200, 340, fill=(60, 54, 80, 220), width=4)
+    im.save(p)
+def oils(folder):
+    """Paintings of the other rooms, for the gallery walls."""
+    for n, src, box in (('jungle', 'jungle', None), ('lake', 'pal_lake', (2900, 200, 4900, 1700)), ('saturn', 'spc_saturn', None), ('dusk', 'sunset', None), ('garden', 'pal_garden', (1200, 100, 2800, 1300))):
+        im = Image.open(f'{G}/{src}.png').convert('RGB'); im = im.crop(box) if box else im; w = 1000; im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS); a = oil(arr(im.filter(ImageFilter.MedianFilter(5))), 12, 5); a = a * np.array([1.02, .97, .86]); save(a, f'{folder}/mus_oil_{n}.png')
+J = {'mus_dawn': dawncity, 'mus_moon': moon, 'mus_sky': tombsky, 'mus_frieze': frieze, 'mus_signs': signs, 'mus_boxes': boxes, 'mus_plates': plates, 'mus_checker': checker}
 def make(only=None, force=False):
     for k, f in J.items():
         p = f'{G}/{k}.png'
         if (only is None or k in only) and (force or not os.path.exists(p)): f(p); print('painted', k)
+    if force or not os.path.exists(f'{G}/mus_oil_garden.png'): oils(G)
 if __name__ == '__main__': make(force=True)
