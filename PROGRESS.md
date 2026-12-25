@@ -14,7 +14,7 @@
 - `test/robot.mjs` is the shared robot player for new themes. `npm test -- mansion|temple|wizard|quick`.
 - Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
-- Next theme: Museum Heist. Multiplayer after that.
+- **Theme 6, Museum Heist: being built** (plan at the bottom of this file; paintings in `tools/art/musart.py`). Multiplayer after that.
 
 ## Decisions
 
@@ -117,3 +117,22 @@ Bridge
 ## Rebuilding the art from scratch
 
 Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, IM Fell English, Pinyon Script, and Chakra Petch Bold saved as `Chakra.ttf`). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`.
+
+## Museum Heist puzzle plan (theme 6)
+
+Night in a museum. A friendly heist: the Moonstone on show is a glass fake; find the real one and put it back before opening time. Guide: Duchess, a stone cat who talks. Rooms along -x: `museum_gallery`, `museum_tomb`, `museum_vault`; code `src/rooms/museum/`; surfaces from `tools/art/musart.py`.
+
+Grand gallery (chequered marble, busts, gilt frames)
+1. vase: a broken Greek vase in rings; stack them on the spindle so the outline runs smooth -> drawer gives the ultraviolet torch.
+2. prints: torch shows fingerprints on the keypad; the brighter the print, the later it was pressed -> curtain opens on two paintings.
+3. fakes: two paintings that should match; touch what differs -> the great moon painting swings open.
+
+Egyptian tomb (painted walls, star ceiling)
+4. cartouche: press the signs that spell the pharaoh's name, using the stone alphabet -> stands rise.
+5. pyramid: move the stepped pyramid to the far stand, one block at a time, never a big one on a small one -> maze lit.
+6. maze: slide the gold scarab through the stone maze to the sun -> tomb wall sinks.
+
+Vault (riveted steel, deposit boxes)
+7. lasers: drag the pegs until no two beams cross -> shutter over the safe lifts.
+8. safe: turn the dial, watch and feel for the click, three numbers -> safe opens on five moonstones.
+9. gems: test each on the lamp, scale and frost plate; only one matches the card; set it on the stand -> vault door opens, dawn.
