@@ -1,0 +1,46 @@
+import * as THREE from 'three';
+export const FONTS = [['Cinzel', 'Cinzel.ttf'], ['Fell', 'IMFeENrm28P.ttf'], ['FellItalic', 'IMFeENit28P.ttf'], ['Script', 'PinyonScript-Regular.ttf']];
+export const loadFonts = () => Promise.all(FONTS.map(([n, f]) => new FontFace(n, `url(fonts/${f})`).load().then(x => document.fonts.add(x)).catch(() => {})));
+
+/** Canvas texture helper: draw(ctx, w, h). Call .redraw() after state changes. */
+export function canvasTex(w, h, draw, { mip = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter;
+  t.redraw = () => { g.save(); g.clearRect(0, 0, w, h); draw(g, w, h); g.restore(); t.needsUpdate = true; }; t.redraw(); return t;
+}
+export function wrap(g, text, x, y, max, lh) { let n = 0; for (const para of String(text).split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { g.fillText(line, x, y + n++ * lh); line = w; } else line = t; } g.fillText(line, x, y + n++ * lh); } return n; }
+export function paper(g, w, h, tone = [232, 216, 180]) {
+  g.fillStyle = `rgb(${tone})`; g.fillRect(0, 0, w, h); const r = Math.max(w, h);
+  for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, q = r * (.03 + Math.random() * .16); const gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, `rgba(${Math.random() < .5 ? '255,244,214' : '150,112,62'},.07)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  const e = g.createRadialGradient(w / 2, h / 2, r * .28, w / 2, h / 2, r * .78); e.addColorStop(0, 'rgba(120,78,30,0)'); e.addColorStop(1, 'rgba(92,54,18,.5)'); g.fillStyle = e; g.fillRect(0, 0, w, h);
+}
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+/** Flat floating panel with buttons. rows: strings, {title}, {buttons:[{label,on,act}]} */
+export class Panel extends THREE.Group {
+  constructor(width = 1.0, px = 1024) { super(); this.w = width; this.px = px; this.rects = []; this.hot = -1; this.mesh = null; this.visible = false; this.rows = []; this.renderOrder = 50; }
+  set(rows, { accent = '#e8c478' } = {}) {
+    this.rows = rows; this.accent = accent; const m = document.createElement('canvas').getContext('2d'); let h = 40;
+    for (const r of rows) { if (typeof r === 'string') { m.font = '34px Fell'; let n = 0; for (const p of r.split('\n')) { let line = ''; n++; for (const w of p.split(' ')) { const t = line ? line + ' ' + w : w; if (m.measureText(t).width > this.px - 120 && line) { n++; line = w; } else line = t; } } r.h = 0; h += n * 44 + 18; } else if (r.title) h += 84; else if (r.big) h += 120; else if (r.label !== undefined) h += 48; else if (r.buttons) h += 96; }
+    h += 24; const H = Math.ceil(h / 4) * 4; if (this.mesh) { this.remove(this.mesh); this.mesh.material.map.dispose(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+    this.H = H; this.ph = this.w * H / this.px; this.tex = canvasTex(this.px, H, g => this.draw(g), { mip: true });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(this.w, this.ph), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false, fog: false })); this.mesh.renderOrder = 60; this.add(this.mesh); return this;
+  }
+  draw(g) {
+    const W = this.px, H = this.H; g.fillStyle = 'rgba(20,13,9,.94)'; rr(g, 4, 4, W - 8, H - 8, 34); g.fill(); g.lineWidth = 3; g.strokeStyle = this.accent; rr(g, 14, 14, W - 28, H - 28, 26); g.stroke(); g.globalAlpha = .4; g.lineWidth = 1.5; rr(g, 23, 23, W - 46, H - 46, 20); g.stroke(); g.globalAlpha = 1;
+    let y = 40; const old = this.hot; this.rects = []; g.textBaseline = 'alphabetic';
+    for (const r of this.rows) {
+      if (typeof r === 'string') { g.font = '34px Fell'; g.fillStyle = '#f0e2c4'; g.textAlign = 'center'; const n = wrap(g, r, W / 2, y + 36, W - 120, 44); y += n * 44 + 18; }
+      else if (r.title) { g.font = '600 46px Cinzel'; g.fillStyle = this.accent; g.textAlign = 'center'; g.fillText(r.title, W / 2, y + 52); y += 84; }
+      else if (r.big) { g.font = '600 88px Cinzel'; g.fillStyle = '#fff1cf'; g.textAlign = 'center'; g.fillText(r.big, W / 2, y + 88); y += 120; }
+      else if (r.label !== undefined) { g.font = '28px Cinzel'; g.fillStyle = '#c9a970'; g.textAlign = 'left'; g.fillText(r.label, 54, y + 34); y += 48; }
+      else if (r.buttons) { const n = r.buttons.length, gap = 14, bw = (W - 100 - gap * (n - 1)) / n; r.buttons.forEach((b, i) => { const x = 50 + i * (bw + gap), k = this.rects.length; this.rects.push([x, y + 4, bw, 80, b]); const hot = old === k; g.fillStyle = b.on ? this.accent : hot ? 'rgba(232,196,120,.34)' : 'rgba(232,196,120,.12)'; rr(g, x, y + 4, bw, 80, 16); g.fill(); g.lineWidth = hot ? 4 : 2; g.strokeStyle = this.accent; rr(g, x, y + 4, bw, 80, 16); g.stroke(); let fs = 32; g.font = `600 ${fs}px Cinzel`; while (g.measureText(b.label).width > bw - 22 && fs > 16) g.font = `600 ${--fs}px Cinzel`; g.fillStyle = b.on ? '#1a100a' : '#f6e6c2'; g.textAlign = 'center'; g.fillText(b.label, x + bw / 2, y + 4 + 40 + fs * .34); }); y += 96; }
+    }
+  }
+  /** ray in world space -> { dist, index } */
+  hit(ray) {
+    if (!this.visible || !this.mesh) return null; this.updateWorldMatrix(true, true); const inv = this.matrixWorld.clone().invert(); const o = ray.origin.clone().applyMatrix4(inv), d = ray.direction.clone().transformDirection(inv); if (Math.abs(d.z) < 1e-4) return null; const t = -o.z / d.z; if (t < 0) return null; const x = o.x + d.x * t, y = o.y + d.y * t; if (Math.abs(x) > this.w / 2 || Math.abs(y) > this.ph / 2) return null;
+    const px = (x / this.w + .5) * this.px, py = (.5 - y / this.ph) * this.H; const i = this.rects.findIndex(r => px > r[0] && px < r[0] + r[2] && py > r[1] && py < r[1] + r[3]); return { dist: t * this.matrixWorld.getMaxScaleOnAxis(), index: i };
+  }
+  hover(i) { if (i !== this.hot) { this.hot = i; this.tex?.redraw(); } }
+  press(i) { this.rects[i]?.[4].act?.(); }
+}

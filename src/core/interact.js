@@ -1,0 +1,97 @@
+import * as THREE from 'three';
+import * as audio from './audio.js';
+const V = () => new THREE.Vector3(), inv = new THREE.Matrix4(), lr = new THREE.Ray(), hitp = V(), box = new THREE.Box3(), tmp = V(), tmp2 = V(), q = new THREE.Quaternion();
+const REACH = 7;
+
+/** Anything you can point at. Uses padded boxes, so aiming is forgiving. */
+export class Thing {
+  constructor(game, o, opt = {}) {
+    Object.assign(this, { game, o, enabled: true, pad: .012, kind: 'button' }, opt); this.hovered = 0; this.mats = []; const src = this.glow ?? [o];
+    src.forEach(r => r.traverse(m => { if (m.isMesh && m.material?.userData?.hover) { if (!m.userData.own) { m.material = m.material.clone(); const h = m.material.userData.hover = { value: 0 }; const base = m.material.onBeforeCompile; m.material.onBeforeCompile = (s, r2) => { base(s, r2); s.uniforms.uHover = h; }; m.userData.own = 1; } this.mats.push(m.material.userData.hover); } }));
+    this.bounds = opt.bounds ?? localBounds(o); this.section = opt.section ?? game.building ?? 0; game.interact.things.push(this);
+  }
+  raycast(ray, near) { if (!this.enabled || !this.o.visible) return null; const b = box.copy(this.bounds).expandByScalar(this.pad / (this.o.getWorldScale(tmp).x || 1)); inv.copy(this.o.matrixWorld).invert(); lr.copy(ray).applyMatrix4(inv); if (b.containsPoint(lr.origin)) return 0; if (!lr.intersectBox(b, hitp)) return null; hitp.applyMatrix4(this.o.matrixWorld); const d = hitp.distanceTo(ray.origin); return d < near ? d : null; }
+  setHover(v) { this.mats.forEach(h => h.value = v); }
+  center(t = V()) { return this.bounds.getCenter(t).applyMatrix4(this.o.matrixWorld); }
+}
+export function localBounds(o) { o.updateWorldMatrix(true, true); const b = new THREE.Box3(), i = o.matrixWorld.clone().invert(), v = V(); o.traverse(m => { if (m.isMesh && m.geometry?.attributes.position) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const M = i.clone().multiply(m.matrixWorld); for (let k = 0; k < 8; k++) b.expandByPoint(v.set(k & 1 ? g.boundingBox.max.x : g.boundingBox.min.x, k & 2 ? g.boundingBox.max.y : g.boundingBox.min.y, k & 4 ? g.boundingBox.max.z : g.boundingBox.min.z).applyMatrix4(M)); } }); return b; }
+
+/** Pick up, carry, turn over, put in a socket. Let go anywhere else and it glides back to where it lives. */
+export class Item extends Thing {
+  constructor(game, o, opt = {}) {
+    super(game, o, { kind: 'item', pad: .03, ...opt }); game.scene.attach(o); this.spin = 0; this.home = { p: o.position.clone(), q: o.quaternion.clone() }; this.holdQ = opt.hold ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...opt.hold)) : new THREE.Quaternion(); this.off = V().fromArray(opt.offset ?? [0, 0, -.10]); this.view = V().fromArray(opt.view ?? [.10, -.10, -.42]); this.socket = null;
+  }
+  setHome(p, quat) { this.home.p.copy(p); if (quat) this.home.q.copy(quat); }
+  grab(p) { if (this.socket) { const s = this.socket; this.socket = null; s.item = null; s.onRemove?.(this); } this.fly = null; this.t = 0; this.from = { p: this.o.position.clone(), q: this.o.quaternion.clone() }; this.by = p; p.held = this; this.spin = 0; this.spinTo = 0; audio.play(this.sound ?? 'grab', this.o); p.pulse(.5, 30); this.onGrab?.(p); }
+  hold(p, dt) {
+    this.t = Math.min(1, this.t + dt / .16); const e = this.t * this.t * (3 - 2 * this.t); if (Math.abs(p.stick.x) > .5 && this.turnable !== false) this.spin += p.stick.x * dt * 3.2; if (this.spinTo) { const d = this.spinTo * Math.min(1, dt * 9); this.spin += d; this.spinTo -= d; if (Math.abs(this.spinTo) < .01) this.spinTo = 0; }
+    const g = this.game; if (p.isMouse) { g.camera.getWorldQuaternion(q); const f = g.camera.aspect < 1 ? 1.35 : 1; tmp.copy(this.view); tmp.z *= f; tmp.applyQuaternion(q).add(p.pos); } else { q.copy(p.quat); tmp.copy(this.off).applyQuaternion(q).add(p.pos); if (!this.rigid) { q.multiply(tilt); } }
+    q.multiply(spinQ.setFromAxisAngle(UP, this.spin)).multiply(this.holdQ); if (e < 1) { this.o.position.lerpVectors(this.from.p, tmp, e); this.o.quaternion.slerpQuaternions(this.from.q, q, e); } else { this.o.position.copy(tmp); this.o.quaternion.copy(q); } this.o.updateMatrixWorld(true);
+  }
+  drop(p) {
+    p.held = null; this.by = null; let best = null, bd = 1e9; for (const s of this.game.interact.sockets) { if (!s.enabled || s.item || !s.accepts(this)) continue; const d = s.score(this, p); if (d !== null && d < bd) { bd = d; best = s; } }
+    if (best) { best.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p);
+  }
+  goHome(ms = .45) { this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }
+  tick(dt) { if (!this.fly) return; const f = this.fly; f.t = Math.min(1, f.t + dt / f.d); const e = f.t * f.t * (3 - 2 * f.t); this.o.position.lerpVectors(f.p, f.to.p, e); this.o.position.y += Math.sin(Math.PI * e) * .04; this.o.quaternion.slerpQuaternions(f.q, f.to.q, e); if (f.t >= 1) { this.fly = null; f.done?.(); } }
+}
+const UP = new THREE.Vector3(0, 1, 0), spinQ = new THREE.Quaternion(), tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .5);
+
+/** A place an item can go. */
+export class Socket {
+  constructor(game, parent, pos, opt = {}) { Object.assign(this, { game, enabled: true, radius: .16, accepts: () => true, quat: new THREE.Quaternion(), section: game.building ?? 0 }, opt); this.o = new THREE.Object3D(); this.o.position.copy(pos); this.o.quaternion.copy(this.quat); parent.add(this.o); this.item = null; game.interact.sockets.push(this); }
+  world(t = V()) { return this.o.getWorldPosition(t); }
+  score(item, p) { const w = this.world(tmp2); const near = item.o.position.distanceTo(w); if (near < this.radius) return near; const t = w.clone().sub(p.ray.origin); const along = t.dot(p.ray.direction); if (along < 0 || along > REACH) return null; const off = t.addScaledVector(p.ray.direction, -along).length(); return off < this.radius + along * .025 ? 1 + off : null; }
+  put(item, instant) { this.item = item; item.socket = this; const done = () => { item.o.position.copy(this.world(V())); this.o.getWorldQuaternion(item.o.quaternion); this.attach && this.attach.attach(item.o); if (!instant) audio.play(this.sound ?? 'place', item.o); this.onPut?.(item, instant); }; if (instant) { item.fly = null; this.game.scene.attach(item.o); done(); } else { this.game.scene.attach(item.o); item.fly = { t: 0, d: .22, p: item.o.position.clone(), q: item.o.quaternion.clone(), to: { p: this.world(V()), q: this.o.getWorldQuaternion(new THREE.Quaternion()) }, done }; } }
+}
+
+/** Dials, wheels, clock hands, valves, cranks. Point and drag around it, or tap to click it on one step. */
+export class Rotary extends Thing {
+  constructor(game, o, opt = {}) { super(game, o, { kind: 'rotary', axis: new THREE.Vector3(0, 0, 1), steps: 12, value: 0, sound: 'ratchet', mode: 'drag', dir: 1, ...opt }); this.base = opt.baseQ?.clone() ?? o.quaternion.clone(); this.angle = this.value * this.step; this.shown = this.angle; this.apply(); }
+  get step() { return 2 * Math.PI / this.steps; }
+  apply() { this.o.quaternion.copy(this.base).multiply(q.setFromAxisAngle(this.axis, this.shown * this.dir)); }
+  frame() { const o = this.o; const n = this.axis.clone().applyQuaternion(this.base); const pq = o.parent.getWorldQuaternion(new THREE.Quaternion()); n.applyQuaternion(pq).normalize(); const c = o.getWorldPosition(V()); const u = Math.abs(n.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); u.addScaledVector(n, -u.dot(n)).normalize(); return { n, c, u, v: n.clone().cross(u) }; }
+  pointerAngle(p) { const { n, c, u, v } = this.fr; if (this.mode === 'drum') { const d = this.grabDist; const h = p.ray.origin.clone().addScaledVector(p.ray.direction, d); return -(h.y - c.y) / (this.radius ?? .05); } const dn = p.ray.direction.dot(n); if (Math.abs(dn) < .12) return null; const t = c.clone().sub(p.ray.origin).dot(n) / dn; const h = t > 0 ? p.ray.origin.clone().addScaledVector(p.ray.direction, t).sub(c) : p.pos.clone().sub(c); const x = h.dot(u), y = h.dot(v); if (x * x + y * y < 1e-5) return null; return Math.atan2(y, x); }
+  begin(p) { this.fr = this.frame(); this.grabDist = this.o.getWorldPosition(V()).distanceTo(p.ray.origin); this.a0 = this.pointerAngle(p); this.r0 = roll(p); this.live = this.angle; this.moved = 0; this.t0 = performance.now(); this.by = p; p.grabbed = this; if (this.point && this.a0 !== null) this.live = this.angle; }
+  drag(p) {
+    let d = 0; const a = this.pointerAngle(p); if (a !== null && this.a0 !== null) { d = a - this.a0; if (this.mode !== 'drum') d = Math.atan2(Math.sin(d), Math.cos(d)); } this.a0 = a; const r = roll(p); let dr = r - this.r0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); this.r0 = r; if (!p.isMouse && this.twist !== false && this.mode !== 'drum' && Math.abs(d) < Math.abs(dr) * .5) d = -dr * Math.sign(this.fr.n.dot(p.ray.direction)) * -1;
+    d *= this.dir; if (Math.abs(d) > 1.2) d = 0; this.live += d; this.moved += Math.abs(d); if (this.limits) this.live = THREE.MathUtils.clamp(this.live, this.limits[0] * this.step, this.limits[1] * this.step); if (this.free) { this.onTurn?.(d, p); this.angle = this.live; return; } this.to(Math.round(this.live / this.step), p);
+  }
+  end(p) { p.grabbed = null; this.by = null; if (this.moved < this.step * .35 && performance.now() - this.t0 < 450) { if (this.onTap) this.onTap(p); else if (!this.free) { let n = Math.round(this.angle / this.step) + 1; if (this.limits && n > this.limits[1]) n = this.limits[0]; this.to(n, p); } } this.onRelease?.(this.value); }
+  to(n, p, quiet) { if (n === Math.round(this.angle / this.step)) return; this.angle = n * this.step; this.value = this.limits ? n : ((n % this.steps) + this.steps) % this.steps; if (!quiet) { audio.play(this.sound, this.o, .7); p?.pulse(.35, 12); } this.onChange?.(this.value, n); }
+  tick(dt) { const d = this.angle - this.shown; if (Math.abs(d) > 1e-4) { this.shown += d * Math.min(1, dt * 18); this.apply(); this.onShow?.(this.shown); } }
+}
+const roll = p => { const r = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat); return Math.atan2(r.y, Math.hypot(r.x, r.z) * Math.sign(new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).y || 1)); };
+
+export class Interact {
+  constructor(game) { this.game = game; this.things = []; this.sockets = []; }
+  clear() { this.things = []; this.sockets = []; }
+  pick(p) {
+    let best = null, bd = REACH; const live = this.game.liveSections; for (const t of this.things) { if (t.by || (live && !live.has(t.section) && t.section !== '*')) continue; const d = t.raycast(p.ray, bd); if (d !== null && d < bd) { bd = d; best = t; } } return { thing: best, dist: bd };
+  }
+  update(dt) {
+    for (const t of this.things) t.tick?.(dt); const g = this.game; const want = new Set();
+    for (const p of g.input.all) {
+      if (!p.active) continue; p.hover = null; p.panel = null; let dist = 3; let show = false;
+      if (p.held) { p.held.hold(p, dt); let s = null, bd = 1e9; for (const k of this.sockets) { if (!k.enabled || k.item || !k.accepts(p.held)) continue; const d = k.score(p.held, p); if (d !== null && d < bd) { bd = d; s = k; } } if (s) { p.dot.position.copy(s.world(tmp)); p.dot.visible = true; const cd = p.dot.position.distanceTo(g.eye); p.dot.scale.setScalar(.018 + cd * .008); p.dot.lookAt(g.eye); } else p.dot.visible = false; p.line.visible &&= false; continue; }
+      if (p.grabbed) { p.grabbed.drag(p); want.add(p.grabbed); p.dot.visible = false; if (p.line) p.line.visible = false; continue; }
+      let ph = null; for (const pan of g.panels) { const h = pan.hit(p.ray); if (h && (!ph || h.dist < ph.dist)) ph = { ...h, pan }; }
+      if (ph) { p.panel = ph; dist = ph.dist; show = true; } else if (g.playing || g.lobby) { const { thing, dist: d } = this.pick(p); if (thing) { p.hover = thing; want.add(thing); dist = d; show = true; if (p.lastHover !== thing) p.pulse(.12, 8); } } p.lastHover = p.hover;
+      if (!ph && !p.hover && g.playing) { const f = g.loco.aim(p); if (f && !p.isMouse) dist = f.dist; }
+      p.dot.visible = show; if (show) { p.dot.position.copy(p.ray.origin).addScaledVector(p.ray.direction, Math.max(.02, dist - .004)); p.dot.scale.setScalar(.004 + dist * .0045); p.dot.lookAt(g.eye); }
+      if (p.line) { p.line.visible = show || (!!p.floor && !p.isHand); p.line.scale.z = Math.max(.05, Math.min(dist, 2.2)); }
+    }
+    for (const pan of g.panels) { const p = g.input.all.find(x => x.panel?.pan === pan); pan.hover(p ? p.panel.index : -1); }
+    for (const t of this.things) { const w = want.has(t) ? 1 : t.pulse ? .35 + .35 * Math.sin(performance.now() * .004) : 0; if (Math.abs(w - t.hovered) > .01) { t.hovered += (w - t.hovered) * Math.min(1, dt * 14); if (Math.abs(w - t.hovered) <= .01) t.hovered = w; t.setHover(t.hovered); } }
+  }
+  press(p, btn) {
+    audio.unlock(); if (p.held) { if (p.isMouse) { p.dropNext = true; return true; } return true; }
+    if (p.panel) { p.panel.pan.press(p.panel.index); if (p.panel.index >= 0) { audio.play('click', p.dot.position, .5); p.pulse(.4, 15); } return true; }
+    const t = p.hover; if (t && t.enabled) { this.game.lastAction = performance.now(); if (t.kind === 'item') t.grab(p); else if (t.kind === 'rotary') t.begin(p); else { p.pulse(.5, 25); t.onPress?.(p); } return true; }
+    if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;
+  }
+  release(p, lost) {
+    if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; p.dropNext = false; p.held.drop(p); } if (p.grabbed) p.grabbed.end(p); if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
+  }
+  tapFloor(p) { if (!this.game.playing) return; const f = this.game.loco.aim(p); if (f) this.game.loco.teleport(f); }
+}

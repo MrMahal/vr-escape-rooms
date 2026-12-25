@@ -317,6 +317,8 @@ def model(name, at=(0, 0, 0), rot=0, scale=1.0, kind='static', budget=None, part
             bpy.data.objects.remove(o); continue
         while len(o.data.uv_layers) > 1:
             o.data.uv_layers.remove(o.data.uv_layers[-1])
+        if o.data.shape_keys:
+            o.shape_key_clear()
         _name_uv(o); o['ph'] = 1; keep.append(o)
     total = sum(tris(o) for o in keep)
     if budget and total > budget:

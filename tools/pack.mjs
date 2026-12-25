@@ -1,0 +1,56 @@
+// Compress raw Blender exports into headset-friendly files.
+// usage: node tools/pack.mjs <rawDir> <ktxBinary> name [name...]
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, KHRTextureBasisu, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { dedup, prune, weld, reorder, quantize, listTextureSlots } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import sharp from 'sharp';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+const run = promisify(execFile);
+const [raw, ktx, ...names] = process.argv.slice(2);
+const out = 'docs/a'; await fs.mkdir(out, { recursive: true });
+const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'pack-'));
+await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+let id = 0;
+const cache = path.join(raw, '.ktxcache'); await fs.mkdir(cache, { recursive: true });
+async function toKtx(buf, o) {      // encoding is slow, so identical textures are only ever done once
+  const f = path.join(cache, createHash('sha1').update(buf).update(JSON.stringify(o)).digest('hex') + '.ktx2');
+  try { return await fs.readFile(f); } catch { const r = await encode(buf, o); await fs.writeFile(f, r); return r; }
+}
+async function encode(buf, { srgb, normal, size, uastc }) {
+  const base = path.join(tmp, `t${id++}`);
+  let im = sharp(buf); const m = await im.metadata();
+  const p2 = v => 2 ** Math.round(Math.log2(v));
+  const w = Math.max(4, Math.min(size, p2(m.width))), h = Math.max(4, Math.min(size, p2(m.height)));
+  im = im.resize(w, h, { fit: 'fill', kernel: 'lanczos3' }); if (!m.hasAlpha) im = im.removeAlpha();
+  await im.png().toFile(base + '.png');
+  const alpha = (await sharp(base + '.png').metadata()).hasAlpha;
+  const fmt = alpha ? (srgb ? 'R8G8B8A8_SRGB' : 'R8G8B8A8_UNORM') : (srgb ? 'R8G8B8_SRGB' : 'R8G8B8_UNORM');
+  const enc = (uastc || normal) ? ['--encode', 'uastc', '--uastc-quality', '1', '--uastc-rdo', '--uastc-rdo-l', normal ? '1.5' : '0.5', '--zstd', '18'] : ['--encode', 'basis-lz', '--clevel', '2', '--qlevel', '180'];
+  await run(ktx, ['create', '--format', fmt, '--assign-tf', srgb ? 'srgb' : 'linear', '--generate-mipmap', ...enc, base + '.png', base + '.ktx2']);
+  return fs.readFile(base + '.ktx2');
+}
+async function pool(items, n, fn) { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); }
+for (const name of names) {
+  const doc = await io.read(path.join(raw, name + '.glb'));
+  doc.createExtension(KHRTextureBasisu).setRequired(true);
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const a of p.listSemantics()) if (/TANGENT|COLOR|TEXCOORD_[2-9]/.test(a)) p.setAttribute(a, null);
+  await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), weld());
+  await pool(doc.getRoot().listTextures(), 4, async t => {
+    const slots = listTextureSlots(t); const normal = slots.includes('normalTexture'); const srgb = slots.some(s => /baseColor|emissive/.test(s));
+    const n = (t.getName() + t.getURI()).toLowerCase(); const big = /night|damask|parquet|rug|books|face|wall|floor|brick|stone|sky|chart|1024/.test(n);
+    t.setImage(await toKtx(t.getImage(), { srgb, normal, size: srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
+  });
+  await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 }));
+  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  await io.write(path.join(out, name + '.glb'), doc);
+  await fs.writeFile(path.join(out, name + '_lm.ktx2'), await toKtx(await fs.readFile(path.join(raw, name + '_lm.png')), { srgb: false, size: 2048, uastc: true }));
+  for (const f of [name + '.glb', name + '_lm.ktx2']) console.log(f, ((await fs.stat(path.join(out, f))).size / 1e6).toFixed(2), 'MB');
+}
+await fs.rm(tmp, { recursive: true });
