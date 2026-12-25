@@ -49,7 +49,7 @@ export class Socket {
 export class Rotary extends Thing {
   constructor(game, o, opt = {}) { super(game, o, { kind: 'rotary', axis: new THREE.Vector3(0, 0, 1), steps: 12, value: 0, sound: 'ratchet', mode: 'drag', dir: 1, ...opt }); this.base = opt.baseQ?.clone() ?? o.quaternion.clone(); this.angle = this.value * this.step; this.shown = this.angle; this.apply(); }
   get step() { return 2 * Math.PI / this.steps; }
-  apply() { this.o.quaternion.copy(this.base).multiply(q.setFromAxisAngle(this.axis, this.shown * this.dir)); }
+  apply() { this.o.quaternion.copy(this.base).multiply(q.setFromAxisAngle(this.axis, (this.shown + (this.ex ?? 0) * this.step) * this.dir)); }
   frame() { const o = this.o; const n = this.axis.clone().applyQuaternion(this.base); const pq = o.parent.getWorldQuaternion(new THREE.Quaternion()); n.applyQuaternion(pq).normalize(); const c = o.getWorldPosition(V()); const u = Math.abs(n.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); u.addScaledVector(n, -u.dot(n)).normalize(); return { n, c, u, v: n.clone().cross(u) }; }
   pointerAngle(p) { const { n, c, u, v } = this.fr; if (this.mode === 'drum') { const d = this.grabDist; const h = p.ray.origin.clone().addScaledVector(p.ray.direction, d); return -(h.y - c.y) / (this.radius ?? .05); } const dn = p.ray.direction.dot(n); if (Math.abs(dn) < .12) return null; const t = c.clone().sub(p.ray.origin).dot(n) / dn; const h = t > 0 ? p.ray.origin.clone().addScaledVector(p.ray.direction, t).sub(c) : p.pos.clone().sub(c); const x = h.dot(u), y = h.dot(v); if (x * x + y * y < 1e-5) return null; return Math.atan2(y, x); }
   begin(p) { this.fr = this.frame(); this.grabDist = this.o.getWorldPosition(V()).distanceTo(p.ray.origin); this.a0 = this.pointerAngle(p); this.r0 = roll(p); this.live = this.angle; this.moved = 0; this.t0 = performance.now(); this.by = p; p.grabbed = this; if (this.point && this.a0 !== null) this.live = this.angle; }
@@ -59,7 +59,7 @@ export class Rotary extends Thing {
   }
   end(p) { p.grabbed = null; this.by = null; if (this.moved < this.step * .35 && performance.now() - this.t0 < 450) { if (this.onTap) this.onTap(p); else if (!this.free) { let n = Math.round(this.angle / this.step) + 1; if (this.limits && n > this.limits[1]) n = this.limits[0]; this.to(n, p); } } this.onRelease?.(this.value); }
   to(n, p, quiet) { if (n === Math.round(this.angle / this.step)) return; this.angle = n * this.step; this.value = this.limits ? n : ((n % this.steps) + this.steps) % this.steps; if (!quiet) { audio.play(this.sound, this.o, .7); p?.pulse(.35, 12); } this.onChange?.(this.value, n); }
-  tick(dt) { const d = this.angle - this.shown; if (Math.abs(d) > 1e-4) { this.shown += d * Math.min(1, dt * 18); this.apply(); this.onShow?.(this.shown); } }
+  tick(dt) { if (this.extra !== undefined && Math.abs(this.extra - (this.ex ?? 0)) > 1e-3) { this.ex = (this.ex ?? 0) + (this.extra - (this.ex ?? 0)) * Math.min(1, dt * 14); this.apply(); } const d = this.angle - this.shown; if (Math.abs(d) > 1e-4) { this.shown += d * Math.min(1, dt * 18); this.apply(); this.onShow?.(this.shown); } }
 }
 const roll = p => { const r = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat); return Math.atan2(r.y, Math.hypot(r.x, r.z) * Math.sign(new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).y || 1)); };
 
@@ -85,7 +85,7 @@ export class Interact {
     for (const t of this.things) { const w = want.has(t) ? 1 : t.pulse ? .35 + .35 * Math.sin(performance.now() * .004) : 0; if (Math.abs(w - t.hovered) > .01) { t.hovered += (w - t.hovered) * Math.min(1, dt * 14); if (Math.abs(w - t.hovered) <= .01) t.hovered = w; t.setHover(t.hovered); } }
   }
   press(p, btn) {
-    audio.unlock(); if (p.held) { if (p.isMouse) { p.dropNext = true; return true; } return true; }
+    audio.unlock(); if (p.held) return !p.isMouse;
     if (p.panel) { p.panel.pan.press(p.panel.index); if (p.panel.index >= 0) { audio.play('click', p.dot.position, .5); p.pulse(.4, 15); } return true; }
     const t = p.hover; if (t && t.enabled) { this.game.lastAction = performance.now(); if (t.kind === 'item') t.grab(p); else if (t.kind === 'rotary') t.begin(p); else { p.pulse(.5, 25); t.onPress?.(p); } return true; }
     if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;
@@ -93,5 +93,8 @@ export class Interact {
   release(p, lost) {
     if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; p.dropNext = false; p.held.drop(p); } if (p.grabbed) p.grabbed.end(p); if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
   }
-  tapFloor(p) { if (!this.game.playing) return; const f = this.game.loco.aim(p); if (f) this.game.loco.teleport(f); }
+  /** With something in hand on a flat screen: tap where it goes to use it, the floor to walk, anywhere else to let go. */
+  tapFloor(p) {
+    if (!this.game.playing) return; if (p.held) { const h = p.held; if (!this.sockets.some(s => s.enabled && !s.item && s.accepts(h) && s.score(h, p) !== null) && this.game.loco.aim(p)) return this.game.loco.teleport(p.floor); p.dropNext = true; this.release(p); return; }
+    const f = this.game.loco.aim(p); if (f) this.game.loco.teleport(f); }
 }

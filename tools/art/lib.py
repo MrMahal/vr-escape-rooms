@@ -383,7 +383,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
         for i, slot in enumerate(o.material_slots):
             if slot.material is None:
                 slot.material = flat('default', (.5, .5, .5))
-    baked = [o for o in meshes if o.get('kind') in ('static', 'move')]
+    baked = [o for o in meshes if o.get('kind') in ('static', 'move') and not o.get('nobake')]
     # lightmap unwrap: Poly Haven props keep their own unique layout, ours get projected
     ours = [o for o in baked if not o.get('ph')]; props = [o for o in baked if o.get('ph')]
     for o in baked:
@@ -434,7 +434,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     b = sc.render.bake; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False
     b.margin = 0; b.use_clear = True
     for o in meshes_alive():
-        if o.get('kind') == 'dyn' or o.get('nobake'):
+        if o.get('kind') == 'dyn' or o.get('nobake') == 1:
             o.hide_render = True
     metal = []                                    # metals have no diffuse, so they'd bake black: bake them as if painted
     for mname in done:
@@ -443,14 +443,36 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
             i = b.inputs['Metallic']; metal.append((nt, i, i.default_value, i.links[0].from_socket if i.is_linked else None))
             if i.is_linked: nt.links.remove(i.links[0])
             i.default_value = 0
+    panes = []                                    # glass would bake as a solid shutter over clock faces and lamps: let light through
+    for mname in done:
+        if 'glass' in mname.lower() or 'lense' in mname.lower():
+            nt = bpy.data.materials[mname].node_tree; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output); was = out.inputs[0].links[0].from_socket
+            t = nt.nodes.new('ShaderNodeBsdfTransparent'); nt.links.new(t.outputs[0], out.inputs[0]); panes.append((nt, t, out, was))
     ghosts = [o for o in baked if o.get('ghost')]
     for o in ghosts:                              # big doors must not leave their shadow burnt into the wall
         o.visible_diffuse = o.visible_shadow = o.visible_glossy = False
-    select(baked); bpy.ops.object.bake(type='DIFFUSE')
+    # Light everything twice, doors shut and doors open, and keep the brighter of the two for each spot.
+    # Otherwise the floor under a sliding bookcase, or the inside of a drawer, would be black once it moved.
+    def shot():
+        select(baked); bpy.ops.object.bake(type='DIFFUSE')
+        a = np.empty(res * res * 4, np.float32); image.pixels.foreach_get(a); return a.reshape(res, res, 4)
+    px = shot(); shut = {o: o.matrix_world.copy() for o in movers}; moved = {}
+    for o in movers:
+        if o.get('open_loc') or o.get('open_rot'):
+            r = Euler([rad(v) for v in (o.get('open_rot') or (0, 0, 0))]).to_matrix().to_4x4()
+            moved[o.name] = Matrix.Translation(o.get('open_loc') or (0, 0, 0)) @ shut[o] @ r @ shut[o].inverted()
+    if moved:
+        for o in movers:
+            d = moved.get(o.name) or moved.get(o.get('with', ''))
+            if d: o.matrix_world = d @ shut[o]
+        bpy.context.view_layer.update(); p2 = shot(); px = np.maximum(px, p2)
+        for o in movers: o.matrix_world = shut[o]
+        bpy.context.view_layer.update()
+    for nt, t, out, was in panes:
+        nt.links.new(was, out.inputs[0]); nt.nodes.remove(t)
     for nt, i, v, l in metal:
         i.default_value = v
         if l: nt.links.new(l, i)
-    px = np.empty(res * res * 4, np.float32); image.pixels.foreach_get(px); px = px.reshape(res, res, 4)
     write_lightmap(name, px, lm_max)
     for nt, n in tmp:
         nt.nodes.remove(n)

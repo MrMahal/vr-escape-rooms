@@ -2,7 +2,10 @@
 
 ## Where we are
 
-- **Building theme 1, Clockmaker's Mansion.** Study section modelled and test-baked. Engine files written, not yet run.
+- **Theme 1, Clockmaker's Mansion: all three rooms built, all 11 puzzles coded.** The robot player (`test/play.mjs`) solves every one with real mouse clicks.
+- Still to do for theme 1: owl voice files (`tools/voice/make.py`), geometry checks, simulated headset test, save/resume and all-seeds test, final-quality bakes, build to `docs/`. Never tried on a real headset yet.
+- Then the other themes in order.
+- Repo is still private. GitHub refuses visibility changes from Claude's side, so the owner has to do it: Settings > General > Danger Zone > Change visibility.
 - Hosting: GitHub Pages from `main` `/docs`. The owner has to switch it on (repo public, then Settings > Pages); the Pages API is blocked for Claude.
 
 ## Decisions

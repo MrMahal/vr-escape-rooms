@@ -10,21 +10,23 @@ export const shared = {
 };
 
 /** Baked surfaces: light comes from the lightmap, sparkle from the reflection probe. Costs no real lights. */
-export function baked(src, lightMap, room) {
+export function baked(src, lightMap, room, floor = 0) {
   const m = src.clone();
   m.lightMap = lightMap; lightMap.channel = 1;
   m.lightMapIntensity = 1; m.envMapIntensity = 1;
   const own = { uHover: { value: 0 } };
   m.userData.hover = own.uHover;
   m.onBeforeCompile = s => {
-    s.uniforms.uGlow = room.glow; s.uniforms.uTint = room.tint; s.uniforms.uHover = own.uHover; s.uniforms.uKey = room.key;
-    s.fragmentShader = 'uniform float uGlow; uniform vec3 uTint; uniform float uHover; uniform vec3 uKey;\n' + s.fragmentShader
+    s.uniforms.uGlow = room.glow; s.uniforms.uTint = room.tint; s.uniforms.uHover = own.uHover; s.uniforms.uKey = room.key; s.uniforms.uFloor = { value: floor };
+    s.fragmentShader = 'uniform float uGlow; uniform vec3 uTint; uniform float uHover; uniform vec3 uKey; uniform float uFloor;\n' + s.fragmentShader
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor *= 0.72;`)
       .replace('#include <lights_fragment_begin>', `
         vec3 geometryPosition = - vViewPosition; vec3 geometryNormal = normal;
         vec3 geometryViewDir = normalize( vViewPosition ); vec3 geometryClearcoatNormal = vec3( 0.0 );
         vec3 iblIrradiance = vec3( 0.0 ); vec3 irradiance = vec3( 0.0 ); vec3 radiance = vec3( 0.0 ); vec3 clearcoatRadiance = vec3( 0.0 );`)
       .replace('#include <lights_fragment_maps>', `
-        vec3 lm = texture2D( lightMap, vLightMapUv ).rgb; lm *= lm * ${LM_MAX.toFixed(1)};
+        vec3 lm = texture2D( lightMap, vLightMapUv ).rgb; lm *= lm * ${LM_MAX.toFixed(1)}; lm = max( lm, vec3( 1.0, 0.72, 0.5 ) * uFloor );
         #if defined( USE_NORMALMAP_TANGENTSPACE )
           vec3 kd = normalize( ( viewMatrix * vec4( uKey, 1.0 ) ).xyz + vViewPosition );
           lm *= clamp( 1.0 + 0.85 * ( dot( normal, kd ) - dot( nonPerturbedNormal, kd ) ), 0.35, 1.8 );

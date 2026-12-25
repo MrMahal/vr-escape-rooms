@@ -28,12 +28,14 @@ button:disabled{opacity:.45;cursor:default}
 #hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 #hud button{pointer-events:auto;font-size:15px;padding:8px 14px;min-height:44px;background:#1a100ad9}
 #clock{font:600 22px Cinzel,serif;color:#f7e3b4;text-shadow:0 1px 4px #000}#clock.low{color:#ff9a6a}
+#hold{position:fixed;right:12px;bottom:max(76px,env(safe-area-inset-bottom));display:none;flex-direction:column;gap:10px}#hold button{font-size:16px;padding:10px 16px;min-height:48px;background:#1a100ad9}
 #tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#1a100ad9;padding:8px 16px;border-radius:12px;font-size:17px;display:none;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud"><button id="bmenu">Menu</button><span id="clock"></span><button id="bhint">Hint</button></div>
+<div id="hold"><button id="bflip">Turn over</button><button id="bdrop">Put down</button></div>
 <div id="tip"></div>
 <main id="start"><div id="card">
 <h1>VR Escape Rooms</h1>

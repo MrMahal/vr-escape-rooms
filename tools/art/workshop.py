@@ -3,9 +3,9 @@ from parts import *
 random.seed(11); reset()
 G = f'{ASSETS}/gen'
 X0, X1, Y0, Y1, H = -8.8, -3.3, -2.5, 2.5, 3.5
-brick = tex('castle_brick_07', 1.5); planks = tex('old_wood_floor', 1.8, nor=.8); beam = tex('medieval_wood', 1.3, tint=(.30, .19, .115), key='beamwood', nor=.8)
+brick = tex('castle_brick_07', 1.5, nor=.6); planks = tex('old_wood_floor', 1.8, nor=.8); beam = tex('medieval_wood', 1.3, tint=(.30, .19, .115), key='beamwood', nor=.8)
 bench = tex('fine_grained_wood', 1.3, tint=(.36, .22, .125), key='benchwood', nor=.4); plaster = flat('ceilplaster', (.50, .42, .33), .95)
-brass = flat('brass', (.78, .55, .24), .28, 1.0); copper = flat('copper', (.72, .36, .20), .32, 1.0); iron = flat('iron', (.075, .075, .085), .48, .9); steel = flat('steel', (.55, .56, .58), .3, 1.0); dark = flat('dark', (.02, .018, .016), .9)
+brass = flat('brass', (.72, .46, .15), .28, 1.0); copper = flat('copper', (.66, .24, .10), .30, 1.0); iron = flat('iron', (.15, .148, .152), .48, .9); steel = flat('steel', (.55, .56, .58), .3, 1.0); dark = flat('dark', (.02, .018, .016), .9)
 
 DY, DW, DH = -1.0, .55, 2.05                              # door to the tower: centre y, half width, height
 slab(X0, X1, Y0, Y1, 0, planks); slab(X0, X1, Y0, Y1, H, plaster, up=False)
@@ -37,7 +37,7 @@ for lp in me.loops: v = me.vertices[lp.vertex_index].co; l.data[lp.index].uv = (
 df = obj('df', me); df.location = dc; df.data.materials.append(picture('doorface', f'{G}/doorface.png', .55)); df['kind'] = 'move'; P.append(df)
 for i in range(16):
     a = 2 * math.pi * i / 16; P.append(sphere('rv', .018, (dc[0] + .055, dc[1] + (R - .055) * math.cos(a), dc[2] + (R - .055) * math.sin(a)), brass, 'move', 10))
-o = join('great_door', P, 'move', dc); o['ghost'] = 1
+o = join('great_door', P, 'move', dc); o['open_loc'] = (0, 1.95, 0); o['open_rot'] = (-88, 0, 0)
 for dx in (-.062, .062): box('rail', (.022, 4.6, .016), (dc[0] + dx, 0, .008), brass, bevel=.003)
 for i, y in enumerate((DY - .30, DY + .30)):
     lathe('lampb', [(0, 0), (.125, 0), (.125, .03), (.10, .055), (.085, .03), (0, .03)], (X0, y, 2.72), brass, seg=32, rot=(0, 90, 0)); empty(('lampSun', 'lampMoon')[i], (X0 + .045, y, 2.72))
@@ -51,7 +51,7 @@ for a in range(4): box('bleg', (.05, .05, .16), (bx + .24 * math.cos(a * 1.57 + 
 cyl('flue', .075, H - 2.0, (bx, by, 2.0 + (H - 2.0) / 2), iron, seg=20); lathe('flc', [(.076, -.03), (.10, -.03), (.10, .03), (.076, .03)], (bx, by, 2.5), brass, seg=20)
 fd = [box('fdoor', (.03, .26, .22), (0, 0, 0), iron, bevel=.012)]
 fd[0].location = (bx + .336, by, .52); empty('boilerfire', (bx + .355, by, .52))
-glow = flat('fireglow', (.03, .012, .004), 1, 0, (1, .30, .06), 4)
+glow = flat('fireglow', (.03, .012, .004), 1, 0, (1, .30, .06), 1.8)
 for k in range(3): box('fslot', (.006, .16, .022), (bx + .3525, by, .47 + k * .05), glow, bevel=0)
 PXS = (-7.10, -6.55, -6.00); py = Y0 + .11
 cyl('hdr', .045, 2.25, (-6.93, py, .34), copper, seg=20, rot=(0, 90, 0)); sphere('hdrc', .055, (-5.80, py, .34), brass, seg=18)
@@ -64,7 +64,7 @@ for i, x in enumerate(PXS):
     for k in range(5): a = 2 * math.pi * k / 5; w.append(cyl('sp', .0065, .098, (x + .049 * math.sin(a), py + .155, 1.16 + .049 * math.cos(a)), flat('valvered', (.42, .045, .03)), 'dyn', 10, (0, math.degrees(a), 0)))
     w += [lathe('hb', [(0, -.016), (.020, -.016), (.022, 0), (.016, .016), (0, .018)], (x, py + .155, 1.16), brass, 'dyn', 18, (-90, 0, 0)), sphere('mk', .011, (x, py + .168, 1.16 + .098), brass, 'dyn', 12)]
     join(f'valve{i}', w, 'dyn', (x, py + .155, 1.16))
-box('gplate', (1.55, .02, .11), (-6.55, Y0 + .012, 2.36), brass, bevel=.004); empty('gplate', (-6.55, Y0 + .0235, 2.36))
+box('gplate', (1.55, .02, .11), (-6.55, py + .066, 2.36), brass, bevel=.004); empty('gplate', (-6.55, py + .0775, 2.36))
 model('wooden_crate_02', (-4.95, Y0 + .32, 0), 90, .78); model('wooden_crate_01', (-4.98, Y0 + .33, .36), 8, .72); model('small_oil_can_01', (-5.1, Y0 + .35, .61), 30, .9, budget=4000)
 
 # bench and gear board (north wall) ---------------------------------------------------

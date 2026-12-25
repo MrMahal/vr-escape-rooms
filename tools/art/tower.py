@@ -3,9 +3,9 @@ from parts import *
 random.seed(21); reset()
 G = f'{ASSETS}/gen'
 X0, X1, Y0, Y1, H = -17.0, -9.1, -3.0, 3.0, 6.8
-stone = tex('castle_brick_07', 2.2, tint=(.40, .37, .34), key='towerbrick', nor=1.0); flag = tex('stone_brick_wall_001', 2.4, tint=(.34, .32, .30), key='flagfloor', nor=.8)
+stone = tex('castle_brick_07', 2.2, tint=(.40, .37, .34), key='towerbrick', nor=.6); flag = tex('stone_brick_wall_001', 2.4, tint=(.34, .32, .30), key='flagfloor', nor=.8)
 beam = tex('medieval_wood', 1.3, tint=(.30, .19, .115), key='beamwood', nor=.8); planks = tex('old_wood_floor', 1.8, nor=.8); bench = tex('fine_grained_wood', 1.3, tint=(.36, .22, .125), key='benchwood', nor=.4)
-brass = flat('brass', (.78, .55, .24), .28, 1.0); copper = flat('copper', (.72, .36, .20), .32, 1.0); iron = flat('iron', (.075, .075, .085), .48, .9); steel = flat('steel', (.55, .56, .58), .3, 1.0); trim = tex('castle_brick_07', 1.1, tint=(.52, .47, .41), key='trimstone', nor=.5)
+brass = flat('brass', (.72, .46, .15), .28, 1.0); copper = flat('copper', (.66, .24, .10), .30, 1.0); iron = flat('iron', (.15, .148, .152), .48, .9); steel = flat('steel', (.55, .56, .58), .3, 1.0); trim = tex('castle_brick_07', 2.4, tint=(.52, .47, .41), key='trimstone', nor=.5)
 DY, DW, DH = -1.0, .55, 2.05
 DZ, DR = 2.75, 1.62                                        # great dial
 EX, EW, EH = -14.7, .80, 2.55                              # doors out to the balcony
@@ -60,9 +60,11 @@ G3 = nxt(G2, 16, 26, 100); big('mg2', 26, m, .05, (G3[0], G3[1], G3[2]), iron, 5
 G4 = (mx - .14, .30, 1.44); big('mg3', 30, m, .05, G4, iron, 5); G5 = nxt(G4, 30, 22, 60); big('mg4', 22, m, .05, G5, brass, 5)
 print('MACHINE', G1, G2, G3, G4, G5)
 for p, l in ((G1, 1.02), (G2, .9), (G3, 1.02), (G5, .9)): cyl('ax', .025, l, (mx, p[1], p[2]), steel, seg=16, rot=(0, 90, 0))
+for p, z0_, z1_ in ((G2, .42, 1.44), (G3, 1.44, 2.42), (G5, 1.44, 2.42)):          # straps that carry the axles which miss a bar
+    for s in (-1, 1): box('strap', (.05, .10, z1_ - z0_), (mx + s * .42, p[1], (z0_ + z1_) / 2), iron, grain=False, bevel=.005); lathe('bush', [(.026, -.03), (.055, -.03), (.055, .03), (.026, .03)], (mx + s * .42, p[1], p[2]), brass, seg=22, rot=(0, 90, 0))
 cyl('shaft', .028, X0 * -1 + mx - .40, ((X0 + .0 + mx - .40) / 2, 0, DZ), steel, seg=16, rot=(0, 90, 0)); box('shb', (.10, .30, .12), (mx - .42, 0, 2.52), iron, bevel=.008)
 cyl('shd', .10, .10, (mx - .55, 0, DZ), brass, seg=24, rot=(0, 90, 0)); box('shs', (.07, .07, .30), (mx - .42, 0, DZ - .15), iron, grain=False, bevel=.005)
-box('shpost', (.10, .10, DZ - .06), (-15.7, 0, (DZ - .06) / 2), iron, grain=False, bevel=.01); lathe('shc', [(.03, -.05), (.07, -.05), (.07, .05), (.03, .05)], (-15.7, 0, DZ), brass, seg=24, rot=(0, 90, 0))
+lathe('shc', [(.03, -.05), (.07, -.05), (.07, .05), (.03, .05)], (-15.7, 0, DZ), brass, seg=24, rot=(0, 90, 0))
 # where the escapement goes: a lit bracket at chest height on the near side
 ez = 1.30; ey = -.62; ex = mx + .50
 box('ebr', (.05, .26, .30), (ex - .03, ey, ez), brass, bevel=.012); lathe('eb', [(.006, 0), (.075, 0), (.080, .010), (.070, .014), (.006, .012)], (ex - .005, ey, ez), iron, seg=36, rot=(0, 90, 0)); cyl('eax', .0055, .05, (ex + .015, ey, ez), steel, seg=14, rot=(0, 90, 0)); empty('escslot', (ex + .020, ey, ez))
@@ -109,8 +111,9 @@ for s, n in ((-1, 'exitL'), (1, 'exitR')):
     P = [box('d', (EW - .004, .06, EH - .01), (EX + s * EW / 2, Y1 + .03, EH / 2), bench, 'move', bevel=.006, grain=False)]
     for z in (.45, 1.28, 2.12): P.append(box('ds', (EW - .06, .024, .09), (EX + s * EW / 2, Y1 - .006, z), iron, 'move', bevel=.006))
     for k in range(1, 4): P.append(box('dv', (.012, .010, EH - .06), (EX + s * EW * k / 4, Y1 - .002, EH / 2), beam, 'move', bevel=0, grain=False))
+    if s > 0: P.append(box('da', (.07, .022, EH - .02), (EX, Y1 - .018, EH / 2), bench, 'move', bevel=.006, grain=False))
     P.append(lathe('dr', [(.055 + .010 * math.cos(t), .010 * math.sin(t)) for t in [2 * math.pi * k / 10 for k in range(11)]], (EX + s * .13, Y1 - .035, 1.08), iron, 'move', 26, (90, 0, 0)))
-    o = join(n, P, 'move', (EX + s * EW, Y1 + .06, 0)); o['ghost'] = 1
+    o = join(n, P, 'move', (EX + s * EW, Y1 + .06, 0)); o['open_rot'] = (0, 0, -s * 100)
 slab(EX - 1.5, EX + 1.5, Y1, Y1 + 1.5, -.005, flag)
 box('bra', (3.0, .10, .08), (EX, Y1 + 1.45, 1.02), trim, bevel=.012)
 for i in range(13): lathe('balu', [(.05, 0), (.05, .06), (.03, .10), (.055, .34), (.03, .60), (.028, .82), (.05, .92), (.05, .98)], (EX - 1.44 + i * .24, Y1 + 1.45, 0), trim, seg=14)

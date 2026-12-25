@@ -9,7 +9,7 @@ case = tex('fine_grained_wood', 1.4, tint=(.27, .145, .08), key='casewood', nor=
 floor = tex('herringbone_parquet', 1.7, tint=(.42, .235, .12), key='parquet')
 paper = picture('damask', f'{G}/damask_green.png', .75); paper['tile'] = 0.95
 plaster = flat('ceiling', (.62, .57, .48), .9)
-brass = flat('brass', (.78, .55, .24), .28, 1.0)
+brass = flat('brass', (.72, .46, .15), .28, 1.0)
 stone = tex('marble_01', .8, tint=(.50, .47, .43), key='mantelstone', nor=.4) if os.path.exists(f'{ASSETS}/tex/marble_01_diff.jpg') else flat('mantelstone', (.42, .4, .37), .35)
 brick = tex('castle_brick_07', 1.0); leather = tex('brown_leather', .6, tint=(.16, .24, .15), key='deskleather')
 bookm = picture('books', f'{G}/books.png', .62)
@@ -50,7 +50,7 @@ def curtain(y0, y1, x, z0, z1, seed):
             v.append((x + .045 * math.sin(u * 38 + math.sin(u * 9) * 1.2) * (.7 + .3 * pinch), yy, z))
     for j in range(8):
         for i in range(n):
-            a = j * (n + 1) + i; f.append((a, a + 1, a + n + 2, a + n + 1))
+            a = j * (n + 1) + i; f.append((a, a + n + 1, a + n + 2, a + 1))
     me = bpy.data.meshes.new('curtain'); me.from_pydata(v, [], f); o = obj('curtain', me)
     from lib import _finish
     return _finish(o, velvet, 'static', 0, 'box', 80)
@@ -69,7 +69,7 @@ box('shelf1', (1.72, .40, .05), (0, fy - .20, 1.19), stone, bevel=.014); box('sh
 box('hearth', (1.9, .62, .05), (0, fy - .55, .025), stone, bevel=.012)
 for s in (-1, 1): wall('x', s * .53, fy - .3, fy + .42, 0, 1.0, brick, face=-s)
 wall('y', fy + .42, -.55, .55, 0, 1.0, brick, face=-1); slab(-.55, .55, fy - .3, fy + .42, .96, brick, up=False); slab(-.55, .55, fy - .3, fy + .42, .052, brick)
-soot = tex('medieval_wood', .5, tint=(.075, .05, .04), key='logs'); iron = flat('iron', (.05, .05, .055), .5, .9)
+soot = tex('medieval_wood', .5, tint=(.075, .05, .04), key='logs'); iron = flat('iron', (.10, .10, .105), .5, .9)
 for x, y, z, a, b, r in ((-.06, .05, .20, 82, 90, .065), (.10, .15, .19, 95, 85, .06), (.0, .10, .31, 88, 70, .055)): cyl('log', r, .62, (x, fy + y, z), soot, seg=14, rot=(90, 0, a), smooth=50)
 for x in (-.26, -.13, 0, .13, .26): box('grate', (.022, .36, .022), (x, fy + .1, .125), iron, bevel=.004)
 for y in (-.06, .26):
@@ -83,7 +83,7 @@ model('brass_candleholders', (-.02, fy - .24, 1.258), 0, .42, budget=9000)
 model('marble_bust_01', (.66, fy - .23, 1.258), -20, .62, budget=5000); model('antique_ceramic_vase_01', (-.70, fy - .23, 1.258), 0, .8, budget=4000)
 
 # commode with the locked drawer ------------------------------------------
-c = model('GothicCommode_01', (-1.98, Y1 - .335, 0), 0, 1.0, parts={'door01': 'move', 'door02': 'move', 'door03': 'move'}, prefix='commode')
+c = model('GothicCommode_01', (-1.98, Y1 - .335, 0), 0, 1.0, parts={'door01': 'move', 'door02': 'move', 'door03': 'move'}, prefix='commode'); c['door01']['open_loc'] = (0, -.26, 0)
 model('vintage_oil_lamp', (-2.3, Y1 - .3, 1.21), 0, .62, parts={'glass': 'dyn'}, drop=('flame',), prefix='lampA')
 empty('flame_lampA', (-2.3, Y1 - .3, 1.21 + .32), size=.055)
 art_frame(model('hanging_picture_frame_02', (-1.95, Y1 - .02, 2.16), 0, 1.15)['main'], art2d.engraving(f'{G}/eng_gears.png', 'gears'), 'gears'); model('brass_vase_03', (-1.55, Y1 - .3, 1.21), 0, 1.1)
@@ -99,7 +99,7 @@ for z in (.06, .12, .2, .28, .36, .44, .6, 1.2): front(1.72, z)
 py = front(1.72, .24); P = [box('cd', (.27, .018, .15), (1.72, py - .007, .24), case, 'move', bevel=.006), box('cdp', (.21, .012, .09), (1.72, py - .018, .24), case, 'move', bevel=.008)]
 for s in (-1, 1): P.append(box('cds', (.008, .22, .10), (1.72 + s * .115, py + .11, .235), case, 'move', bevel=0))
 P += [box('cdb', (.238, .22, .008), (1.72, py + .11, .185), case, 'move', bevel=0), box('cdk', (.238, .008, .10), (1.72, py + .218, .235), case, 'move', bevel=0), sphere('cdn', .013, (1.72, py - .036, .24), brass, 'move', 14)]
-join('clock_drawer', P, 'move', (1.72, py, .24))
+join('clock_drawer', P, 'move', (1.72, py, .24))['open_loc'] = (0, -.19, 0)
 empty('key', (1.72, py + .10, .197), (0, 0, 25))
 
 # secret door bookcase and its neighbours ------------------------------------
@@ -107,13 +107,14 @@ empty('key', (1.72, py + .10, .197), (0, 0, 25))
 RES = {'L': [(2, -1.70, -1.645), (3, -1.36, -1.305), (4, -1.95, -1.895)], 'M': [(2, .16, .215), (3, -.24, -.185), (4, .02, .075)], 'R': [(3, 1.50, 1.555)]}
 for nm, y, w, k in (('L', -1.565, 1.70, 'static'), ('M', 0, 1.40, 'move'), ('R', 1.565, 1.70, 'static')):
     o, z0, gap = bookcase('case_' + nm, X0 + .01, y, w, case, bookm, reserve=RES[nm], kind=k, seed=ord(nm), shelves=6)
-    if nm == 'M': set_origin(o, (X0 + .35, -.70, 0)); o.name = 'secret_case'
+    if nm == 'M': set_origin(o, (X0 + .35, -.70, 0)); o.name = 'secret_case'; o['open_rot'] = (0, 0, -91.7)
 red = []
 i = 0
 for nm in 'LMR':
     for sh, a, b in RES[nm]:
         z = z0 + sh * gap + .002; kind = 'move'
         me = books_obj(f'redbook_{i}', [(0, 0, 0, 0, 0, .046, .285, .205, 63, 0)], bookm, 'move'); me.location = (X0 + .01 + .34 - .045 - .1025, (a + b) / 2, z); me['case'] = nm; i += 1
+        if nm == 'M': me['with'] = 'secret_case'
 wall('x', X0 - .30, -.66, .66, 0, 2.4, flat('dark', (.01, .01, .012), 1), face=1).__setitem__('nobake', 2)
 
 # desk by the window ---------------------------------------------------------
@@ -177,7 +178,7 @@ def vault(x0, x1, g, m):
     from lib import _finish
     return _finish(o, m, 'move', 0, 'box', 35)
 lid = [vault(-W_ / 2, W_ / 2, 0, cw)] + [vault(x - .012, x + .012, .004, brass) for x in (-W_ / 2 + .012, -.09, .09, W_ / 2 - .012)] + [cb((W_ + .012, D_ + .012, .012), (0, 0, .006), brass, 'move', bevel=.003)]
-o = join('casket_lid', lid, 'move', (0, D_ / 2, 0)); o.matrix_world = CM @ Matrix.Translation((0, D_ / 2, H_)) 
+o = join('casket_lid', lid, 'move', (0, D_ / 2, 0)); o['open_rot'] = (-100, 0, 0); o.matrix_world = CM @ Matrix.Translation((0, D_ / 2, H_)) 
 e = empty('casket', (0, 0, 0)); e.matrix_world = CM
 
 art_frame(model('hanging_picture_frame_01', (-.1, Y0 + .02, 1.95), 180, .9)['main'], art2d.engraving(f'{G}/eng_balloon.png', 'balloon', 640, 940), 'balloon')
@@ -196,6 +197,6 @@ for p, e in (((-2.3, Y1 - .3, 1.62), 34), ((dx + .22, dy + .60, 1.25), 34)): lam
 for i in range(6):
     a = i * math.pi / 3; lamp('POINT', (.33 * math.cos(a), .33 * math.sin(a), H - .62), (1, .70, .40), 22, .04)
 for x, z in ((-.20, 1.72), (0, 1.62), (.17, 1.55)): lamp('POINT', (x, fy - .26, z), (1, .58, .24), 2.2, .02)
-lamp('POINT', (0, 0, 1.9), (1, .80, .58), 46, 1.1); lamp('POINT', (-1.6, -.9, 1.9), (1, .76, .52), 34, .9); lamp('POINT', (1.7, -1.3, 2.0), (1, .78, .55), 26, .8); lamp('POINT', (2.0, 1.5, 1.9), (1, .78, .55), 22, .5)
+lamp('POINT', (0, 0, 1.9), (1, .80, .58), 46, 1.1); lamp('POINT', (-1.6, -.9, 1.9), (1, .76, .52), 34, .9); lamp('POINT', (1.7, -1.3, 2.0), (1, .78, .55), 26, .8); lamp('POINT', (2.0, 1.5, 1.9), (1, .78, .55), 22, .5); lamp('POINT', (-1.75, -1.35, 1.75), (1, .76, .5), 16, .3); lamp('POINT', (-1.5, .9, 1.7), (1, .76, .5), 13, .4)
 bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.01, .013, .025, 1) if bpy.context.scene.world.use_nodes else None
 finish_room('mansion_study', 2048, 224)

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 /** The brass owl who gives hints. Built from simple shapes so any theme can recolour it. */
 export function owl(body = 0xb9853f, dark = 0x5a3a1c, eye = 0xffb347) {
   const g = new THREE.Group(); const M = (c, r = .28, m = 1) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); x.userData.hover = { value: 0 }; return x; }; const b = M(body), d = M(dark, .42), e = new THREE.MeshStandardMaterial({ color: 0x20120a, emissive: eye, emissiveIntensity: 1.5, roughness: .1 }); e.userData.hover = { value: 0 };
@@ -11,8 +12,15 @@ export function owl(body = 0xb9853f, dark = 0x5a3a1c, eye = 0xffb347) {
   add(new THREE.ConeGeometry(.0085, .026, 12), M(0xe2b35c), 0, .0, .060, 1, 1, 1, Math.PI * .82, 0, 0, head); g.userData = { head, eyes, e }; return g;
 }
 export const mat = (color, roughness = .5, metalness = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); m.userData.hover = { value: 0 }; return m; };
+/** Join parts that share a material, so a prop costs one or two draw calls instead of dozens. Named moving bits are left alone. */
+export function fuse(root) {
+  const keep = new Set(Object.values(root.userData).flat().filter(x => x?.isObject3D)); const groups = []; root.traverse(o => { if (!o.isMesh) groups.push(o); });
+  for (const g of groups) { const by = new Map(); for (const c of g.children) if (c.isMesh && !c.children.length && !keep.has(c) && !Array.isArray(c.material) && c.material.isMeshStandardMaterial) (by.get(c.material) ?? by.set(c.material, []).get(c.material)).push(c);
+    for (const [m, L] of by) { if (L.length < 2) continue; const geo = mergeGeometries(L.map(c => { c.updateMatrix(); const q = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()).applyMatrix4(c.matrix); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })); L.forEach(c => g.remove(c)); g.add(new THREE.Mesh(geo, m)); } }
+  return root;
+}
 /** Makes home-made materials glow on hover like the imported ones. */
-export function hoverable(o) { o.traverse(m => { if (!m.isMesh || !m.material.isMeshStandardMaterial || m.material.customProgramCacheKey() === 'dyn') return; const h = m.material.userData.hover ??= { value: 0 }; m.material.onBeforeCompile = s => { s.uniforms.uHover = h; s.fragmentShader = 'uniform float uHover;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uHover * vec3( 0.34, 0.22, 0.08 ) * ( 0.3 + 0.7 * pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 1.5 ) );\n#include <opaque_fragment>'); }; m.material.customProgramCacheKey = () => 'dyn'; }); return o; }
+export function hoverable(o) { fuse(o); o.traverse(m => { if (!m.isMesh || !m.material.isMeshStandardMaterial || m.material.customProgramCacheKey() === 'dyn') return; const h = m.material.userData.hover ??= { value: 0 }; m.material.onBeforeCompile = s => { s.uniforms.uHover = h; s.fragmentShader = 'uniform float uHover;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uHover * vec3( 0.34, 0.22, 0.08 ) * ( 0.3 + 0.7 * pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 1.5 ) );\n#include <opaque_fragment>'); }; m.material.customProgramCacheKey = () => 'dyn'; }); return o; }
 export function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
 export function cyl(r, h, m, r2 = r, seg = 24) { return new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, seg), m); }
 export function card(w, h, map, opt = {}) { const m = new THREE.MeshStandardMaterial({ map, roughness: .85, metalness: 0, side: THREE.DoubleSide, ...opt }); m.userData.hover = { value: 0 }; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
