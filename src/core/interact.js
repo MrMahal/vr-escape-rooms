@@ -28,8 +28,8 @@ export class Item extends Thing {
     const g = this.game; if (p.isMouse) { g.camera.getWorldQuaternion(q); const f = g.camera.aspect < 1 ? 1.35 : 1; tmp.copy(this.view); tmp.z *= f; tmp.applyQuaternion(q).add(p.pos); } else { q.copy(p.quat); tmp.copy(this.off).applyQuaternion(q).add(p.pos); if (!this.rigid) { q.multiply(tilt); } }
     q.multiply(spinQ.setFromAxisAngle(UP, this.spin)).multiply(this.holdQ); if (e < 1) { this.o.position.lerpVectors(this.from.p, tmp, e); this.o.quaternion.slerpQuaternions(this.from.q, q, e); } else { this.o.position.copy(tmp); this.o.quaternion.copy(q); } this.o.updateMatrixWorld(true);
   }
-  drop(p) {
-    let best = null, bd = 1e9; for (const s of this.game.interact.sockets) { if (!s.enabled || (s.item && !s.swap) || !s.accepts(this)) continue; const d = s.score(this, p); if (d !== null && d < bd) { bd = d; best = s; } }
+  drop(p, home) {
+    let best = null, bd = 1e9; if (!home) for (const s of this.game.interact.sockets) { if (!s.enabled || (s.item && !s.swap) || !s.accepts(this)) continue; const d = s.score(this, p); if (d !== null && d < bd) { bd = d; best = s; } }
     if (best?.touch) { best.touch(this); if (p.isMouse && best.keep !== false) return; best = null; }      // a torch lights the brazier and stays in your hand
     p.held = null; this.by = null; if (best) { best.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p);
   }
@@ -92,7 +92,7 @@ export class Interact {
     if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;
   }
   release(p, lost) {
-    if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; p.dropNext = false; p.held.drop(p); } if (p.grabbed) p.grabbed.end(p); if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
+    if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; const home = p.dropNext === 'home'; p.dropNext = false; p.held.drop(p, home); } if (p.grabbed) p.grabbed.end(p); if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
   }
   /** With something in hand on a flat screen: tap where it goes to use it, the floor to walk, anywhere else to let go. */
   tapFloor(p) {

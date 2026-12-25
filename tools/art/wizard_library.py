@@ -10,7 +10,7 @@ gold = flat('gold', (.78, .52, .18), .32, 1.0); iron = flat('iron', (.05, .05, .
 DW, DH, DR = .58, 2.30, .75; PW, PH = 1.16, 2.36                     # way in; painting door
 slab(X0, X1, -W, W, 0, floor); wall('y', W, X0, X1, 0, EV, paper, face=-1); wall('y', -W, X0, X1, 0, EV, paper, face=1)
 gab = [(-W, 0), (W, 0), (W, EV), (0, RG), (-W, EV)]; OCZ, OCR = 3.62, .46
-extrude('ge', gab, .02, (X1 + .01, 0, 0), paper, rot=(90, 0, 90), holes=[gothic(DW, DH, DR)]); extrude('gw', gab, .02, (X0 - .01, 0, 0), paper, rot=(90, 0, 90), holes=[[(-PW / 2, .10), (PW / 2, .10), (PW / 2, .10 + PH), (-PW / 2, .10 + PH)], circle(OCR, 40, 0, OCZ)])
+extrude('ge', gab, .02, (X1 + .01, 0, 0), paper, rot=(90, 0, 90), holes=[gothic(DW, DH, DR)]); extrude('gw', gab, .02, (X0 - .01, 0, 0), paper, rot=(90, 0, 90), holes=[[(-PW / 2, 0), (PW / 2, 0), (PW / 2, .10 + PH), (-PW / 2, .10 + PH)], circle(OCR, 40, 0, OCZ)])
 for q in (-1, 1): mesh('slope', [(X0, q * W, EV), (X1, q * W, EV), (X1, 0, RG), (X0, 0, RG)], [(0, 1, 2, 3) if q > 0 else (3, 2, 1, 0)], boards)
 an = math.degrees(math.atan2(RG - EV, W)); L = math.hypot(W, RG - EV)
 for i in range(5):
@@ -34,7 +34,7 @@ for y in (-1, 1):
 F.append(box('pb', (.03, PW + .02, PH + .02), (X0 + .025, 0, z0 + PH / 2), case, 'move', bevel=0)); o = join('painting', F, 'move', (X0 + .02, PW / 2 + .09, 0)); o['open_rot'] = (0, 0, 100); o['ghost'] = 1; empty('paintface', (X0 + .043, 0, z0 + PH / 2), (0, 0, 90))
 PX = X0 - .70
 for q in (-1, 1): wall('y', q * PW / 2, PX, X0, .0, z0 + PH, cut, face=-q)
-slab(PX, X0, -PW / 2, PW / 2, z0 + PH, cut, up=False); slab(PX, X0, -PW / 2, PW / 2, z0, floor); wall('x', X0, -PW / 2, PW / 2, 0, z0, wood, face=1)
+slab(PX, X0, -PW / 2, PW / 2, z0 + PH, cut, up=False); slab(PX, X0, -PW / 2, PW / 2, 0, floor)
 # four portraits, south wall
 for i in range(4):
     x = X1 - 1.42 - i * 1.32; z = 1.92; w, h = .80, 1.02

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as audio from './audio.js';
-import { baked, dynamic, candle, flameMesh, shared } from './materials.js';
+import { baked, bakedFlat, dynamic, candle, flameMesh, shared } from './materials.js';
 
 /** Small seeded random, so a saved game rebuilds with the same answers. */
 export function rng(seed) { let a = seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[f.int(a2.length)]; f.shuffle = a2 => { const b = [...a2]; for (let i = b.length - 1; i > 0; i--) { const j = f.int(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }; return f; }
@@ -14,11 +14,22 @@ export class Section {
   async load(offset = [0, 0, 0]) {
     const g = this.game; const [gltf, lm] = await Promise.all([g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes), g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`)]);
     lm.colorSpace = THREE.NoColorSpace; lm.channel = 1; lm.anisotropy = 1; this.lm = lm; const root = gltf.scene; this.group.add(root); this.group.position.fromArray(offset); const cache = new Map();
-    const conv = (m, isBaked, unlit, mover) => { const k = m.uuid + isBaked + unlit + mover; if (cache.has(k)) return cache.get(k); let r; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; const glass = /glass(\.\d+)?$|lense/i.test(m.name); if (unlit) r = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, side: m.side }); else if (glass) { r = new THREE.MeshStandardMaterial({ color: 0x8898a0, transparent: true, opacity: .13, roughness: .05, metalness: .0, envMapIntensity: 1.6, depthWrite: false }); r.name = 'glass'; } else { const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.name = m.name; if (s.normalMap) s.normalScale.copy(m.normalScale); r = isBaked ? baked(s, lm, this, mover ? .09 : 0) : dynamic(s); if (/^flame|bulb/i.test(m.name)) r.emissive.set(0xffb060); } r.userData = { ...r.userData, src: m.name }; cache.set(k, r); return r; };
+    const conv = (m, isBaked, unlit, mover) => { const k = m.uuid + isBaked + unlit + mover; if (cache.has(k)) return cache.get(k); let r; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; const glass = /glass(\.\d+)?$|lense/i.test(m.name); if (unlit) r = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, side: m.side }); else if (glass) { r = new THREE.MeshStandardMaterial({ color: 0x8898a0, transparent: true, opacity: .13, roughness: .05, metalness: .0, envMapIntensity: 1.6, depthWrite: false }); r.name = 'glass'; } else { const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.name = m.name; if (s.normalMap) s.normalScale.copy(m.normalScale); r = isBaked ? baked(s, lm, this, mover ? .09 : 0) : dynamic(s); if (/^flame|bulb/i.test(m.name)) r.emissive.set(0xffb060); } r.userData = { ...r.userData, src: m.name, lit: isBaked && !unlit && !glass ? 'baked' : '' }; cache.set(k, r); return r; };
     root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
     for (const o of all) { const ex = this.extras(o); if (o.name && !this.nodes[o.name]) this.nodes[o.name] = o; if (o.isMesh) { const b = !!ex.lm && !!o.geometry.attributes.uv1; o.material = conv(o.material, b, !!ex.unlit, ex.kind === 'move'); if (b && ex.kind === 'static') { o.matrixAutoUpdate = false; } if (o.material.name === 'glass') o.renderOrder = 3; } }
+    this.fuse(all);
     for (const [n, o] of Object.entries(this.nodes)) if (n.startsWith('flame_')) { const c = candle(this.extras(o).size ?? .05, this.flames.length * .37); o.add(c); this.flames.push(c); }
     this.game.scene.add(this.group); return this;
+  }
+  /** Plain-coloured pieces with no texture can share one draw: colour, roughness and metal go into the vertices. */
+  fuse(all) {
+    const flat = m => m.isMesh && !m.children.length && m.geometry.attributes.uv1 && m.material.userData.lit === 'baked' && !m.material.map && !m.material.normalMap && !m.material.roughnessMap && !m.material.metalnessMap && !m.material.transparent && !m.material.emissiveMap && m.material.emissive.getHex() === 0; const mats = {};
+    for (const o of all) for (const side of [THREE.FrontSide, THREE.DoubleSide]) {
+      const L = o.children.filter(c => flat(c) && c.material.side === side); if (L.length < 2) continue; let n = 0, k = 0; for (const c of L) { n += c.geometry.attributes.position.count; k += c.geometry.index.count; }
+      const A = { position: new Float32Array(n * 3), normal: new Float32Array(n * 3), uv1: new Float32Array(n * 2), color: new Float32Array(n * 3), rm: new Float32Array(n * 2) }, I = new Uint32Array(k), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let a = 0, b = 0;
+      for (const c of L) { c.updateMatrix(); nm.getNormalMatrix(c.matrix); const g = c.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv1, m = c.material; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(c.matrix).toArray(A.position, (a + i) * 3); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(A.normal, (a + i) * 3); A.uv1[(a + i) * 2] = U.getX(i); A.uv1[(a + i) * 2 + 1] = U.getY(i); m.color.toArray(A.color, (a + i) * 3); A.rm[(a + i) * 2] = m.roughness; A.rm[(a + i) * 2 + 1] = m.metalness; } for (let i = 0; i < g.index.count; i++) I[b + i] = g.index.getX(i) + a; a += P.count; b += g.index.count; o.remove(c); g.dispose(); }
+      const g = new THREE.BufferGeometry(); for (const [q, d] of Object.entries(A)) g.setAttribute(q, new THREE.BufferAttribute(d, d.length / n)); g.setIndex(new THREE.BufferAttribute(I, 1)); const mv = this.extras(o).kind === 'move'; const m = new THREE.Mesh(g, mats[`${mv}${side}`] ??= bakedFlat(this.lm, this, mv ? .09 : 0, side)); m.name = 'flat'; if (!mv) m.matrixAutoUpdate = false; o.add(m); m.updateMatrixWorld(true);
+    }
   }
   extras(o) { let p = o; while (p) { if (p.userData?.kind) return p.userData; p = p.parent; } return o.userData ?? {}; }
   get(n) { const o = this.nodes[n]; if (!o) throw new Error(`${this.name}: no node "${n}"`); return o; }
@@ -34,7 +45,7 @@ export class Section {
     const P = this.parts(extra); if (!quad) { if (this.cut) { this.cut = false; P.forEach(m => { m.layers.mask = 1; }); } return; }
     this.cut = true; const c = PC.set(0, 0, 0); quad.forEach(q => c.addScaledVector(q, .25)); const back = eye.distanceTo(c) < .7;
     quad.forEach((q, i) => { const p = PL[i].setFromCoplanarPoints(eye, q, quad[(i + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); });
-    for (const m of P) { let v = 1; if (!back) { const bx = m.userData.wb ?? BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); for (const p of PL) { const n = p.normal; if (n.x * (n.x > 0 ? bx.max.x : bx.min.x) + n.y * (n.y > 0 ? bx.max.y : bx.min.y) + n.z * (n.z > 0 ? bx.max.z : bx.min.z) + p.constant < -.12) { v = 0; break; } } } m.layers.mask = v; }
+    for (const m of P) { let v = 1; if (!back) { const bx = m.userData.wb ?? BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); for (const p of PL) { const n = p.normal; if (n.x * (n.x > 0 ? bx.max.x : bx.min.x) + n.y * (n.y > 0 ? bx.max.y : bx.min.y) + n.z * (n.z > 0 ? bx.max.z : bx.min.z) + p.constant < -.12) { v = 0; break; } } if (v && !m.userData.wb && bx.min.distanceTo(bx.max) < .014 * bx.distanceToPoint(eye)) v = 0; } m.layers.mask = v; }
   }
   parts(extra) { if (!this._parts) { this._parts = []; const add = o => { if (o.isMesh && !o.material.isShaderMaterial) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (this.extras(o).kind === 'static') o.userData.wb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); this._parts.push(o); } }; this.group.updateMatrixWorld(true); this.group.traverse(add); extra?.traverse(add); } return this._parts; }
   applyEnv(o) { o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.envMap = this.env; m.material.needsUpdate = true; } }); }

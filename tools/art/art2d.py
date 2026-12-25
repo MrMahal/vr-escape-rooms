@@ -226,3 +226,23 @@ def jungle(path, w=2048, h=1024, sunset=False):
         im = im.filter(ImageFilter.GaussianBlur(2.2 - k * .55))
         if k < 3: fog = Image.new('RGB', (w, h), (255, 196, 140) if sunset else (206, 218, 188)); im = Image.blend(im, fog, .13)
     im.save(path); return path
+
+
+def banners(folder):
+    """Four house banners: plain heraldic shapes, nothing that could be mistaken for a clue."""
+    W, H = 512, 1040; gold = (206, 158, 66)
+    for i, (a, b) in enumerate((((112, 22, 34), (70, 12, 24)), ((22, 48, 112), (12, 28, 72)), ((20, 84, 56), (10, 52, 36)), ((96, 66, 22), (60, 40, 14)))):
+        im = Image.new('RGB', (W, H), a); d = ImageDraw.Draw(im)
+        if i == 0: [d.polygon([(0, y + 200), (W / 2, y), (W, y + 200), (W, y + 300), (W / 2, y + 100), (0, y + 300)], fill=b) for y in range(-200, H, 220)]
+        if i == 1: [d.rectangle([x, 0, x + 64, H], fill=b) for x in range(0, W, 128)]
+        if i == 2: [d.polygon([(x, y), (x + 64, y + 90), (x, y + 180), (x - 64, y + 90)], fill=b) for x in range(0, W + 1, 128) for y in range(-20, H, 180)]
+        if i == 3: [d.polygon([(k, 0), (k + 90, 0), (k + 90 - H, H), (k - H, H)], fill=b) for k in range(0, W + H, 180)]
+        cx, cy = W / 2, H * .42; sh = [(cx - 130, cy - 150), (cx + 130, cy - 150), (cx + 130, cy + 20)] + [(cx + 130 * math.cos(t * math.pi / 20), cy + 20 + 170 * math.sin(t * math.pi / 20)) for t in range(21)] + [(cx - 130, cy - 150)]
+        d.polygon(sh, fill=gold); s2 = [(cx + (x - cx) * .90, cy + (y - cy) * .90) for x, y in sh]; d.polygon(s2, fill=b)
+        if i == 0: d.polygon([(cx - 117, cy + 60), (cx, cy - 60), (cx + 117, cy + 60), (cx + 100, cy + 110), (cx, cy + 0), (cx - 100, cy + 110)], fill=gold)
+        if i == 1: d.rectangle([cx - 117, cy - 78, cx + 117, cy - 34], fill=gold); d.rectangle([cx - 116, cy + 14, cx + 116, cy + 58], fill=gold)
+        if i == 2: [d.polygon([(cx + ox, cy + oy - 44), (cx + ox + 30, cy + oy), (cx + ox, cy + oy + 44), (cx + ox - 30, cy + oy)], fill=gold) for ox, oy in ((-52, -60), (52, -60), (0, 50))]
+        if i == 3: [d.rectangle([cx - 117 + (k % 2) * 117, cy - 135 + (k // 2) * 110, cx + (k % 2) * 117, cy - 25 + (k // 2) * 110], fill=gold) for k in (0, 3)]
+        d.rectangle([14, 14, W - 14, H - 60], outline=gold, width=12)
+        for x in range(0, W, 16): d.rectangle([x, H - 46, x + 9, H], fill=gold); d.rectangle([x + 10, H - 46, x + 15, H], fill=tuple(int(v * .4) for v in gold))
+        wear(im, .22, 40 + i).save(f'{folder}/banner{i}.png')
