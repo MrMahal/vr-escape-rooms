@@ -4,7 +4,7 @@
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
 - **Themes 1 to 5 are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space). Each played start to finish by the robot with a mouse and on a pretend Quest 3.
-- Palace has its final lighting. Space may still have draft lighting: final lighting is being made for space_hub, space_lab, space_bridge, then the three museum rooms (48 samples). Copy in, rerun geometry checks, publish.
+- All five published themes have their final lighting. The three museum rooms are being given theirs (48 samples: vault, gallery, tomb). Then rerun geometry checks and publish.
 - Theme 5 files: art `tools/art/space*.py`, `spcart.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`.
 - Voice: `node test/lines.mjs <room> out.json`, then `tools/voice/make.py`. Hints 1 and 2 are recorded, so they must be the same words on every level. Check the count (10 story lines + 18 hints = 28 per theme) before publishing.
 - Lessons: a `Thing` can take `within` (exact shape) and `mid` when boxes would overlap; backdrops named lake/garden/jungle/sunset/dawn/vista pack at 4096 wide (they were being squashed to 1024); the test machine runs about 3 frames a second in busy rooms, so give endings long timeouts; send each test to its own log file.

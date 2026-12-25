@@ -113,7 +113,7 @@ def checker(p, N=2048):
     """Black and white marble, laid square. Tiles."""
     Y, X = np.mgrid[0:N, 0:N]; s = N // 2; dark = ((X // s + Y // s) % 2).astype(bool); L = np.zeros((N, N, 3), np.float32); v = np.abs(noise(N, N, 6, 11) - .5) * 2; v2 = np.abs(noise(N, N, 14, 14) - .5) * 2; vein = np.clip(1 - v * 14, 0, 1) * .7 + np.clip(1 - v2 * 18, 0, 1) * .35; c = noise(N, N, 9, 17); L[:] = np.array([226, 220, 208]); L -= (vein * 74)[:, :, None]; L += ((c - .5) * 26)[:, :, None]; B = np.zeros_like(L) + np.array([30, 32, 36]); B += (vein * 92)[:, :, None] * np.array([1, .96, .88]); B += ((c - .5) * 14)[:, :, None]; a = np.where(dark[:, :, None], B, L)
     for q in (0, s): a[max(0, q - 2):q + 3, :] = (70, 66, 60); a[:, max(0, q - 2):q + 3] = (70, 66, 60)
-    save(a, p)
+    save(a * np.array([.80, .775, .725]), p)
 def dawncity(p, W=4096, H=1536):
     """The city waking up over the river, seen from the back of the museum."""
     R = random.Random(9); a = grad(W, H, [(0, (58, 92, 150)), (.22, (128, 138, 176)), (.42, (236, 176, 150)), (.56, (255, 208, 142)), (.62, (255, 224, 170)), (.625, (150, 132, 140)), (1, (54, 62, 88))]); Y, X = np.mgrid[0:H, 0:W].astype(np.float32); sx, sy = W * .5, H * .565; d = np.hypot(X - sx, (Y - sy) * 1.15); a += (np.exp(-d / 330) * 120)[:, :, None] * np.array([1, .78, .42]); a += (np.exp(-np.maximum(d - 62, 0) / 40) * 160)[:, :, None] * np.array([1, .92, .7]); n = noise(W, H, 9, 3) * .6 + noise(W, H, 30, 4) * .4; k = np.clip((n - .52) * 5, 0, 1) * np.clip(1 - np.abs(Y / H - .30) * 4.2, 0, 1); a = a * (1 - k[:, :, None] * .45) + np.array([255, 196, 172]) * k[:, :, None] * .45
