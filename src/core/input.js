@@ -33,7 +33,7 @@ export class Input {
     const up = () => { if (!drag) return; const took = drag.took; drag = null; g.interact.release(this.mouse); if (!took && moved < 8) g.interact.tapFloor(this.mouse); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; }, { passive: true });
-    addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hints?.ask(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
+    addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
     addEventListener('keyup', e => this.keys.delete(e.code)); this.dragging = () => !!drag;
   }
   updateMouse() { const p = this.mouse, c = this.game.camera; if (!this.ndc) return; c.updateMatrixWorld(); p.pos.setFromMatrixPosition(c.matrixWorld); const v = new THREE.Vector3(this.ndc.x, this.ndc.y, .5).unproject(c); p.ray.origin.copy(p.pos); p.ray.direction.copy(v.sub(p.pos).normalize()); c.getWorldQuaternion(p.quat); }

@@ -1,0 +1,50 @@
+import * as THREE from 'three';
+import * as audio from './audio.js';
+import { baked, dynamic, candle, flameMesh, shared } from './materials.js';
+
+/** Small seeded random, so a saved game rebuilds with the same answers. */
+export function rng(seed) { let a = seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[f.int(a2.length)]; f.shuffle = a2 => { const b = [...a2]; for (let i = b.length - 1; i > 0; i--) { const j = f.int(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }; return f; }
+export const ease = t => t * t * (3 - 2 * t);
+const Y = new THREE.Vector3(0, 1, 0);
+
+/** One baked section of a theme. */
+export class Section {
+  constructor(game, name) { this.game = game; this.name = name; this.group = new THREE.Group(); this.group.visible = false; this.glow = { value: 1 }; this.tint = { value: new THREE.Vector3(1, 1, 1) }; this.key = { value: new THREE.Vector3(0, 2, 0) }; this.nodes = {}; this.flames = []; }
+  async load(offset = [0, 0, 0]) {
+    const g = this.game; const [gltf, lm] = await Promise.all([g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes), g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`)]);
+    lm.colorSpace = THREE.NoColorSpace; lm.channel = 1; lm.anisotropy = 1; this.lm = lm; const root = gltf.scene; this.group.add(root); this.group.position.fromArray(offset); const cache = new Map();
+    const conv = (m, isBaked, unlit) => { const k = m.uuid + isBaked + unlit; if (cache.has(k)) return cache.get(k); let r; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; const glass = /glass/i.test(m.name) || m.transmission > 0; if (unlit) r = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, side: m.side }); else if (glass) { r = new THREE.MeshStandardMaterial({ color: 0x8898a0, transparent: true, opacity: .13, roughness: .05, metalness: .0, envMapIntensity: 1.6, depthWrite: false }); r.name = 'glass'; } else { const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.name = m.name; if (s.normalMap) s.normalScale.copy(m.normalScale); r = isBaked ? baked(s, lm, this) : dynamic(s); if (/^flame|bulb/i.test(m.name)) r.emissive.set(0xffb060); } r.userData = { ...r.userData, src: m.name }; cache.set(k, r); return r; };
+    root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
+    for (const o of all) { const ex = this.extras(o); if (o.name && !this.nodes[o.name]) this.nodes[o.name] = o; if (o.isMesh) { const b = !!ex.lm && !!o.geometry.attributes.uv1; o.material = conv(o.material, b, !!ex.unlit); if (b && ex.kind === 'static') { o.matrixAutoUpdate = false; } if (o.material.name === 'glass') o.renderOrder = 3; } }
+    for (const [n, o] of Object.entries(this.nodes)) if (n.startsWith('flame_')) { const c = candle(this.extras(o).size ?? .05, this.flames.length * .37); o.add(c); this.flames.push(c); }
+    this.game.scene.add(this.group); return this;
+  }
+  extras(o) { let p = o; while (p) { if (p.userData?.kind) return p.userData; p = p.parent; } return o.userData ?? {}; }
+  get(n) { const o = this.nodes[n]; if (!o) throw new Error(`${this.name}: no node "${n}"`); return o; }
+  pos(n) { return this.get(n).getWorldPosition(new THREE.Vector3()); }
+  /** Reflection probe, captured once from the room itself. */
+  probe(at) {
+    const g = this.game, r = g.renderer; const was = this.group.visible; const others = g.scene.children.filter(c => c !== this.group && c.visible && !c.isLight); others.forEach(c => c.visible = false); this.group.visible = true;
+    const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false }); const cam = new THREE.CubeCamera(.05, 60, rt); cam.position.copy(at); g.scene.add(cam); const xr = r.xr.enabled; r.xr.enabled = false; const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; cam.update(r, g.scene); r.toneMapping = tm; const pm = new THREE.PMREMGenerator(r); const env = pm.fromCubemap(rt.texture).texture; r.xr.enabled = xr; g.scene.remove(cam); rt.dispose(); pm.dispose(); others.forEach(c => c.visible = true); this.group.visible = was; this.env = env;
+    this.group.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.needsUpdate = true; } });
+  }
+  applyEnv(o) { o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.envMap = this.env; m.material.needsUpdate = true; } }); }
+}
+
+/** Common machinery for every escape room. */
+export class Theme {
+  constructor(game, { seed, level }) { this.game = game; this.seed = seed; this.level = level; this.rand = rng(seed); this.sections = []; this.puzzles = []; this.solved = new Set(); this.anims = []; this.loops = []; this.extra = new THREE.Group(); game.scene.add(this.extra); this.current = 0; this.opened = 0; }
+  easy() { return this.level === 'easy'; } hard() { return this.level === 'hard'; }
+  puzzle(id, section, needs, hints, onSolve) { this.puzzles.push({ id, section, needs, hints, onSolve }); }
+  open(id) { return !this.solved.has(id); }
+  ready(id) { const p = this.puzzles.find(q => q.id === id); return !this.solved.has(id) && p.needs.every(n => this.solved.has(n)); }
+  get next() { return this.puzzles.filter(p => this.ready(p.id)); }
+  solve(id, instant = false) { if (this.solved.has(id)) return; const p = this.puzzles.find(q => q.id === id); this.solved.add(id); if (!instant) { audio.play('success', null, .7); this.game.onSolved(p); } p.onSolve?.(instant); if (!instant) this.game.save(); this.after?.(id, instant); }
+  /** Tween helper. fn gets 0..1 eased. */
+  anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done }); }
+  to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
+  loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
+  tick(dt) { for (const a of [...this.anims]) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } } this.update?.(dt); }
+  dispose() { this.loops.forEach(l => l.stop()); audio.music(null); this.sections.forEach(s => { this.game.scene.remove(s.group); s.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) m[k]?.dispose(); m.dispose(); } }); s.lm.dispose(); s.env?.dispose(); }); this.game.scene.remove(this.extra); this.lights?.forEach(l => this.game.scene.remove(l)); for (const t of this.game.interact.things) if (t.kind === 'item') this.game.scene.remove(t.o); this.game.interact.clear(); }
+}
+export { flameMesh, shared, Y };

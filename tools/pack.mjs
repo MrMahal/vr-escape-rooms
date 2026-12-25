@@ -41,6 +41,8 @@ for (const name of names) {
   const doc = await io.read(path.join(raw, name + '.glb'));
   doc.createExtension(KHRTextureBasisu).setRequired(true);
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const a of p.listSemantics()) if (/TANGENT|COLOR|TEXCOORD_[2-9]/.test(a)) p.setAttribute(a, null);
+  // Quantising moves a mesh node's origin, which would break hinges and pivots. Give moving parts a child to carry the mesh.
+  for (const n of doc.getRoot().listNodes()) if (n.getMesh() && n.getExtras().kind !== 'static') { const c = doc.createNode(n.getName() + '_m').setMesh(n.getMesh()); n.setMesh(null).addChild(c); }
   await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), weld());
   await pool(doc.getRoot().listTextures(), 4, async t => {
     const slots = listTextureSlots(t); const normal = slots.includes('normalTexture'); const srgb = slots.some(s => /baseColor|emissive/.test(s));

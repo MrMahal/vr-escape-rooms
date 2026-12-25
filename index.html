@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VR Escape Rooms</title>
+<meta name="description" content="Themed escape rooms for Quest headsets, phones and computers. Nothing to install.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Cinzel;src:url(./fonts/Cinzel.ttf);font-display:swap}
+@font-face{font-family:Fell;src:url(./fonts/IMFeENrm28P.ttf);font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0705;color:#f0e2c4;font:19px/1.45 Fell,Georgia,serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 20%,#2a180d 0,#0b0705 70%)}
+#card{width:min(720px,100%);text-align:center}
+h1{font:600 clamp(30px,7vw,54px)/1.1 Cinzel,serif;color:#e8c478;margin:0 0 8px}
+p{margin:8px 0 18px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+button{font:600 19px Cinzel,serif;color:#f6e6c2;background:#2a1a10;border:2px solid #b98b47;border-radius:14px;padding:15px 18px;cursor:pointer;min-height:56px}
+button:hover,button:focus-visible{background:#42291a;outline:2px solid #e8c478;outline-offset:2px}
+button[aria-pressed=true],.go{background:#e8c478;color:#1a100a}
+button:disabled{opacity:.45;cursor:default}
+.room small{display:block;font:16px/1.3 Fell,serif;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#bar{height:8px;border-radius:4px;background:#2a1a10;overflow:hidden;margin:18px 0 6px}#bar i{display:block;height:100%;width:0;background:#e8c478}
+#note{font-size:17px;color:#cdb68a;min-height:1.5em}
+#hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+#hud button{pointer-events:auto;font-size:15px;padding:8px 14px;min-height:44px;background:#1a100ad9}
+#clock{font:600 22px Cinzel,serif;color:#f7e3b4;text-shadow:0 1px 4px #000}#clock.low{color:#ff9a6a}
+#tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#1a100ad9;padding:8px 16px;border-radius:12px;font-size:17px;display:none;text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><button id="bmenu">Menu</button><span id="clock"></span><button id="bhint">Hint</button></div>
+<div id="tip"></div>
+<main id="start"><div id="card">
+<h1>VR Escape Rooms</h1>
+<p>Pick a room, put your headset on, find the way out.</p>
+<div class="rooms" id="rooms"></div>
+<div id="bar" hidden><i></i></div>
+<div class="acts"><button id="vr" class="go" disabled>Enter VR</button><button id="flat" disabled>Play on this screen</button></div>
+<p id="note" role="status"></p>
+</div></main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

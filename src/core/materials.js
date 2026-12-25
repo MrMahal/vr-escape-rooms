@@ -32,7 +32,9 @@ export function baked(src, lightMap, room) {
         lm *= uGlow * uTint;
         irradiance += lm * PI;
         float lmL = dot( lm, vec3( 0.3, 0.6, 0.1 ) );
-        radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * clamp( lmL * 3.5, 0.10, 1.25 );`)
+        #ifdef USE_ENVMAP
+          radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * clamp( lmL * 3.5, 0.10, 1.25 );
+        #endif`)
       .replace('#include <opaque_fragment>', `outgoingLight += uHover * vec3( 0.32, 0.20, 0.07 ) * ( 0.35 + 0.65 * pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 1.5 ) );
         #include <opaque_fragment>`);
   };

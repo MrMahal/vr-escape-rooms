@@ -280,6 +280,8 @@ def join(name, objs, kind=None, origin=None):
     if len(objs) > 1:
         bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
+    if o.name != name:
+        claim(name)
     o.name = name; o['kind'] = k
     if origin is not None:
         set_origin(o, origin)
@@ -339,6 +341,16 @@ def model(name, at=(0, 0, 0), rot=0, scale=1.0, kind='static', budget=None, part
             o['kind'] = kind
         r = join(prefix or name, rest, kind); r['ph'] = 1; out['main'] = r
     return out
+
+
+def art_frame(o, path, name, match=('artwork', 'glass', 'canvas')):
+    """Swap whatever sits inside a picture frame for our own art, fitted to the same opening."""
+    bpy.context.view_layer.update(); me = o.data; ids = [i for i, s in enumerate(o.material_slots) if s.material and any(m in s.material.name for m in match)]
+    vs = [o.matrix_world @ me.vertices[v].co for p in me.polygons if p.material_index in ids for v in p.vertices]
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in ids], context='FACES'); bm.to_mesh(me); bm.free()
+    lo = Vector([min(v[i] for v in vs) for i in range(3)]); hi = Vector([max(v[i] for v in vs) for i in range(3)]); c = (lo + hi) / 2
+    n = 1 if c.y < 0 else -1                 # which way the picture faces
+    p = plane('art_' + name, hi.x - lo.x, hi.z - lo.z, (c.x, c.y + n * .002, c.z), picture('art_' + name, path, .8), rot=(0, 0, 180 if n > 0 else 0)); print('art', name, tuple(lo), tuple(hi)); return p
 
 
 # --------------------------------------------------------------- lights
@@ -424,7 +436,20 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     for o in meshes_alive():
         if o.get('kind') == 'dyn' or o.get('nobake'):
             o.hide_render = True
+    metal = []                                    # metals have no diffuse, so they'd bake black: bake them as if painted
+    for mname in done:
+        nt = bpy.data.materials[mname].node_tree; b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b:
+            i = b.inputs['Metallic']; metal.append((nt, i, i.default_value, i.links[0].from_socket if i.is_linked else None))
+            if i.is_linked: nt.links.remove(i.links[0])
+            i.default_value = 0
+    ghosts = [o for o in baked if o.get('ghost')]
+    for o in ghosts:                              # big doors must not leave their shadow burnt into the wall
+        o.visible_diffuse = o.visible_shadow = o.visible_glossy = False
     select(baked); bpy.ops.object.bake(type='DIFFUSE')
+    for nt, i, v, l in metal:
+        i.default_value = v
+        if l: nt.links.new(l, i)
     px = np.empty(res * res * 4, np.float32); image.pixels.foreach_get(px); px = px.reshape(res, res, 4)
     write_lightmap(name, px, lm_max)
     for nt, n in tmp:
@@ -463,7 +488,15 @@ def write_lightmap(name, px, lm_max):
     print(name, 'lightmap mean', c[px[..., 3] > .5].mean(0), 'p99', np.percentile(c, 99), flush=True)
 
 
+def claim(name):
+    """Blender quietly renames clashes to name.001, so move any earlier object out of the way."""
+    o = bpy.data.objects.get(name)
+    if o:
+        o.name = name + '_part'
+
+
 def empty(name, at, rot=(0, 0, 0), **props):
+    claim(name)
     o = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(o)
     o.location = at; o.rotation_euler = [rad(r) for r in rot]
     for k, v in props.items():

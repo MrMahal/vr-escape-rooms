@@ -120,7 +120,7 @@ def bookcase(name, x, y, width, wood, bookmat, face_rot=0, height=2.75, depth=.3
             w = r.uniform(.022, .052); h = min(gap - .05, r.uniform(.20, .31)); d = r.uniform(.17, .23)
             if a + w > end: break
             lean = 0 if r.random() > .05 else -7
-            items.append((x + depth - .045 - d / 2 - r.uniform(0, .02), a + w / 2, z + .001, 0, lean, w, h, d, r.randrange(64), r.randrange(8))); a += w + r.uniform(.0005, .002) + (.03 if lean else 0)
+            items.append((x + depth - .045 - d / 2 - r.uniform(0, .02), a + w / 2, z + .001, 0, lean, w, h, d, r.randrange(63), r.randrange(1, 8))); a += w + r.uniform(.0005, .002) + (.03 if lean else 0)
     P.append(books_obj('bk', items, bookmat, kind))
     return join(name, P, kind), z0, gap
 

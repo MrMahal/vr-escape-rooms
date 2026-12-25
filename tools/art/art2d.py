@@ -33,20 +33,21 @@ def books(path=f'{D}/books.png', cols=16, rows=4):
     """64 spines (64x256 each) plus a bottom strip: cloth colours and page edges."""
     random.seed(7); W, H = cols * 64, rows * 240 + 64
     im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
-    pal = [(92, 24, 20), (28, 52, 40), (24, 34, 66), (84, 54, 26), (54, 30, 46), (40, 36, 32), (110, 70, 30), (20, 60, 62), (74, 20, 34), (62, 66, 40)]
+    pal = [(150, 20, 18), (28, 52, 40), (24, 34, 66), (84, 54, 26), (54, 30, 46), (40, 36, 32), (110, 70, 30), (20, 60, 62), (48, 44, 70), (62, 66, 40)]
     words = 'HOROLOGY PENDULA TIDES AUTOMATA OPTICS VIENNA STARS GEARS COMETS LETTERS ATLAS ESSAYS MUSIC ALMANAC POEMS VOYAGES METALS WINTER BIRDS LOGIC SPRINGS CHIMES MERIDIAN ECLIPSE'.split()
     for i in range(cols * rows):
-        x, y = (i % cols) * 64, (i // cols) * 240; c = random.choice(pal); k = random.uniform(.75, 1.2); c = tuple(int(v * k) for v in c)
+        x, y = (i % cols) * 64, (i // cols) * 240; c = random.choice(pal[1:]); k = random.uniform(.75, 1.2); special = i == cols * rows - 1
+        if special: c, k = (168, 20, 20), 1; c = tuple(int(v * k) for v in c)
         d.rectangle((x, y, x + 63, y + 239), fill=c)
         for sx in range(64):                                  # rounded spine shading
             s = .62 + .5 * math.sin(math.pi * (sx + .5) / 64); 
             d.line((x + sx, y, x + sx, y + 239), fill=tuple(min(255, int(v * s)) for v in c))
-        gold = random.choice([(196, 158, 84), (170, 134, 70), (205, 180, 120)])
+        gold = (232, 190, 92) if special else random.choice([(196, 158, 84), (170, 134, 70), (205, 180, 120)])
         for by in random.choice([(14, 60, 180, 224), (20, 24, 210, 214), (12, 50, 54, 190, 194, 228), (30, 208)]):
             d.rectangle((x + 3, y + by, x + 60, y + by + 2), fill=gold)
-        if random.random() < .35:
+        if random.random() < .35 and not special:
             d.rectangle((x + 4, y + 66, x + 59, y + 170), fill=tuple(int(v * .45) for v in c))
-        t = Image.new('L', (150, 40)); td = ImageDraw.Draw(t); w = random.choice(words)
+        t = Image.new('L', (150, 40)); td = ImageDraw.Draw(t); w = 'VANE' if special else random.choice(words)
         s = 30
         while td.textlength(w, font=font('Cinzel', s, 700)) > 118: s -= 2
         td.text((75, 20), w, font=font('Cinzel', s, 700), fill=255, anchor='mm')
@@ -61,29 +62,42 @@ def books(path=f'{D}/books.png', cols=16, rows=4):
 
 
 def damask(path, base, ink, size=1024):
-    """Victorian damask wallpaper, seamless."""
-    s = size; m = Image.new('L', (s, s), 0); d = ImageDraw.Draw(m)
-    def motif(cx, cy, k):
-        def P(pts, f=255): d.polygon([(cx + x * k, cy + y * k) for x, y in pts], fill=f)
-        def leaf(a, r0, r1, w, f=255):
-            pts = []
-            for t in np.linspace(0, 1, 18): pts.append((r0 + (r1 - r0) * t, w * math.sin(math.pi * t) ** .8 * (1 - .35 * t)))
-            pts += [(x, -y) for x, y in reversed(pts)]
-            P([(x * math.sin(a) + y * math.cos(a), -x * math.cos(a) + y * math.sin(a)) for x, y in pts], f)
-        for a, r1, w in ((0, 190, 34), (.55, 150, 26), (-.55, 150, 26), (1.1, 120, 22), (-1.1, 120, 22), (math.pi, 170, 30), (math.pi - .5, 130, 22), (math.pi + .5, 130, 22), (1.75, 100, 18), (-1.75, 100, 18)):
-            leaf(a, 24, r1, w); leaf(a, 40, r1 * .8, w * .35, 0)
-        for r, f in ((26, 255), (17, 0), (9, 255)): d.ellipse((cx - r * k, cy - r * k, cx + r * k, cy + r * k), fill=f)
+    """Victorian ogee wallpaper: a trellis of curved ribbon with a pomegranate in each cell. Seamless."""
+    s = size; ss = 2; S = s * ss; m = Image.new('L', (S, S), 0); d = ImageDraw.Draw(m); q = S / 4
+    def dot(x, y, r, f):
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                if -r <= x + ox <= S + r and -r <= y + oy <= S + r: d.ellipse((x + ox - r, y + oy - r, x + ox + r, y + oy + r), fill=f)
+    for r, f in ((17 * ss, 210), (11 * ss, 40), (4.5 * ss, 235)):
+        for i in range(2600):
+            y = S * i / 2600; c = q * .5 * (1 + math.cos(2 * math.pi * y / S)) ** 1 * .985
+            for cx in (0, S / 2):
+                for sg in (-1, 1): dot(cx + sg * c * 1.0, y, r, f)
+    def poly(cx, cy, pts, f):
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S): d.polygon([(cx + ox + x * ss, cy + oy + y * ss) for x, y in pts], fill=f)
+    def drop(cx, cy, w, h, f, y0=0): poly(cx, cy, [(w * math.sin(t) * (1 - .32 * math.cos(t)) , y0 - h * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 60)], f)
+    def petal(cx, cy, a, r0, r1, w, f, bend=0):
+        L = []; R = []
+        for t in np.linspace(0, 1, 26):
+            r = r0 + (r1 - r0) * t; an = a + bend * t * t; ww = w * math.sin(math.pi * min(1, t * .94 + .06)) ** .7; x, y = r * math.sin(an), -r * math.cos(an); nx, ny = math.cos(an), math.sin(an); L.append((x + nx * ww, y + ny * ww)); R.append((x - nx * ww, y - ny * ww))
+        poly(cx, cy, L + R[::-1], f)
+    for cx, cy in ((0, S / 2), (S / 2, 0)):          # widest point of each cell
+        for cx2, cy2 in ((cx, cy), (cx + S / 4, cy + S / 2 * 0 + 0)):
+            pass
+    for cx, cy in ((q, S / 2), (3 * q, S / 2), (0, 0), (2 * q, 0)):
         for sg in (-1, 1):
-            for j in range(26):
-                t = j / 25; a = t * 4.2; r = 46 * (1 - t * .75)
-                x = sg * (118 + r * math.cos(a)); y = 120 - r * math.sin(a); q = 7 * (1 - t * .5)
-                d.ellipse((cx + (x - q) * k, cy + (y - q) * k, cx + (x + q) * k, cy + (y + q) * k), fill=255)
-    for cx, cy in ((s / 4, s / 4), (3 * s / 4, 3 * s / 4)):
-        for ox in (-s, 0, s):
-            for oy in (-s, 0, s): motif(cx + ox, cy + oy, s / 1024 * 1.12)
-    m = np.asarray(m.filter(ImageFilter.GaussianBlur(1)), np.float32)[..., None] / 255
+            petal(cx, cy + 40 * ss, sg * 2.35, 20, 150, 15, 225, -sg * 1.25); petal(cx, cy + 40 * ss, sg * 1.55, 40, 118, 12, 225, -sg * .9)
+        drop(cx, cy, 62, 92, 230); drop(cx, cy, 50, 78, 30); drop(cx, cy, 40, 64, 215)
+        for j in range(-3, 4):
+            for i in range(-2, 3):
+                x = i * 15 + (7.5 if j % 2 else 0); y = j * 15 + 6
+                if (x / 34) ** 2 + (y / 52) ** 2 < 1: poly(cx, cy, [(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)], 30)
+        for a in (-.42, 0, .42): petal(cx, cy - 86 * ss, a, 0, 52 if a else 66, 9, 230, a * .8)
+        poly(cx, cy, [(-4, 90), (4, 90), (3, 170), (-3, 170)], 225)
+    m = m.resize((s, s), Image.LANCZOS); m = np.asarray(m, np.float32)[..., None] / 255
     a = np.array(base, np.float32) * (1 - m) + np.array(ink, np.float32) * m
-    r = np.random.default_rng(1); a *= 1 + r.normal(0, .035, (s, s, 1))
+    r = np.random.default_rng(1); a *= 1 + r.normal(0, .03, (s, s, 1)); a *= 1 + .02 * np.sin(np.arange(s) * 2 * math.pi / 8)[None, :, None]
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path); return path
 
 
@@ -129,3 +143,47 @@ def nightsky(path, w=2048, h=1024):
         if layer == 1:
             for sx in (w * .27, w * .8): d.polygon([(sx - 26, h), (sx - 26, h * .56), (sx, h * .36), (sx + 26, h * .56), (sx + 26, h)], fill=col)
     im.filter(ImageFilter.GaussianBlur(.8)).save(path); return path
+
+
+def dawnsky(path, w=2048, h=1024):
+    """Sunrise over the same rooftops, for the way out."""
+    y = np.linspace(0, 1, h)[:, None]; stops = np.array([0, .30, .52, .66, .78, 1]); cols = np.array([(84, 122, 178), (150, 168, 196), (238, 190, 158), (255, 196, 122), (255, 222, 160), (255, 226, 176)], np.float32)
+    a = np.stack([np.interp(y[:, 0], stops, cols[:, k]) for k in range(3)], 1)[:, None, :].repeat(w, 1).astype(np.float32)
+    cl = noise(w, h, (3, 8, 20, 60), 13); cl = np.clip((cl - .5) * 3.2, 0, 1)[..., None]; a = a * (1 - cl * .5) + np.array([255, 176, 150]) * cl * .5
+    mx, my = w // 2, int(h * .70); yy, xx = np.mgrid[0:h, 0:w]; dd = np.hypot(xx - mx, (yy - my) * 1.15)[..., None]; a += np.array([255, 220, 150]) * (np.exp(-dd / 60) * .9 + np.exp(-dd / 330) * .45)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); random.seed(12)
+    for layer, (base, col, lit) in enumerate(((.74, (176, 128, 128), (255, 214, 176)), (.82, (120, 84, 92), (255, 196, 150)), (.92, (66, 46, 56), (246, 176, 128)))):
+        x = -40
+        while x < w:
+            bw = random.randint(70, 170); bh = int(h * (base - random.uniform(0, .07))); rf = random.randint(26, 66)
+            d.rectangle((x, bh, x + bw, h), fill=col); d.polygon([(x - 6, bh), (x + bw / 2, bh - rf), (x + bw + 6, bh)], fill=col); d.line([(x - 6, bh), (x + bw / 2, bh - rf), (x + bw + 6, bh)], fill=lit, width=4 + layer)
+            x += bw + random.randint(-10, 26)
+    im.filter(ImageFilter.GaussianBlur(.8)).save(path); return path
+
+
+def engraving(path, kind, w=1024, h=640):
+    """Framed drawings for the walls: a gear train, an escapement, a night sky chart."""
+    im = Image.new('RGB', (w, h), (226, 212, 180)); d = ImageDraw.Draw(im); ink = (44, 28, 16); r = np.random.default_rng(len(kind))
+    def gear(cx, cy, R, n, sp=5):
+        pts = []
+        for i in range(n):
+            for k, q in ((-.3, .9), (-.15, 1), (.15, 1), (.3, .9)): a = 2 * math.pi * (i + k) / n; pts.append((cx + R * q * math.cos(a), cy + R * q * math.sin(a)))
+        d.polygon(pts, outline=ink, width=6)
+        for q in (.76, .72, .2, .07): d.ellipse((cx - R * q, cy - R * q, cx + R * q, cy + R * q), outline=ink, width=4)
+        for i in range(sp):
+            a = 2 * math.pi * i / sp + .3
+            for o in (-.05, .05): d.line((cx + R * .2 * math.cos(a + o * 3), cy + R * .2 * math.sin(a + o * 3), cx + R * .72 * math.cos(a + o), cy + R * .72 * math.sin(a + o)), fill=ink, width=4)
+        for i in range(0, 360, 6):
+            a = math.radians(i); d.line((cx + R * .77 * math.cos(a), cy + R * .77 * math.sin(a), cx + R * .84 * math.cos(a), cy + R * .84 * math.sin(a)), fill=(120, 96, 70), width=1)
+    if kind == 'gears':
+        gear(w * .32, h * .5, h * .33, 36); gear(w * .32 + h * .33 * 1.6, h * .36, h * .2, 22, 4); gear(w * .32 + h * .33 * 2.35, h * .62, h * .15, 16, 3)
+    elif kind == 'balloon':
+        cx, cy, R = w / 2, h * .36, min(w, h) * .29; d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=ink, width=4)
+        for k in (.25, .55, .8): d.ellipse((cx - R * k, cy - R, cx + R * k, cy + R), outline=ink, width=2)
+        for y in (-.45, 0, .45): q = math.sqrt(1 - y * y) * R; d.arc((cx - q, cy + y * R - 14, cx + q, cy + y * R + 14), 0, 180, fill=ink, width=2)
+        for x in (-.7, -.35, 0, .35, .7): d.line((cx + x * R, cy + R * math.sqrt(1 - x * x), cx + x * R * .35, cy + R * 1.75), fill=ink, width=2)
+        d.rectangle((cx - R * .3, cy + R * 1.75, cx + R * .3, cy + R * 2.1), outline=ink, width=4)
+        for i in range(7): d.line((cx - R * .3 + i * R * .1, cy + R * 1.75, cx - R * .3 + i * R * .1, cy + R * 2.1), fill=ink, width=1)
+    for i in range(260): x, y = r.uniform(0, w), r.uniform(0, h); d.point((x, y), fill=(150, 126, 92))
+    d.rectangle((22, 22, w - 23, h - 23), outline=ink, width=3); d.rectangle((32, 32, w - 33, h - 33), outline=ink, width=1)
+    wear(im, .22, 5, (5, 24, 120)).save(path); return path
