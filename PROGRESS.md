@@ -3,8 +3,8 @@
 ## Where we are
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
-- **Themes 1 to 5 are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space). Each played start to finish by the robot with a mouse and on a pretend Quest 3.
-- All five published themes have their final lighting. The three museum rooms are being given theirs (48 samples: vault, gallery, tomb). Then rerun geometry checks and publish.
+- **All six themes are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space), Museum Heist. Each played start to finish by the robot with a mouse and on a pretend Quest 3.
+- Final lighting is in for everything except museum_gallery and museum_tomb, which are live with draft lighting while the final (48 samples) bakes. When done: geometry checks, screenshots, commit, push.
 - Theme 5 files: art `tools/art/space*.py`, `spcart.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`.
 - Voice: `node test/lines.mjs <room> out.json`, then `tools/voice/make.py`. Hints 1 and 2 are recorded, so they must be the same words on every level. Check the count (10 story lines + 18 hints = 28 per theme) before publishing.
 - Lessons: a `Thing` can take `within` (exact shape) and `mid` when boxes would overlap; backdrops named lake/garden/jungle/sunset/dawn/vista pack at 4096 wide (they were being squashed to 1024); the test machine runs about 3 frames a second in busy rooms, so give endings long timeouts; send each test to its own log file.
@@ -14,7 +14,8 @@
 - `test/robot.mjs` is the shared robot player for new themes. `npm test -- mansion|temple|wizard|quick`.
 - Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
-- **Theme 6, Museum Heist: rooms and all nine puzzles are built, in testing.** Not listed yet: uncomment it in `src/rooms/index.js` once play, logic, walls, budget and geometry pass and `docs/voice/museum` has 28 files. Art `mus.py`, `musart.py`, `museum_*.py`; code `src/rooms/museum.js`, `src/rooms/museum/`; tests `play-museum.mjs`, `logic-museum.mjs`. Multiplayer after that.
+- Theme 6 files: art `mus.py`, `musart.py`, `museum_*.py`; code `src/rooms/museum.js`, `src/rooms/museum/`; tests `play-museum.mjs`, `logic-museum.mjs`. A room must be listed in `src/rooms/index.js` before `lines.mjs` or tests can load it, otherwise they quietly load the mansion.
+- **Next:** first try on a real headset, fix what that shows, then multiplayer from a phone or laptop.
 
 ## Decisions
 
