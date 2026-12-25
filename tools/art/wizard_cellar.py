@@ -4,7 +4,7 @@ random.seed(21); reset(); G = f'{ASSETS}/gen'; art2d.books()
 X0, X1, W, SP, RI = -3.4, 3.4, 2.9, 2.35, 1.40; PT = .25
 _lamp = lamp
 def lamp(k, at, col, power, *a, **q): _lamp(k, at, col, power * 2.2, *a, **q)
-stone = tex('castle_wall_slates', 2.6, tint=(.34, .345, .365), key='cellwall', nor=1.0); brick = tex('castle_brick_07', 1.9, tint=(.46, .36, .32), key='cellvault', nor=1.0); floor = tex('slate_floor_02', 2.3, tint=(.24, .225, .235), key='cellfloor', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.40, .385, .375), key='cellcut', nor=.7)
+stone = tex('castle_slatesb', 2.6, tint=(.34, .345, .365), key='cellwall', nor=1.0); brick = tex('castle_brick_07', 1.9, tint=(.46, .36, .32), key='cellvault', nor=1.0); floor = tex('slate_floor_02', 2.3, tint=(.24, .225, .235), key='cellfloor', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.40, .385, .375), key='cellcut', nor=.7)
 wood = tex('medieval_wood', 1.1, tint=(.26, .15, .085), key='cellwood', nor=.8); dark = tex('old_wood_floor', 1.2, tint=(.15, .095, .065), key='celldark', nor=.8); iron = flat('iron', (.05, .05, .055), .45, .9); brass = flat('brass', (.72, .46, .15), .28, 1.0); copper = flat('copper', (.62, .29, .16), .30, 1.0); wax = flat('wax', (.78, .70, .54), .55); cork = flat('cork', (.42, .29, .17), .9); velvet = tex('velour_velvet', .6, tint=(.24, .03, .10), key='toadvelvet', nor=.6); book = picture('books', f'{G}/books.png', .62); straw = flat('herb', (.23, .27, .12), .9); soot = flat('soot', (.015, .014, .014), .95)
 gl = [flat(f'bottle{i}', c, .12) for i, c in enumerate(((.05, .20, .12), (.25, .08, .03), (.05, .10, .26), (.20, .04, .16), (.26, .19, .05)))]
 DW, DH, DR = .58, 2.30, .75                                          # gargoyle's doorway
@@ -23,7 +23,7 @@ for y in (-.44, -.22, .22, .44):
     for z in (.42, 1.62): P.append(sphere('dn', .017, (X0 - .022, y, z), iron, 'move', 10))
 o = join('door', P, 'move', (X0 - .085, -DW, 0)); o['open_loc'] = (0, 0, -2.40); empty('gargoyle', (X0 + .01, -1.22, 1.42), (0, 0, 90)); box('gb', (.10, .56, .66), (X0 + .04, -1.22, 1.40), cut, bevel=.03, grain=False)
 for q in (-1, 1): wall('y', q * DW, X0 - .70, X0, 0, DH - DR, cut, face=-q)
-mesh('dvault', [(x, y, z) for x in (X0 - .70, X0) for y, z in arc(DW, DH - DR, DR, 16, .8)], [(i, i + 1, 17 + i + 1, 17 + i) for i in range(16)], cut); slab(X0 - .70, X0, -DW, DW, 0, floor)
+mesh('dvault', [(x, y, z) for x in (X0 - .70, X0) for y, z in arc(DW, DH - DR, DR, 16, .8)], [(i, 17 + i, 17 + i + 1, i + 1) for i in range(16)], cut); slab(X0 - .70, X0, -DW, DW, 0, floor)
 # the way you came in: shut and barred
 surround(X1, .62, 2.25, .75, .20, .14, cut, -1); extrude('ed', gothic(.62, 2.25, .75), .05, (X1 - .035, 0, 0), dark, rot=(90, 0, 90))
 for z in (.5, 1.5): box('es', (.02, 1.10, .08), (X1 - .068, 0, z), iron, bevel=.006)

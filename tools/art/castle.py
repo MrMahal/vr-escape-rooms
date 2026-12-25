@@ -12,7 +12,7 @@ def arc(half, spring, rise, n=32, pointed=0.0):
     return P
 def vault(name, x0, x1, half, spring, rise, mat, n=32, pointed=0.0, cy=0):
     """Barrel ceiling running along x, seen from below."""
-    P = arc(half, spring, rise, n, pointed); v = [(x, cy + y, z) for x in (x0, x1) for y, z in P]; m = len(P); return mesh(name, v, [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], mat, smooth=60)
+    P = arc(half, spring, rise, n, pointed); v = [(x, cy + y, z) for x in (x0, x1) for y, z in P]; m = len(P); return mesh(name, v, [(i, m + i, m + i + 1, i + 1) for i in range(m - 1)], mat, smooth=60)
 def rib(x, half, spring, rise, w, d, mat, n=22, pointed=0.0, foot=0.0, cy=0, eps=.004):
     """An arch of cut stones under the vault, standing on piers when `foot` is lower than the spring."""
     P = arc(half - eps, spring, rise - eps, n, pointed); Q = arc(half - d, spring, rise - d, n, pointed); v = []; f = []

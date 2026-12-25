@@ -3,7 +3,9 @@ from castle import *; import art2d
 random.seed(23); reset(); G = f'{ASSETS}/gen'
 if not os.path.exists(f'{G}/dawn.png'): art2d.dawnsky(f'{G}/dawn.png')
 AP, CX, H = 3.35, -15.35, 2.95; R = AP / math.cos(math.pi / 12); X1, X0 = CX + AP, CX - AP; HS = R * math.sin(math.pi / 12)      # apothem, side half-width
-stone = tex('castle_wall_slates', 2.6, tint=(.30, .32, .37), key='towwall', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.44, .43, .43), key='towcut', nor=.7); floor = tex('marble_01', 1.3, tint=(.13, .15, .21), key='towfloor', nor=.3) if os.path.exists(f'{ASSETS}/tex/marble_01_diff.jpg') else tex('slate_floor_02', 2.0, tint=(.18, .19, .24), key='towfloor'); wood = tex('medieval_wood', 1.1, tint=(.25, .135, .075), key='towwood', nor=.7); dome = tex('medieval_wall_01', 2.4, tint=(.030, .055, .150), key='towdome', nor=.35)
+_lamp = lamp
+def lamp(k, at, col, power, *a, **q): _lamp(k, at, col, power * 2.3, *a, **q)
+stone = tex('castle_slatesb', 2.6, tint=(.37, .385, .43), key='towwall', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.44, .43, .43), key='towcut', nor=.7); floor = tex('marble_01', 1.3, tint=(.26, .29, .40), key='towfloor', nor=.3) if os.path.exists(f'{ASSETS}/tex/marble_01_diff.jpg') else tex('slate_floor_02', 2.0, tint=(.30, .32, .40), key='towfloor'); wood = tex('medieval_wood', 1.1, tint=(.25, .135, .075), key='towwood', nor=.7); dome = tex('medieval_wall_01', 2.4, tint=(.034, .062, .175), key='towdome', nor=.35)
 gold = flat('gold', (.86, .58, .20), .26, 1.0); brass = flat('brass', (.72, .46, .15), .28, 1.0); iron = flat('iron', (.05, .05, .055), .45, .9); wax = flat('wax', (.78, .70, .54), .55); velvet = tex('velour_velvet', .6, tint=(.24, .03, .10), key='toadvelvet', nor=.6); straw = tex('roots', .8, tint=(.42, .29, .12), key='neststraw') if os.path.exists(f'{ASSETS}/tex/roots_diff.jpg') else flat('straw', (.42, .29, .12), .9); glassy = flat('scry', (.02, .03, .05), .08, .2)
 DW, DH, EW, EH, ER = .62, 2.46, .60, 2.36, .70
 def corner(k): a = math.pi / 12 + k * math.pi / 6; return CX + R * math.cos(a), R * math.sin(a)
@@ -36,7 +38,7 @@ for q in (-1, 1):
     for z in (.40, 1.45): P.append(box('bs', (.018, EW - .10, .06), (X0 - .024, q * (EW / 2 + .02), z), iron, 'move', bevel=.005))
     P.append(sphere('bk', .028, (X0 - .008, q * .085, 1.02), brass, 'move', 14)); o = join('balcL' if q < 0 else 'balcR', P, 'move', (X0 - .06, q * (EW - .036), 0)); o['open_rot'] = (0, 0, q * 100); o['ghost'] = 1
 for q in (-1, 1): wall('y', q * EW, X0 - .30, X0, 0, EH - ER, cut, face=-q)
-mesh('bv', [(x, y, z) for x in (X0 - .30, X0) for y, z in arc(EW, EH - ER, ER, 16, .8)], [(i, i + 1, 17 + i + 1, 17 + i) for i in range(16)], cut); TX = X0 - 1.75
+mesh('bv', [(x, y, z) for x in (X0 - .30, X0) for y, z in arc(EW, EH - ER, ER, 16, .8)], [(i, 17 + i, 17 + i + 1, i + 1) for i in range(16)], cut); TX = X0 - 1.75
 slab(TX, X0, -1.45, 1.45, -.002, cut, name='balcony'); extrude('outer', [(-3, -.5), (3, -.5), (3, 4.4), (-3, 4.4)], .02, (X0 - .29, 0, 0), stone, rot=(90, 0, 90), holes=[gothic(EW, EH, ER)])
 box('rail', (.16, 2.90, .10), (TX + .08, 0, 1.0), cut, bevel=.02); box('kerb', (.16, 2.90, .10), (TX + .08, 0, .05), cut, bevel=.014)
 for q in (-1, 1): box('rail', (1.30, .16, .10), (X0 - .95, q * 1.37, 1.0), cut, bevel=.02); box('kerb', (1.30, .16, .10), (X0 - .95, q * 1.37, .05), cut, bevel=.014); box('rp', (.22, .22, 1.16), (TX + .08, q * 1.37, .58), cut, bevel=.02, grain=False); sphere('rb', .10, (TX + .08, q * 1.37, 1.24), cut, seg=16)
@@ -53,7 +55,7 @@ a = rad(120); GX, GY = CX + (AP - .02) * math.cos(a), (AP - .02) * math.sin(a); 
 lathe('sg', [(.52, 0), (.52, .05), (.56, .09), (.62, .09), (.66, .04), (.66, 0)], (GX, GY, 1.72), gold, seg=56, rot=(90, 0, f)); lathe('sgb', [(0, .012), (.53, .012), (.53, 0)], (GX, GY, 1.72), glassy, seg=56, rot=(90, 0, f)); empty('scry', (GX - .030 * math.cos(a), GY - .030 * math.sin(a), 1.72), (0, 0, f))
 for k in range(12): b = k * math.pi / 6; u = .59 * math.cos(b); sphere('sgk', .022, (GX - .085 * math.cos(a) - u * math.sin(a), GY - .085 * math.sin(a) + u * math.cos(a), 1.72 + .59 * math.sin(b)), gold, seg=10)
 # star chart on a slanted desk, south-west; almanac tablet, south-east
-a = rad(222); DX, DY = CX + 2.55 * math.cos(a), 2.55 * math.sin(a); f = 222 - 270; box('dk', (1.10, .60, .05), (DX, DY, .98), wood, bevel=.012, rot=(24, 0, f)); box('dkl', (.92, .40, .82), (DX, DY, .43), wood, bevel=.012, rot=(0, 0, f)); empty('chart', (DX, DY, .98), (24, 0, f))
+a = rad(222); DX, DY = CX + 2.55 * math.cos(a), 2.55 * math.sin(a); f = 222 - 90; box('dk', (1.10, .60, .05), (DX, DY, .98), wood, bevel=.012, rot=(24, 0, f)); box('dkl', (.92, .40, .82), (DX, DY, .43), wood, bevel=.012, rot=(0, 0, f)); empty('chart', (DX, DY, .98), (24, 0, f))
 a = rad(300); GX2, GY2 = CX + (AP - .02) * math.cos(a), (AP - .02) * math.sin(a); box('al', (1.02, .05, 1.16), (GX2 - .02 * math.cos(a), GY2 - .02 * math.sin(a), 1.62), wood, bevel=.012, rot=(0, 0, 300 - 270)); empty('almanac', (GX2 - .048 * math.cos(a), GY2 - .048 * math.sin(a), 1.62), (0, 0, 300 - 270 + 180))
 # dragon's nest in the middle of the floor
 NX = CX - .35; lathe('np', [(0, 0), (.62, 0), (.62, .10), (.50, .14), (.40, .20), (.36, .52), (.44, .60), (.52, .62), (.52, .68), (0, .68)], (NX, 0, 0), cut, seg=36); r = random.Random(3)

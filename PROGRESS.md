@@ -4,8 +4,11 @@
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
 - **Theme 1, Clockmaker's Mansion: finished and published** with quick lighting. Played start to finish by the robot with a mouse and on a pretend Quest 3. Comfort, save/resume and geometry tests exist (`npm test`).
-- Final-quality lighting for theme 1 is being baked. When done: look at screenshots (fireplace, window, tower doors), run `npm test`, `rm -rf docs/js && npx vite build`, push, then `node test/site.mjs <live url>`.
-- **Theme 2, Lost Temple:** all three rooms and ten puzzles are written (`src/rooms/temple/`, `tools/art/temple_*.py`). Robot: `node test/play-temple.mjs <level> <seed> <all|court|sun|sanctum>` (`VR=1` for headset, `ONLY=1` loads just the first room). To do: finish art, test every puzzle, voices (`test/lines.mjs temple`, then `tools/voice/make.py`), geometry/comfort/budget/logic tests for the temple, publish.
+- Final-quality lighting for theme 1 is being baked. When done: screenshots, `npm test -- mansion`, `rm -rf docs/js && npx vite build`, push, then `node test/site.mjs <live url>`.
+- **Theme 2, Lost Temple:** written, voiced, played end to end by the robot with a mouse and on a pretend headset. Quick lighting is good enough to publish; final lighting (SAMPLES=40) queued.
+- **Theme 3, Wizard's Academy:** all nine puzzles, art, voice and tests written (`src/rooms/wizard/`, `tools/art/wizard_*.py`, `test/play-wizard.mjs`, `test/logic-wizard.mjs`). To do: finish geometry fixes, play the cellar, headset runs, final lighting, publish.
+- `test/robot.mjs` is the shared robot player for new themes. `npm test -- mansion|temple|wizard|quick`.
+- Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
 - Next themes in order: Wizard's Academy, Maharaja's Palace, Space Station, Museum Heist. Multiplayer after that.
 
@@ -68,6 +71,25 @@ Observatory
 7. stars: join stars on the dome with the wand to draw the constellation in the chart.
 8. telescope: turn two wheels to find the planet the riddle names; the eyepiece picture shows its sign.
 9. spell: touch the floating signs in the order the stars and planet gave -> dragon's egg hatches, balcony opens to dawn.
+
+## Maharaja's Palace puzzle plan (theme 4, draft)
+
+Dusk, a lake palace, marble, mirrors, lamps. Guide: Moti, a clockwork silver elephant. Rooms along -x: `palace_court`, `palace_treasury`, `palace_pavilion`.
+
+Peacock court
+1. rangoli: the floor pattern is half faded; tap petals to change colour until every spoke matches the one opposite.
+2. screens: two pierced marble screens slide; lined up right, the holes that are left show a number for the gate dial.
+3. procession: sliding-block puzzle, get the elephant through the garden gate -> gate opens.
+
+Treasury
+4. jewels: 4 x 4 cabinet, each row and column has one of each gem (some fixed).
+5. ledger: work out what each treasure weighs in coins from three lines in the ledger, pay the exact price.
+6. trick box: slide the panels in the order the carving shows -> hidden door.
+
+Lake pavilion
+7. kites: four tangled strings, follow each to its reel, match the colours.
+8. diyas: light every lamp in one unbroken path without crossing a lamp twice.
+9. throne: seat the gems from the clues of the first two rooms -> fireworks, boat home.
 
 ## Rebuilding the art from scratch
 

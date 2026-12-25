@@ -48,7 +48,7 @@ export function buildLibrary(T, S, view) {
   const g = T.game, R = T.rand, st = T.library = {}, at = placer(S, view);
   T.maps[1] = { spawn: { x: -4.85, z: 0, yaw: Math.PI / 2 }, zones: [[-10.95, -4.45, -2.75, 2.75], [-12.95, -10.8, -.27, .27]], blocks: [[-7.80, -4.80, -3.2, -2.42], [-5.80, -4.45, -2.15, -.90], [-5.42, -4.68, 1.08, 1.82], [-9.18, -7.52, -.82, .82], [-4.65, -4.0, .95, 3.1], [-4.65, -4.0, -3.1, -.95], [-11.4, -10.78, .98, 3.1], [-11.4, -10.78, -3.1, -.98], [-10.82, -8.02, -3.2, -2.55], [-5.10, -4.0, 2.20, 3.2], [-11.0, -10.20, 2.25, 3.2], [-11.0, -10.25, -3.2, -2.10], [-10.70, -10.0, 1.30, 2.0]] }; T.maps[1].zones[1].open = () => T.gates[1];
   view.add(motes(100, new THREE.Box3(V(-11, .1, -2.9), V(-4.3, 3.6, 2.9)), { size: 5, color: 0xffcf90, opacity: .42 }));
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(.15, 40), new THREE.MeshBasicMaterial({ color: 0xfff6dc })); at(moon, 'moon'); const halo = glowSprite(0xbfcfff, 1.1, .5); at(halo, 'moon', 0, 0, 0, .02);
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(.13, 40), new THREE.MeshBasicMaterial({ color: 0xfff6dc })); at(moon, 'moon'); const halo = glowSprite(0xbfcfff, 1.1, .5); at(halo, 'moon', 0, 0, 0, .02);
 
   // ---- 4. four portraits, one fib
   const seat = st.seat = R.shuffle([0, 1, 2, 3]); let z = fibs(R, T.level); st.fib = z; const spot = w => seat.indexOf(w);
