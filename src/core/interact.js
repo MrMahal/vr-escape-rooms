@@ -30,7 +30,7 @@ export class Item extends Thing {
   }
   drop(p) {
     let best = null, bd = 1e9; for (const s of this.game.interact.sockets) { if (!s.enabled || (s.item && !s.swap) || !s.accepts(this)) continue; const d = s.score(this, p); if (d !== null && d < bd) { bd = d; best = s; } }
-    if (best?.touch) { best.touch(this); if (p.isMouse) return; best = null; }      // a torch lights the brazier and stays in your hand
+    if (best?.touch) { best.touch(this); if (p.isMouse && best.keep !== false) return; best = null; }      // a torch lights the brazier and stays in your hand
     p.held = null; this.by = null; if (best) { best.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p);
   }
   goHome(ms = .45) { this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }

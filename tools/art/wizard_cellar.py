@@ -1,14 +1,16 @@
 """Wizard's Academy, section 1: the potions cellar."""
 from castle import *; import art2d
 random.seed(21); reset(); G = f'{ASSETS}/gen'; art2d.books()
-X0, X1, W, SP, RI = -3.4, 3.4, 2.9, 2.05, 1.65; PT = .25
-stone = tex('castle_wall_slates', 2.6, tint=(.27, .285, .315), key='cellwall', nor=1.0); brick = tex('castle_brick_07', 1.9, tint=(.30, .235, .215), key='cellvault', nor=1.0); floor = tex('slate_floor_02', 2.3, tint=(.24, .225, .235), key='cellfloor', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.40, .385, .375), key='cellcut', nor=.7)
+X0, X1, W, SP, RI = -3.4, 3.4, 2.9, 2.35, 1.40; PT = .25
+_lamp = lamp
+def lamp(k, at, col, power, *a, **q): _lamp(k, at, col, power * 2.2, *a, **q)
+stone = tex('castle_wall_slates', 2.6, tint=(.34, .345, .365), key='cellwall', nor=1.0); brick = tex('castle_brick_07', 1.9, tint=(.46, .36, .32), key='cellvault', nor=1.0); floor = tex('slate_floor_02', 2.3, tint=(.24, .225, .235), key='cellfloor', nor=1.0); cut = tex('rock_pitted_mossy', 1.6, tint=(.40, .385, .375), key='cellcut', nor=.7)
 wood = tex('medieval_wood', 1.1, tint=(.26, .15, .085), key='cellwood', nor=.8); dark = tex('old_wood_floor', 1.2, tint=(.15, .095, .065), key='celldark', nor=.8); iron = flat('iron', (.05, .05, .055), .45, .9); brass = flat('brass', (.72, .46, .15), .28, 1.0); copper = flat('copper', (.62, .29, .16), .30, 1.0); wax = flat('wax', (.78, .70, .54), .55); cork = flat('cork', (.42, .29, .17), .9); velvet = tex('velour_velvet', .6, tint=(.24, .03, .10), key='toadvelvet', nor=.6); book = picture('books', f'{G}/books.png', .62); straw = flat('herb', (.23, .27, .12), .9); soot = flat('soot', (.015, .014, .014), .95)
 gl = [flat(f'bottle{i}', c, .12) for i, c in enumerate(((.05, .20, .12), (.25, .08, .03), (.05, .10, .26), (.20, .04, .16), (.26, .19, .05)))]
 DW, DH, DR = .58, 2.30, .75                                          # gargoyle's doorway
 slab(X0, X1, -W, W, 0, floor); vault('vault', X0, X1, W, SP, RI, brick, pointed=PT)
-WX, WZ, WW, WH = -.55, 1.28, .62, 1.62                               # stained glass, north wall: centre x, sill z, half width, height
-wall('y', W, X0, X1, 0, SP, stone, [(WX - WW, WX + WW, WZ, SP)], face=-1); wall('y', -W, X0, X1, 0, SP, stone, face=1)
+WX, WZ, WW, WH = -.55, 1.24, .92, .92                               # stained glass, north wall: centre x, sill z, half width, height
+wall('y', W, X0, X1, 0, SP, stone, [(WX - WW, WX + WW, WZ, WZ + WH)], face=-1); wall('y', -W, X0, X1, 0, SP, stone, face=1)
 endwall('west', X0, W, SP, RI, stone, 1, holes=[gothic(DW, DH, DR)], pointed=PT); endwall('east', X1, W, SP, RI, stone, -1, pointed=PT)
 for x in (-2.35, -0.0, 2.35)[::2]: rib(x, W, SP, RI, .30, .16, cut, pointed=PT, foot=0)
 for x in (X0 + .06, X1 - .06): rib(x, W, SP, RI, .12, .12, cut, pointed=PT, foot=0)
@@ -19,7 +21,7 @@ surround(X0, DW, DH, DR, .20, .16, cut, 1); P = [extrude('dd', gothic(DW - .003,
 for z in (.42, 1.62): P.append(box('dst', (.02, 2 * DW - .10, .07), (X0 - .032, 0, z), iron, 'move', bevel=.006))
 for y in (-.44, -.22, .22, .44):
     for z in (.42, 1.62): P.append(sphere('dn', .017, (X0 - .022, y, z), iron, 'move', 10))
-o = join('door', P, 'move', (X0 - .085, -DW, 0)); o['open_rot'] = (0, 0, 96); empty('gargoyle', (X0 - .02, 0, 1.14), (0, 0, 90))
+o = join('door', P, 'move', (X0 - .085, -DW, 0)); o['open_loc'] = (0, 0, -2.40); empty('gargoyle', (X0 + .01, -1.22, 1.42), (0, 0, 90)); box('gb', (.10, .56, .66), (X0 + .04, -1.22, 1.40), cut, bevel=.03, grain=False)
 for q in (-1, 1): wall('y', q * DW, X0 - .70, X0, 0, DH - DR, cut, face=-q)
 mesh('dvault', [(x, y, z) for x in (X0 - .70, X0) for y, z in arc(DW, DH - DR, DR, 16, .8)], [(i, i + 1, 17 + i + 1, 17 + i) for i in range(16)], cut); slab(X0 - .70, X0, -DW, DW, 0, floor)
 # the way you came in: shut and barred
@@ -28,8 +30,10 @@ for z in (.5, 1.5): box('es', (.02, 1.10, .08), (X1 - .068, 0, z), iron, bevel=.
 box('ebar', (.07, 1.62, .13), (X1 - .12, 0, 1.02), wood, bevel=.012)
 for q in (-1, 1): box('ebk', (.12, .07, .20), (X1 - .10, q * .72, 1.0), iron, bevel=.008)
 # stained glass over the mixing bench
-for q in (-1, 1): box('wj', (.13, .20, WH - .52), (WX + q * (WW + .055), W - .03, WZ + (WH - .52) / 2), cut, bevel=.02, grain=False)
-surround(W, WW, WZ + WH - .30, .50, .12, .12, cut, -1, cy=WX, z0=WZ, axis='y'); box('sill', (2 * WW + .34, .30, .09), (WX, W - .10, WZ - .045), cut, bevel=.018)
+for q in (-1, 1): box('wj', (.13, .16, WH + .13), (WX + q * (WW + .055), W - .04, WZ + WH / 2 + .055), cut, bevel=.02, grain=False)
+box('wl', (2 * WW + .30, .18, .14), (WX, W - .045, WZ + WH + .06), cut, bevel=.022)
+for i in (-1, 0, 1): box('wm', (.055, .10, WH), (WX + i * WW / 2, W - .01, WZ + WH / 2), cut, bevel=.012, grain=False)
+box('sill', (2 * WW + .34, .30, .09), (WX, W - .10, WZ - .045), cut, bevel=.018)
 empty('window', (WX, W - .015, WZ)); 
 # bench, with a rack for four flasks and three dropper bottles
 BX, BY = WX, W - .42; box('bt', (2.30, .62, .07), (BX, BY, .90), wood, bevel=.014)
@@ -64,7 +68,7 @@ for q in (-1, 1): lathe('ring', [(.045 + .010 * math.cos(t), .010 * math.sin(t))
 LX, LY = .95, 1.15; box('lp', (.42, .42, .06), (LX, LY, .03), dark, bevel=.012); cyl('lc', .045, .92, (LX, LY, .50), dark, seg=12); box('lt', (.62, .46, .035), (LX, LY, 1.04), wood, bevel=.010, rot=(26, 0, -35)); empty('recipe', (LX, LY, 1.04), (26, 0, -35))
 for q in (-1, 1): a = rad(-35); candle(f'l{q + 1}', (LX + q * .40 * math.cos(a), LY + q * .40 * math.sin(a), 1.10), .12, wax); cyl('ls', .012, .30, (LX + q * .34 * math.cos(a), LY + q * .34 * math.sin(a), 1.0), brass, seg=8) if 0 else None; lathe('lcup', [(0, 0), (.035, .004), (.040, .022), (.034, .022), (.0, .012)], (LX + q * .40 * math.cos(a), LY + q * .40 * math.sin(a), 1.086), brass, seg=16); box('larm', (.12, .02, .014), (LX + q * .345 * math.cos(a), LY + q * .345 * math.sin(a), 1.075), brass, rot=(0, 0, -35), bevel=.002)
 # corners: cabinet, desk, stool with the toad, herbs overhead
-model('GothicCabinet_01', (2.78, W - .36, 0), 180, .92, budget=5000); model('SchoolDesk_01', (1.85, 2.15, 0), 200, 1.0, budget=2500)
+model('GothicCabinet_01', (2.78, W - .36, 0), 0, .92, budget=5000); model('SchoolDesk_01', (1.85, 2.15, 0), 200, 1.0, budget=2500)
 for i, (x, y) in enumerate(((-2.95, 2.35), (-3.0, -2.35))): bottle((x, y, 0), .52 if i else .44, gl[2 * i], cork, 1)
 TX, TY = -1.95, 1.55; model('wooden_stool_01', (TX, TY, 0), 20, 1.0, budget=2000); 
 hs = max((o.matrix_world @ Vector(c)).z for o in bpy.data.objects if o.type == 'MESH' and 'stool' in o.name.lower() for c in o.bound_box); lathe('cush', [(0, 0), (.15, .004), (.18, .03), (.165, .058), (.09, .07), (0, .062)], (TX, TY, hs - .002), velvet, seg=28); empty('guide', (TX, TY, hs + .060), (0, 0, 52)); print('stool top', hs)

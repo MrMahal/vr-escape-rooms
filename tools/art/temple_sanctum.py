@@ -79,6 +79,7 @@ for q in (-1, 1):
     y0 = q * EW / 2; P = [box('xd', (.10, EW - .004, EH + .03), (X0 - .055, y0, EH / 2 + .01), plain, 'move', bevel=.008, grain=False)]
     for z in (.36, 1.27, 2.18): P.append(box('xb', (.03, EW - .10, .10), (X0 + .004, y0, z), bronze, 'move', bevel=.006, grain=False))
     for z in (.82, 1.72): P.append(lathe('xs', [(0, 0), (.20, 0), (.20, .012), (.16, .024), (.06, .028), (0, .022)], (X0 - .006, y0, z), gold, 'move', 36, (0, 90, 0)))
+    if q < 0: P.append(box('xa', (.022, .070, EH + .01), (X0 + .004, 0, EH / 2 + .005), bronze, 'move', bevel=.006, grain=False))
     o = join('exitL' if q < 0 else 'exitR', P, 'move', (X0 - .055, q * (EW + .0), 0)); o['open_rot'] = (0, 0, q * 100); o['ghost'] = 1
 TXX = X0 - 2.1; slab(TXX, X0 + 0, -1.6, 1.6, -.002, floor, name='terrace')
 for q in (-1, 1): box('tp', (2.0, .26, .80), (X0 - 1.12, q * 1.52, .40), trim, bevel=.02); sphere('tb', .15, (TXX + .02, q * 1.52, 1.0), trim, seg=16); box('tpp', (.34, .34, .90), (TXX + .02, q * 1.52, .45), trim, bevel=.02, grain=False)

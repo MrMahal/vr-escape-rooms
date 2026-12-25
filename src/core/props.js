@@ -39,5 +39,16 @@ export function macaw() {
   add(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * .62), white, 0, .006, .040, .0165, .026, .034, .5, 0, 0, head); add(new THREE.ConeGeometry(.0125, .040, 14), white, 0, -.018, .064, 1, 1, 1, Math.PI * .93, 0, 0, head); add(S, blk, 0, -.022, .040, .012, .012, .018, 0, 0, 0, head);
   g.userData = { head, eyes, eyeY: .0085 }; return g;
 }
+/** Hettie, a toad of some standing. */
+export function toad() {
+  const g = new THREE.Group(); const skin = mat(0x6d7f3a, .62), belly = mat(0xc9bd84, .7), spot = mat(0x47562a, .7), gold = mat(0xd9a431, .25, .9), blk = mat(0x0c0a08, .15), hat = mat(0x3a1c4e, .8), band = mat(0xc9962e, .35, .9); const S = new THREE.SphereGeometry(1, 28, 20);
+  const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0, p = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); p.add(o); return o; };
+  add(S, skin, 0, .058, -.018, .088, .062, .092, -.25); add(S, belly, 0, .050, .030, .070, .050, .052, -.1); for (const s of [-1, 1]) { add(S, skin, s * .080, .034, -.030, .032, .036, .058, 0, s * .35); add(S, skin, s * .088, .010, .018, .024, .010, .040, 0, s * .5); add(S, skin, s * .054, .036, .056, .015, .036, .016, .25, 0, s * .25); add(S, skin, s * .062, .008, .076, .021, .008, .022); }
+  for (const [x, y, z, r] of [[.03, .108, -.055, .012], [-.035, .104, -.062, .010], [.0, .112, -.035, .008], [.058, .092, -.045, .009], [-.062, .088, -.038, .011], [.02, .098, -.088, .009]]) add(S, spot, x, y, z, r, r * .6, r);
+  const head = new THREE.Group(); head.position.set(0, .094, .030); g.add(head); add(S, skin, 0, .012, .018, .068, .040, .056, 0, 0, 0, head); add(S, belly, 0, -.008, .026, .060, .026, .050, 0, 0, 0, head); add(new THREE.TorusGeometry(.052, .0032, 6, 30, Math.PI * .92), spot, 0, .004, .030, 1, 1, .9, Math.PI / 2, 0, .12, head); const eyes = [];
+  for (const s of [-1, 1]) { add(S, skin, s * .038, .044, .022, .021, .022, .021, 0, 0, 0, head); add(S, gold, s * .041, .047, .029, .0165, .0165, .0165, 0, 0, 0, head); eyes.push(add(S, blk, s * .043, .047, .0415, .0105, .0060, .0050, 0, s * .2, 0, head)); add(S, spot, s * .010, .022, .071, .003, .002, .002, 0, 0, 0, head); }
+  add(new THREE.ConeGeometry(.034, .078, 24), hat, 0, .092, .000, 1, 1, 1, -.18, 0, .16, head); add(new THREE.CylinderGeometry(.056, .056, .005, 28), hat, .004, .056, .006, 1, 1, 1, -.1, 0, .12, head); add(new THREE.CylinderGeometry(.0305, .0335, .012, 24), band, .002, .065, .004, 1, 1, 1, -.15, 0, .14, head);
+  g.userData = { head, eyes, eyeY: .0060 }; return g;
+}
 /** Marks cut or painted on a surface that's already there. */
 export function decal(w, h, draw, px = 512, opt = {}) { const t = canvasTex(px, Math.round(px * h / w), draw); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...opt }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.renderOrder = 1; return o; }

@@ -34,7 +34,7 @@ for q in (-1, 1):
     out = [(0, 0), (EW - .004, 0)] + [(EW - abs(y) if 0 else abs(y), z) for y, z in arc(EW - .004, EH - ER, ER, 32, .8)[:17]]; out = [(0, .0), (EW - .004, .0)] + [(y, z) for y, z in arc(EW - .004, EH - ER, ER, 32, .8)[:17]]
     P = [extrude('bd', out if q > 0 else [(-y, z) for y, z in out][::-1], .06, (X0 - .06, 0, .004), wood, 'move', rot=(90, 0, 90))]
     for z in (.40, 1.45): P.append(box('bs', (.018, EW - .10, .06), (X0 - .024, q * (EW / 2 + .02), z), iron, 'move', bevel=.005))
-    P.append(sphere('bk', .028, (X0 - .008, q * .085, 1.02), brass, 'move', 14)); o = join('balcL' if q < 0 else 'balcR', P, 'move', (X0 - .06, q * EW, 0)); o['open_rot'] = (0, 0, q * 100); o['ghost'] = 1
+    P.append(sphere('bk', .028, (X0 - .008, q * .085, 1.02), brass, 'move', 14)); o = join('balcL' if q < 0 else 'balcR', P, 'move', (X0 - .06, q * (EW - .036), 0)); o['open_rot'] = (0, 0, q * 100); o['ghost'] = 1
 for q in (-1, 1): wall('y', q * EW, X0 - .30, X0, 0, EH - ER, cut, face=-q)
 mesh('bv', [(x, y, z) for x in (X0 - .30, X0) for y, z in arc(EW, EH - ER, ER, 16, .8)], [(i, i + 1, 17 + i + 1, 17 + i) for i in range(16)], cut); TX = X0 - 1.75
 slab(TX, X0, -1.45, 1.45, -.002, cut, name='balcony'); extrude('outer', [(-3, -.5), (3, -.5), (3, 4.4), (-3, 4.4)], .02, (X0 - .29, 0, 0), stone, rot=(90, 0, 90), holes=[gothic(EW, EH, ER)])
@@ -46,7 +46,7 @@ for q in (-1, 1):
     for i in range(4): lathe('bal', B, (X0 - .46 - i * .28, q * 1.37, .10), cut, seg=12)
 p = plane('dawn', 30, 15, (X0 - 11, 0, 2.6), picture('dawnp', f'{G}/dawn.png', 1), 'dyn', rot=(0, 0, 90)); p['unlit'] = 1; p['nobake'] = 1
 # telescope stand: a brass pillar; the game builds the moving tube
-SX, SY = CX + .15, 1.55; lathe('tp', [(0, 0), (.34, 0), (.34, .06), (.26, .10), (.12, .16), (.07, .30), (.06, .80), (.10, .92), (.13, .96), (.13, 1.0), (0, 1.0)], (SX, SY, 0), brass, seg=32); empty('scope', (SX, SY, 1.0)); 
+SX, SY = CX + .15, 1.90; lathe('tp', [(0, 0), (.34, 0), (.34, .06), (.26, .10), (.12, .16), (.07, .30), (.06, .80), (.10, .92), (.13, .96), (.13, 1.0), (0, 1.0)], (SX, SY, 0), brass, seg=32); empty('scope', (SX, SY, 1.0)); 
 for i, (dx, dy) in enumerate(((-.62, -.18), (.62, -.18))): lathe('wp', [(0, 0), (.15, 0), (.15, .05), (.05, .10), (.035, .70), (.06, .82), (.06, .86), (0, .86)], (SX + dx, SY + dy, 0), brass, seg=20); empty(f'wheel{i}', (SX + dx, SY + dy, .86))
 # scrying glass that shows what the telescope sees, north-west wall
 a = rad(120); GX, GY = CX + (AP - .02) * math.cos(a), (AP - .02) * math.sin(a); f = math.degrees(a) - 90
