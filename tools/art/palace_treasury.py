@@ -3,16 +3,16 @@ from palace import *; from palace import _finish
 random.seed(42); reset()
 X0, X1, W, SP, RI = -11.2, -4.2, 2.9, 2.55, 1.25; CX = (X0 + X1) / 2
 _lamp = lamp
-def lamp(k, at, col, power, *a, **q): return _lamp(k, at, col, power * 2.2, *a, **q)
+def lamp(k, at, col, power, *a, **q): return _lamp(k, at, col, power * 4.6, *a, **q)
 marble = tex('marble_01', 1.5, tint=(.72, .66, .58), key='palmarble2', nor=.3); floor = tex('marble_01', 1.0, tint=(.34, .33, .33), key='palfloor2', nor=.2); ruby = picture('pal_ruby', f'{G}/pal_ruby.png', .75); ruby['tile'] = .95; gold = flat('gold', (.86, .58, .20), .26, 1.0); mirror = tex('pal_mirror', 1.5, key='mirrormosaic', nor=1.0); wood = tex('lacquered_cherry_wood', 1.0, tint=(.26, .10, .05), key='palwood', nor=.3); glow = flat('lampglow', (1, .62, .25), .5, 0, (1, .50, .16), 5.0); teal = flat('teal', (.03, .17, .19), .35); dark = flat('darkhole', (.012, .010, .014), 1); red = flat('palred', (.33, .035, .05), .45); silk = tex('velour_velvet', .8, tint=(.06, .10, .32), key='palsilk2', nor=.5); coin = flat('coin', (.92, .64, .22), .24, 1.0)
 DW, DS, DR = .58, 1.62, .70
 slab(X0, X1, -W, W, 0, floor); 
-def end(x, f): P = [(-W, 0), (-DW, 0)] + cusp(DW, DS, DR)[::-1][1:-1] + [(DW, 0), (W, 0)] + arc(W, SP, RI, 32); panel('ew', 'x', x - f * .02, P, .02, ruby, f)
+def end(x, f): P = [(-W, 0), (-DW - .04, 0)] + cusp(DW + .04, DS, DR + .04)[::-1][1:-1] + [(DW + .04, 0), (W, 0)] + arc(W, SP, RI, 32); panel('ew', 'x', x - f * .02, P, .02, ruby, f)
 end(X0, 1); end(X1, -1); NX = (-10.35, -5.05); NW, NS, NR, NZ = .42, 1.72, .42, 1.02
-panel('nw', 'y', W + .02, [(X0, 0), (X1, 0), (X1, SP), (X0, SP)], .02, ruby, -1, holes=[pol2(cuspcut(NW, NS, NR, 7, foot=NZ, dip=.05), c) for c in NX] + [[(CX - .60, 1.62 + .60), (CX + .60, 1.62 + .60), (CX + .60, 1.62 - .60), (CX - .60, 1.62 - .60)]])
-panel('sw', 'y', -W - .02, [(X0, 0), (X1, 0), (X1, SP), (X0, SP)], .02, ruby, 1, holes=[pol2(cuspcut(NW, NS, NR, 7, foot=NZ, dip=.05), c) for c in NX])
+panel('nw', 'y', W + .02, [(X0, 0), (X1, 0), (X1, SP), (X0, SP)], .02, ruby, -1, holes=[pol2(cuspcut(NW + .03, NS, NR + .03, 7, foot=NZ - .02, dip=.05), c) for c in NX] + [[(CX - .60, 1.62 + .60), (CX + .60, 1.62 + .60), (CX + .60, 1.62 - .60), (CX - .60, 1.62 - .60)]])
+panel('sw', 'y', -W - .02, [(X0, 0), (X1, 0), (X1, SP), (X0, SP)], .02, ruby, 1, holes=[pol2(cuspcut(NW + .03, NS, NR + .03, 7, foot=NZ - .02, dip=.05), c) for c in NX])
 vault('vault', X0, X1, W, SP, RI, mirror)
-for x in (X0 + .16, -8.95, -6.45, X1 - .16): rib(x, W, SP, RI, .24, .11, marble, foot=0); [box('rb', (.32, .20, .22), (x, q * (W - .10), .11), marble, bevel=.02, grain=False) for q in (-1, 1)]; [lathe('rg', [(.045, 0), (.060, .02), (.045, .04)], (x, q * (W - .13), 2.3), gold, seg=16) for q in (-1, 1)]
+for x in (X0 + .16, -8.95, -6.45, X1 - .16): rib(x, W, SP, RI, .24, .11, marble, foot=0); [box('rb', (.32, .20, .235), (x, q * (W - .10), .1175), marble, bevel=.02, grain=False) for q in (-1, 1)]; [lathe('rg', [(.045, 0), (.060, .02), (.045, .04)], (x, q * (W - .13), 2.3), gold, seg=16) for q in (-1, 1)]
 # niches: mirrored backs, gilt edges, treasure on the shelf
 for s in (-1, 1):
     ax = s * W
@@ -24,7 +24,7 @@ for s in (-1, 1):
         panel('nb', 'y', ax + s * .34, [(c - .50, .96), (c + .50, .96), (c + .50, 2.24), (c - .50, 2.24)], .012, mirror, -s); box('ns', (2 * NW + .10, .40, .06), (c, ax + s * .15, NZ - .029), marble, bevel=.008)
         P = pol2(cusp(NW, NS, NR, 7, foot=NZ, dip=.05), c); k = len(P) // 2; H0 = NS + NR + .12
         for O in ([(c + NW + .12, NZ), (c + NW + .12, H0), (c, H0), P[k]] + P[:k][::-1], [(c - NW - .12, H0), (c - NW - .12, NZ)] + P[k + 1:][::-1] + [P[k], (c, H0)]): panel('nf', 'y', ax, O, .05, marble, -s)
-        box('nl', (2 * NW + .36, .10, .05), (c, ax - s * .03, NZ - .075), gold, bevel=.01)
+        box('nl', (2 * NW + .36, .10, .05), (c, ax - s * .034, NZ - .075), gold, bevel=.01)
 def shelf(c, s, y=.16): return (c, s * (W + y), NZ + .001)
 x, y, z = shelf(NX[0], 1); model('brass_goblets', (x, y - .04, z), 0, 1.0, budget=5000); x, y, z = shelf(NX[1], 1); model('carved_wooden_elephant', (x, y, z), 200, 1.5, budget=5000)
 x, y, z = shelf(NX[0], -1); model('brass_vase_03', (x, y, z), 0, 1.0, budget=2500); x, y, z = shelf(NX[1], -1); model('brass_pot_01', (x, y, z), 30, 1.0, budget=3500)
@@ -52,7 +52,7 @@ DX, DY = CX, -W + .46; box('dt', (1.90, .72, .05), (DX, DY, .82), wood, bevel=.0
 for q in (-1, 1): box('dp', (.42, .60, .77), (DX + q * .70, DY, .40), wood, bevel=.012, grain=False); [panel('dk', 'y', DY + .30, [(DX + q * .70 - .16, z), (DX + q * .70 + .16, z), (DX + q * .70 + .16, z + .20), (DX + q * .70 - .16, z + .20)], .012, red, 1) for z in (.10, .34, .56)]; [sphere('dn', .016, (DX + q * .70, DY + .322, z + .10), gold, seg=12) for z in (.10, .34, .56)]
 box('lb', (1.72, .05, 1.06), (CX, -W + .025, 1.80), wood, bevel=.012); empty('ledger', (CX, -W + .052, 1.80), (0, 0, 180))
 for q in (-1, 1): box('lbg', (1.76, .03, .035), (CX, -W + .045, 1.80 + q * .535), gold, bevel=.006); box('lbg', (.035, .03, 1.10), (CX + q * .865, -W + .045, 1.80), gold, bevel=.006, grain=False)
-lathe('sc', [(0, 0), (.12, 0), (.12, .015), (.05, .035), (.016, .07), (.014, .44), (.026, .46), (0, .48)], (DX, DY - .06, .862), gold, seg=28); empty('beam', (DX, DY - .06, .862 + .452), (0, 0, 180)); 
+lathe('sc', [(0, 0), (.12, 0), (.12, .015), (.05, .035), (.016, .07), (.014, .335), (.026, .355), (0, .375)], (DX, DY - .06, .862), gold, seg=28); empty('beam', (DX, DY - .06, .862 + .350), (0, 0, 180)); 
 for i in range(4): empty(f'coins{i}', (DX + .56 - i * .24 + (0 if i < 2 else -.0), DY + .20, .862), (0, 0, 180)) if 0 else empty(f'coins{i}', (DX + .72 - (i % 2) * .22, DY + (.17 if i < 2 else -.09), .862), (0, 0, 180))
 empty('bell', (DX - .66, DY + .10, .862), (0, 0, 180)); empty('price', (DX - .30, DY + .27, .862), (0, 0, 180))
 # perfume table, near the way out
@@ -71,7 +71,7 @@ sx, sy = -6.05, 1.95; lathe('gs', [(0, 0), (.17, 0), (.17, .04), (.10, .09), (.0
 box('rug', (4.2, 1.30, .012), (-7.7, 0, .006), red, bevel=.003); box('rug2', (4.0, 1.10, .004), (-7.7, 0, .013), silk, bevel=0); [box('rug3', (3.9, .014, .003), (-7.7, q * .50, .0160), gold, bevel=0) for q in (-1, 1)]
 for x in (-9.75, -7.7, -5.65): zc = SP + RI; hang((x, 0, zc), 1.05, gold, glow, 1.15); lamp('POINT', (x, 0, zc - 1.32), (1, .62, .30), 24, .14)
 for s in (-1, 1):
-    for c in NX: lamp('POINT', (c, s * (W + .10), NZ + 1.02), (1, .70, .38), 1.6, .05)
+    for c in NX: lamp('POINT', (c, s * (W + .12), NZ + .80), (1, .70, .38), .55, .05)
 lamp('POINT', (CX, 0, 1.7), (1, .72, .46), 12, .3); lamp('AREA', (CX, W - 1.0, 2.5), (1, .78, .55), 9, .6, (50, 0, 0)); lamp('AREA', (CX, -W + 1.0, 2.6), (1, .78, .55), 9, .6, (-50, 0, 0)); lamp('POINT', (TX, TY - .5, 2.0), (1, .74, .5), 5, .15)
 empty('spawn', (-4.85, 0, 0), (0, 0, 90))
 finish_room('palace_treasury', 2048, 224)

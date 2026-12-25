@@ -47,7 +47,7 @@ for (const name of names) {
   await pool(doc.getRoot().listTextures(), 4, async t => {
     const slots = listTextureSlots(t); const normal = slots.includes('normalTexture'); const srgb = slots.some(s => /baseColor|emissive/.test(s));
     const n = (t.getName() + t.getURI()).toLowerCase(); const big = /night|damask|parquet|rug|books|face|wall|floor|brick|stone|sky|chart|1024/.test(n);
-    t.setImage(await toKtx(t.getImage(), { srgb, normal, size: srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
+    t.setImage(await toKtx(t.getImage(), { srgb, normal, size: /lake|garden|jungle|sunset|dawn|vista/.test(n) ? 4096 : srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
   });
   await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

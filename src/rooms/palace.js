@@ -29,7 +29,7 @@ export default class Palace extends Theme {
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }
   get maps() { return this._maps ??= []; }
   spawn() { return this.maps[this.gates[1] && this.solved.size ? 2 : this.gates[0] ? 1 : 0].spawn; }
-  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
+  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.sections[0].get('garden').visible = i < 2; for (const n of ['sky', 'lake']) if (this.sections[2]) this.sections[2].get(n).visible = i > 0; this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
   openGate(i) { this.gates[i] = true; this.enter(this.current); }
   sectionAt(x) { return x > -3.9 ? 0 : x > -11.75 ? 1 : 2; }
   start(resumed) {

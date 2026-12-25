@@ -10,20 +10,20 @@ AW, AS, AR, SILL = .74, 1.78, .72, .62                              # garden arc
 AC = (-2.10, 0.0, 2.10)
 slab(X0, X1, -W, W, 0, floor)
 # walls: gate to the west, a blind wall with the great door east, screens north, garden arches south
-panel('ww', 'x', X0 - .02, [(-W, 0), (-DW, 0)] + cusp(DW, DS, DR)[::-1][1:-1] + [(DW, 0), (W, 0), (W, H), (-W, H)], .02, pink, 1, holes=[[(-2.17, 1.90), (-1.63, 1.90), (-1.63, 1.19), (-2.17, 1.19)]])
+panel('ww', 'x', X0 - .02, [(-W, 0), (-DW - .04, 0)] + cusp(DW + .04, DS, DR + .04)[::-1][1:-1] + [(DW + .04, 0), (W, 0), (W, H), (-W, H)], .02, pink, 1, holes=[[(-2.17, 1.90), (-1.63, 1.90), (-1.63, 1.19), (-2.17, 1.19)]])
 wall('x', X1, -W, W, 0, H, pink, face=-1); wall('y', W, X0, X1, 0, H, pink, [(-1.02, 1.02, 1.02, 2.10)], face=-1)
-panel('sw', 'y', -W - .02, [(X0, 0), (X1, 0), (X1, H), (X0, H)], .02, pink, 1, holes=[pol2(cuspcut(AW, AS, AR, foot=SILL), c) for c in AC])
-q = plane('ceil', X1 - X0, 2 * W, (0, 0, H), picture('pal_ceil', f'{G}/pal_ceil.png', .8), rot=(-90, 0, 0))
+panel('sw', 'y', -W - .02, [(X0, 0), (X1, 0), (X1, H), (X0, H)], .02, pink, 1, holes=[pol2(cuspcut(AW + .04, AS, AR + .04, foot=SILL - .02), c) for c in AC])
+q = plane('ceil', X1 - X0, 2 * W, (0, 0, H), picture('pal_ceil', f'{G}/pal_ceil.png', .8), rot=(90, 0, 0))
 # dado: marble with a dark inlaid line, broken at the openings
 D = 1.0; gw = [(-DW - .20, DW + .20)]
 for ax, p, a0, a1, f, g in (('x', X0, -W, W, 1, gw), ('x', X1, -W, W, -1, [(-1.02, 1.02)]), ('y', W, X0, X1, -1, ()), ('y', -W, X0, X1, 1, [(c - AW - .15, c + AW + .15) for c in AC])):
     band(ax, p, a0, a1, .0, .14, .05, marble, f, g); band(ax, p, a0, a1, .14, D - .14, .022, marble, f, g if ax == 'x' else [(c - AW - .15, c + AW + .15) for c in AC] if p < 0 else ()); band(ax, p, a0, a1, D, .045, .05, marble, f, g if p != W else [(-1.16, 1.16)])
     for z in (.24, .86): band(ax, p, a0, a1, z, .016, .026, black, f, g if p != W else [(-1.16, 1.16)])
-    band(ax, p, a0, a1, H - .34, .06, .05, gold, f); band(ax, p, a0, a1, H - .28, .28, .09, marble, f); petals(ax, p, a0 + .10, a1 - .10, H - .34, .17, marble, f)
+    band(ax, p, a0, a1, H - .34, .058, .05, gold, f); band(ax, p, a0, a1, H - .28, .28, .09, marble, f); petals(ax, p, a0 + .10, a1 - .10, H - .34, .17, marble, f)
 # inlaid flowers along the dado
 for ax, p, f, cs in (('x', X0, 1, (-2.55, -1.95, -1.35, 1.35, 1.95, 2.55)), ('x', X1, -1, (-2.6, -1.95, -1.35, 1.35, 1.95, 2.6)), ('y', W, -1, (-2.9, -2.2, -1.55, 1.55, 2.2, 2.9))):
     for c in cs:
-        for k in range(8): a = k * math.pi / 4; O = palart.petal(c, .55, .025, .125, a, .032, 6); panel('fl', ax, p + f * .022, O, .006, red if k % 2 else teal, f)
+        for k in range(8): a = k * math.pi / 4; O = palart.petal(c, .55, .025, .125, a, .032, 6); panel('fl', ax, p + f * .022, O, .006 if k % 2 else .0082, red if k % 2 else teal, f)
         panel('fc', ax, p + f * .022, circle(.026, 14, c, .55), .009, gold, f)
 # columns in the corners and between the arches
 for x in (X0 + .16, X1 - .16):
@@ -57,7 +57,7 @@ for c in AC:
 backdrop('garden', 13, -2.6, 7.4, 172, 368, (0, -W + 1.2, 0), picture('pal_gardenp', f'{G}/pal_garden.png', 1))
 # north wall: the frame for the moonlight screens. The game draws what shines through.
 box('bx', (2.30, .02, 1.34), (0, W + .16, 1.56), dark, bevel=0)
-for s in (-1, 1): box('fj', (.13, .22, 1.08), (s * 1.085, W - .02, 1.56), marble, bevel=.012, grain=False); box('fh', (2.30, .22, .13), (0, W - .02, 1.56 + s * .605), marble, bevel=.012)
+for s in (-1, 1): box('fj', (.13, .30, 1.08), (s * 1.085, W + .02, 1.56), marble, bevel=.012, grain=False); box('fh', (2.30, .30, .13), (0, W + .02, 1.56 + s * .605), marble, bevel=.012)
 for s in (-1, 1): box('rail', (2.04, .05, .020), (0, W - .075, 1.56 + s * .528), gold, bevel=.004)
 empty('screens', (0, W - .075, 1.56), (0, 0, 0)); archway('y', W, 0, 1.18, 2.36, .62, .12, .06, marble, -1, lobes=11, foot=2.24, top=.10)
 A = cusp(1.18, 2.36, .62, 11, foot=2.24); panel('tym', 'y', W, A, .012, teal, -1)
@@ -80,7 +80,7 @@ sx, sy = 1.72, 1.98; lathe('gs', [(0, 0), (.17, 0), (.17, .04), (.10, .09), (.07
 model('planter_pot_clay', (3.05, -2.55, 0), 0, 1.0, budget=2500) if os.path.isdir(f'{ASSETS}/models/planter_pot_clay') else None
 model('pachira_aquatica_01', (-3.02, 2.62, 0), 40, .85, budget=9000); model('brass_vase_01', (2.95, 2.55, 0), 0, 1.5, budget=3000); model('brass_vase_03', (2.62, 2.72, 0), 60, 1.2, budget=2500); model('carved_wooden_elephant', (2.98, -1.62, 0), 250, 2.2, budget=7000); model('brass_diya_lantern', (-1.05, -2.72, 0), 0, 1.0, budget=3000)
 for i, (x, y) in enumerate(((-2.35, 1.35), (2.35, 1.35), (-2.35, -1.05), (2.35, -1.05))): hang((x, y, H), 1.05, gold, glow, 1.0); lamp('POINT', (x, y, H - 1.30), (1, .60, .28), 20, .12)
-for c in AC: lamp('AREA', (c, -W - .10, 1.9), (1, .50, .42), 12, 1.0, (90, 0, 0), size_y=1.3)
+for c in AC: lamp('AREA', (c, -W - .95, 2.0), (1, .52, .44), 9, 1.2, (90, 0, 0), size_y=1.3)
 lamp('POINT', (0, 0, 3.2), (1, .80, .60), 34, .5); lamp('POINT', (.5, 0, 1.6), (1, .74, .52), 8, .3); lamp('AREA', (0, W - .35, 2.3), (.62, .70, 1), 8, 1.4, (35, 0, 0)); lamp('POINT', (X0 + .9, 0, 2.6), (1, .74, .48), 7, .2)
 empty('spawn', (2.6, 0, 0), (0, 0, 90))
 finish_room('palace_court', 2048, 224)

@@ -18,7 +18,8 @@ def font(n, s, wght=None):
 def noise(w, h, cells, seed=0):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1; tot = 0
     for c in cells:
-        im = Image.fromarray((r.random((max(2, h * c // max(w, h)), max(2, w * c // max(w, h)))) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+        gh, gw = max(2, h * c // max(w, h)), max(2, w * c // max(w, h)); g = np.pad((r.random((gh, gw)) * 255).astype(np.uint8), 3, mode='wrap')  # wraps, so tiled pictures show no joins
+        im = Image.fromarray(g).resize((w, h), Image.BICUBIC, box=(3, 3, 3 + gw, 3 + gh))
         out += np.asarray(im, np.float32) / 255 * amp; tot += amp; amp *= .55
     return out / tot
 

@@ -10,9 +10,10 @@ export class Thing {
     src.forEach(r => r.traverse(m => { if (m.isMesh && m.material?.userData?.hover) { if (!m.userData.own) { m.material = m.material.clone(); const h = m.material.userData.hover = { value: 0 }; const base = m.material.onBeforeCompile; m.material.onBeforeCompile = (s, r2) => { base(s, r2); s.uniforms.uHover = h; }; m.userData.own = 1; } this.mats.push(m.material.userData.hover); } }));
     this.bounds = opt.bounds ?? localBounds(o); this.section = opt.section ?? game.building ?? 0; game.interact.things.push(this);
   }
-  raycast(ray, near) { if (!this.enabled || !this.o.visible) return null; const b = box.copy(this.bounds).expandByScalar(this.pad / (this.o.getWorldScale(tmp).x || 1)); inv.copy(this.o.matrixWorld).invert(); lr.copy(ray).applyMatrix4(inv); if (b.containsPoint(lr.origin)) return 0; if (!lr.intersectBox(b, hitp)) return null; hitp.applyMatrix4(this.o.matrixWorld); const d = hitp.distanceTo(ray.origin); return d < near ? d : null; }
+  /** `within(local point)` narrows the box for odd shapes that sit close together, so neighbours can't steal a tap. */
+  raycast(ray, near) { if (!this.enabled || !this.o.visible) return null; const b = box.copy(this.bounds).expandByScalar(this.pad / (this.o.getWorldScale(tmp).x || 1)); inv.copy(this.o.matrixWorld).invert(); lr.copy(ray).applyMatrix4(inv); if (b.containsPoint(lr.origin)) return !this.within || this.within(lr.origin) ? 0 : null; if (!lr.intersectBox(b, hitp) || (this.within && !this.within(hitp))) return null; hitp.applyMatrix4(this.o.matrixWorld); const d = hitp.distanceTo(ray.origin); return d < near ? d : null; }
   setHover(v) { this.mats.forEach(h => h.value = v); }
-  center(t = V()) { return this.bounds.getCenter(t).applyMatrix4(this.o.matrixWorld); }
+  center(t = V()) { return (this.mid ? t.copy(this.mid) : this.bounds.getCenter(t)).applyMatrix4(this.o.matrixWorld); }
 }
 export function localBounds(o) { o.updateWorldMatrix(true, true); const b = new THREE.Box3(), i = o.matrixWorld.clone().invert(), v = V(); o.traverse(m => { if (m.isMesh && m.geometry?.attributes.position) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const M = i.clone().multiply(m.matrixWorld); for (let k = 0; k < 8; k++) b.expandByPoint(v.set(k & 1 ? g.boundingBox.max.x : g.boundingBox.min.x, k & 2 ? g.boundingBox.max.y : g.boundingBox.min.y, k & 4 ? g.boundingBox.max.z : g.boundingBox.min.z).applyMatrix4(M)); } }); return b; }
 
