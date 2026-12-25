@@ -127,6 +127,14 @@ export function candle(size = .05, seed = 0) {
   });
   const o = new THREE.Mesh(g, m); o.renderOrder = 6; return o;
 }
+/** Many flames that never move, as one draw. */
+export function candles(list) {
+  const n = list.length, P = new Float32Array(n * 12), C = new Float32Array(n * 12), U = new Float32Array(n * 8), S = new Float32Array(n * 4), I = []; const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  list.forEach(({ at, size, seed }, i) => { q.forEach(([x, y], j) => { const k = i * 4 + j; P.set([x * size * 2.5, y * size * 2.5, 0], k * 3); C.set([at.x, at.y, at.z], k * 3); U.set([(x + 1) / 2, (y + 1) / 2], k * 2); S[k] = seed; }); I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('at', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('sd', new THREE.BufferAttribute(S, 1)); g.setIndex(I);
+  const m = candle().material; m.vertexShader = 'attribute vec3 at; attribute float sd; varying float seed; varying vec2 vUv; void main(){ seed = sd; vUv = uv * 2.0 - 1.0; vec4 c = viewMatrix * vec4( at, 1.0 ); c.xy += position.xy; gl_Position = projectionMatrix * c; }'; m.fragmentShader = m.fragmentShader.replace('uniform float time, seed;', 'uniform float time; varying float seed;');
+  const o = new THREE.Mesh(g, m); o.renderOrder = 6; o.frustumCulled = false; return o;
+}
 
 /** Slow drifting dust or snow, drawn as one cheap point cloud. */
 export function motes(n, box, { size = 6, color = 0xffd9a0, speed = .05, fall = 0, opacity = .5 } = {}) {

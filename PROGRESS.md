@@ -3,14 +3,15 @@
 ## Where we are
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
-- **Theme 1, Clockmaker's Mansion: finished and published** with quick lighting. Played start to finish by the robot with a mouse and on a pretend Quest 3. Comfort, save/resume and geometry tests exist (`npm test`).
-- Final-quality lighting for theme 1 is being baked. When done: screenshots, `npm test -- mansion`, `rm -rf docs/js && npx vite build`, push, then `node test/site.mjs <live url>`.
-- **Theme 2, Lost Temple:** written, voiced, played end to end by the robot with a mouse and on a pretend headset. Quick lighting is good enough to publish; final lighting (SAMPLES=40) queued.
-- **Theme 3, Wizard's Academy:** all nine puzzles, art, voice and tests written (`src/rooms/wizard/`, `tools/art/wizard_*.py`, `test/play-wizard.mjs`, `test/logic-wizard.mjs`). To do: finish geometry fixes, play the cellar, headset runs, final lighting, publish.
+- **Themes 1 to 3 are published:** Clockmaker's Mansion (final lighting), Lost Temple (final lighting), Wizard's Academy (quick lighting, finals baking in the order library, cellar, tower). Each played start to finish by the robot with a mouse and on a pretend Quest 3, on easy, medium and hard.
+- **Theme 4, Maharaja's Palace, in progress.** Art for all three rooms is built (`tools/art/palace.py` helpers, `palart.py` paintings, `palace_court/treasury/pavilion.py`). Code: `src/rooms/palace.js`, `src/rooms/palace/{logic,levels,kit,script,court,treasury,pavilion}.js`. Puzzles: court = rangoli (mirror picture), screens (slide pierced screens to read two digits, set the cupboard dials, get the silver elephant), procession (sliding blocks); treasury = jewels (4x4 sudoku), ledger (work out a price, pay in coins, ring the bell), attar (measuring jugs, needs both); pavilion = kites (tangled strings), diyas (light every lamp in one path), throne (five jewels whose colours are facts from earlier rooms) then fireworks. Not in `src/rooms/index.js` until it is tested. Then: voice, robot script, logic test, geometry, budget, walls, publish.
+- Quick look at a room without baking: `cd tools/art && python look.py <room> <out prefix> "x,y,yaw,pitch;..."`.
+- Drawing budget: `Section.fuse` merges plain pieces, `candles()` draws all flames of a room at once, `Theme.tidy` hides loose items in other rooms, `hoverable(o, true)` merges a prop's plain colours. `test/budget.mjs` limit is 160.
+- Tests fail falsely when the machine is overloaded (several bakes at once). Rerun alone before believing a failure.
 - `test/robot.mjs` is the shared robot player for new themes. `npm test -- mansion|temple|wizard|quick`.
 - Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
-- Next themes in order: Wizard's Academy, Maharaja's Palace, Space Station, Museum Heist. Multiplayer after that.
+- Next themes in order: Maharaja's Palace, Space Station, Museum Heist. Multiplayer after that.
 
 ## Decisions
 

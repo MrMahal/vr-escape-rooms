@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import * as audio from './audio.js';
-import { baked, bakedFlat, dynamic, candle, flameMesh, shared } from './materials.js';
+import { baked, bakedFlat, dynamic, candles, flameMesh, shared } from './materials.js';
 
 /** Small seeded random, so a saved game rebuilds with the same answers. */
 export function rng(seed) { let a = seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[f.int(a2.length)]; f.shuffle = a2 => { const b = [...a2]; for (let i = b.length - 1; i > 0; i--) { const j = f.int(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }; return f; }
 export const ease = t => t * t * (3 - 2 * t);
-const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane());
+const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), MC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane());
 
 /** One baked section of a theme. */
 const NP = new THREE.Plane();
@@ -18,7 +18,7 @@ export class Section {
     root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
     for (const o of all) { const ex = this.extras(o); if (o.name && !this.nodes[o.name]) this.nodes[o.name] = o; if (o.isMesh) { const b = !!ex.lm && !!o.geometry.attributes.uv1; o.material = conv(o.material, b, !!ex.unlit, ex.kind === 'move'); if (b && ex.kind === 'static') { o.matrixAutoUpdate = false; } if (o.material.name === 'glass') o.renderOrder = 3; } }
     this.fuse(all);
-    for (const [n, o] of Object.entries(this.nodes)) if (n.startsWith('flame_')) { const c = candle(this.extras(o).size ?? .05, this.flames.length * .37); o.add(c); this.flames.push(c); }
+    this.group.updateMatrixWorld(true); const fl = Object.entries(this.nodes).filter(([n]) => n.startsWith('flame_')).map(([, o], i) => ({ at: o.getWorldPosition(new THREE.Vector3()), size: this.extras(o).size ?? .05, seed: i * .37 })); if (fl.length) this.group.add(candles(fl));
     this.game.scene.add(this.group); return this;
   }
   /** Plain-coloured pieces with no texture can share one draw: colour, roughness and metal go into the vertices. */
@@ -45,7 +45,7 @@ export class Section {
     const P = this.parts(extra); if (!quad) { if (this.cut) { this.cut = false; P.forEach(m => { m.layers.mask = 1; }); } return; }
     this.cut = true; const c = PC.set(0, 0, 0); quad.forEach(q => c.addScaledVector(q, .25)); const back = eye.distanceTo(c) < .7;
     quad.forEach((q, i) => { const p = PL[i].setFromCoplanarPoints(eye, q, quad[(i + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); });
-    for (const m of P) { let v = 1; if (!back) { const bx = m.userData.wb ?? BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); for (const p of PL) { const n = p.normal; if (n.x * (n.x > 0 ? bx.max.x : bx.min.x) + n.y * (n.y > 0 ? bx.max.y : bx.min.y) + n.z * (n.z > 0 ? bx.max.z : bx.min.z) + p.constant < -.12) { v = 0; break; } } if (v && !m.userData.wb && bx.min.distanceTo(bx.max) < .014 * bx.distanceToPoint(eye)) v = 0; } m.layers.mask = v; }
+    for (const m of P) { let v = 1; if (!back) { const bx = m.userData.wb ?? BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); for (const p of PL) { const n = p.normal; if (n.x * (n.x > 0 ? bx.max.x : bx.min.x) + n.y * (n.y > 0 ? bx.max.y : bx.min.y) + n.z * (n.z > 0 ? bx.max.z : bx.min.z) + p.constant < -.12) { v = 0; break; } } if (v && !m.userData.wb && bx.min.distanceTo(bx.max) < .020 * bx.distanceToPoint(eye)) v = 0; } m.layers.mask = v; }
   }
   parts(extra) { if (!this._parts) { this._parts = []; const add = o => { if (o.isMesh && !o.material.isShaderMaterial) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (this.extras(o).kind === 'static') o.userData.wb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); this._parts.push(o); } }; this.group.updateMatrixWorld(true); this.group.traverse(add); extra?.traverse(add); } return this._parts; }
   applyEnv(o) { o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.envMap = this.env; m.material.needsUpdate = true; } }); }
@@ -61,7 +61,16 @@ export class Theme {
     this.sections.forEach((s, k) => {
       if (!s.group.visible) return; if (k === i) return s.through(e, null, this.view[k]); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
       const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
-    });
+    }); this.tidy(e, i);
+  }
+  /** Things you can pick up aren't part of a room, so hide the ones that are in another room and either not in line with its doorway or too small to matter. */
+  tidy(e, i) {
+    const n = (this._tick = (this._tick ?? 0) + 1); const L = this._loose ??= new Map(); if (n % 30 === 1 || !L.size) { const now = new Set(); for (const t of this.game.interact.things) if (t.kind === 'item') { now.add(t.o); if (!L.has(t.o)) L.set(t.o, { r: 0, on: true, t }); } for (const o of L.keys()) if (!now.has(o)) L.delete(o); }
+    for (const [o, q] of L) { if (!o.visible) continue; if (!q.r || (n + q.at) % 240 === 0) { q.at ??= L.size * 7 % 240; BX.setFromObject(o); q.r = BX.isEmpty() ? .05 : Math.min(9, BX.min.distanceTo(BX.max)); BX.getCenter(q.c ??= new THREE.Vector3()); o.worldToLocal(q.c); }
+      const c = PC.copy(q.c).applyMatrix4(o.matrixWorld), k = this.sectionAt(c.x), d = c.distanceTo(e); let on = true;
+      if (q.r < 3 && k !== i && !q.t.by) { if (q.r < .020 * d) on = false; else { const g = this.portals[k < i ? k : k - 1]; if (g) { const m = MC.set(0, 0, 0); g.forEach(v => m.addScaledVector(v, .25)); if (e.distanceTo(m) > .7) g.forEach((v, j) => { const p = NP.setFromCoplanarPoints(e, v, g[(j + 1) % 4]); if (p.distanceToPoint(m) < 0) p.negate(); if (p.distanceToPoint(c) < -q.r / 2 - .05) on = false; }); } } }
+      if (on !== q.on) { q.on = on; o.traverse(m => { m.layers.mask = on ? 1 : 0; }); }
+    }
   }
   easy() { return this.level === 'easy'; } hard() { return this.level === 'hard'; }
   puzzle(id, section, needs, hints, onSolve) { this.puzzles.push({ id, section, needs, hints, onSolve }); }

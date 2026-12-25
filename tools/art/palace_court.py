@@ -10,7 +10,7 @@ AW, AS, AR, SILL = .74, 1.78, .72, .62                              # garden arc
 AC = (-2.10, 0.0, 2.10)
 slab(X0, X1, -W, W, 0, floor)
 # walls: gate to the west, a blind wall with the great door east, screens north, garden arches south
-panel('ww', 'x', X0 - .02, [(-W, 0), (-DW, 0)] + cusp(DW, DS, DR)[::-1][1:-1] + [(DW, 0), (W, 0), (W, H), (-W, H)], .02, pink, 1)
+panel('ww', 'x', X0 - .02, [(-W, 0), (-DW, 0)] + cusp(DW, DS, DR)[::-1][1:-1] + [(DW, 0), (W, 0), (W, H), (-W, H)], .02, pink, 1, holes=[[(-2.17, 1.90), (-1.63, 1.90), (-1.63, 1.19), (-2.17, 1.19)]])
 wall('x', X1, -W, W, 0, H, pink, face=-1); wall('y', W, X0, X1, 0, H, pink, [(-1.02, 1.02, 1.02, 2.10)], face=-1)
 panel('sw', 'y', -W - .02, [(X0, 0), (X1, 0), (X1, H), (X0, H)], .02, pink, 1, holes=[pol2(cuspcut(AW, AS, AR, foot=SILL), c) for c in AC])
 q = plane('ceil', X1 - X0, 2 * W, (0, 0, H), picture('pal_ceil', f'{G}/pal_ceil.png', .8), rot=(-90, 0, 0))
@@ -66,9 +66,9 @@ for j in range(-2, 3): [panel('tf', 'y', W - .012, palart.petal(j * .36, 2.52 + 
 RX, RY = .55, .15; n = 16; lathe('pl', [(0, 0), (1.02, 0), (1.02, .07), (.94, .11), (.90, .16), (.90, .44), (.97, .50), (1.00, .54), (1.00, .60), (0, .60)], (RX, RY, 0), marble, seg=48, smooth=30); lathe('plg', [(.905, .25), (.915, .26), (.915, .34), (.905, .35)], (RX, RY, 0), gold, seg=48); empty('rangoli', (RX, RY, .602), (0, 0, 90))
 # a cupboard in the west wall with a two-dial lock
 CX, CZ = -1.90, 1.52; panel('cbf', 'x', X0, [(CX - .36, CZ - .40), (CX + .36, CZ - .40), (CX + .36, CZ + .46), (CX - .36, CZ + .46)], .07, marble, 1, holes=[pol2([(y, z + CZ - .32) for y, z in cuspcut(.25, .34, .24, 5, foot=0, dip=.03)], CX)])
-box('cbb', (.02, .56, .70), (X0 + .004, CX, CZ - .02), dark, bevel=0); box('cbs', (.12, .54, .02), (X0 + .055, CX, CZ - .325), marble, bevel=.004, grain=False)
+box('cbb', (.02, .62, .78), (X0 - .200, CX, 1.545), teal, bevel=0); box('cbs', (.25, .58, .03), (X0 - .070, CX, 1.177), marble, bevel=0, grain=False); box('cbt', (.21, .58, .03), (X0 - .100, CX, 1.913), teal, bevel=0); [box('cbw', (.21, .03, .76), (X0 - .100, CX + q * .283, 1.545), teal, bevel=0) for q in (-1, 1)]; lamp('POINT', (X0 - .05, CX, 1.80), (1, .75, .45), .5, .03)
 A = cusp(.247, .34, .24, 5, foot=0, dip=.03); o = panel('cdoor', 'x', X0 + .042, pol2([(y, z + CZ - .318) for y, z in A], CX), .016, red, 1, kind='move')
-Q = [o] + [panel('cdf', 'x', X0 + .058, palart.petal(CX, CZ + .06, .02, .085, i * math.pi / 4, .022, 6), .004, gold, 1, kind='move') for i in range(8)]; o = join('cupdoor', Q, 'move', (X0 + .05, CX - .247, CZ)); o['open_rot'] = (0, 0, 105); empty('cuphome', (X0 + .085, CX, CZ - .314), (0, 0, 90)); empty('dials', (X0 + .058, CX, CZ - .165), (0, 0, 90))
+Q = [o] + [panel('cdf', 'x', X0 + .058, palart.petal(CX, CZ + .06, .02, .085, i * math.pi / 4, .022, 6), .004, gold, 1, kind='move') for i in range(8)]; o = join('cupdoor', Q, 'move', (X0 + .05, CX - .247, CZ)); o['open_rot'] = (0, 0, 105); empty('cuphome', (X0 - .085, CX, 1.193), (0, 0, 90)); empty('dials', (X0 + .058, CX, CZ - .165), (0, 0, 90))
 # the procession table, south-west, under the peacock's eye
 TX, TY = -2.02, -1.60; box('tt', (.98, .98, .05), (TX, TY, .80), wood, bevel=.01); 
 for i in (-1, 1):
