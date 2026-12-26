@@ -12,7 +12,7 @@ A set of themed VR escape rooms that open from one short web address. Read `PROG
 - Standing or sitting, switchable at any time.
 - Easy, medium and hard. Timer defaults to 60 minutes, can be changed or switched off. Hints always available.
 - Not impossible: every puzzle can be solved from clues in the room, and there's a "do it for me" once hints run out.
-- One player for now. A second player joining from a phone or laptop comes later.
+- Up to four can play together from any mix of headset, phone and computer (see "Playing together" in `PROGRESS.md`). It must also be fine alone.
 - Owner is asleep for long stretches: decide sensibly, don't wait.
 
 ## Faults that must not happen (seen in an earlier VR project)

@@ -22,8 +22,9 @@ export default class Palace extends Theme {
     // what the throne will ask about, decided once so every room agrees
     const R = this.rand, K = ['ruby', 'emerald', 'sapphire', 'pearl', 'topaz', 'amethyst']; this.facts = { heart: R.pick(K), cloth: R.pick(K), perfume: R.pick(['ruby', 'emerald', 'topaz', 'amethyst']) };
     [buildCourt, buildTreasury, buildPavilion].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
-    this.owls = this.sections.map((s, i) => { const o = hoverable(elephant()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.45); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03 }); return o; }); this.game.building = 0;
+    this.owls = this.sections.map((s, i) => { const o = hoverable(elephant()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.45); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.9, .9), V(-7.0, 2.0, 0), V(-15.0, 1.9, .6)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
+    if (this.maps[2]) { this.guard(0, 'procession', [-3.4, -2.75, -.8, .8], 4.2); }
     this.map(); this.enter(0); progress(1);
   }
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }

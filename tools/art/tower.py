@@ -73,7 +73,7 @@ join('pendulum', pend, 'dyn', (ex + .02, .02, 2.10)); box('pbk', (.08, .10, .06)
 
 # weight tray on its chain (south side of the machine)
 wx, wy = mx, -1.72
-cyl('drum', .13, .40, (mx, -1.36, 2.42), bench, seg=28, rot=(90, 0, 0)); box('darm', (.10, .74, .10), (mx - .3, -1.42, 2.60), iron, bevel=.008); box('darm2', (.10, .74, .10), (mx + .3, -1.42, 2.60), iron, bevel=.008); box('dcr', (.70, .10, .10), (mx, wy, 2.60), iron, bevel=.008); sphere('pul', .06, (mx, wy, 2.52), brass, seg=18)
+cyl('drum', .13, .40, (mx, -1.36, 2.42), bench, seg=28, rot=(90, 0, 0)); box('darm', (.10, .74, .10), (mx - .3, -1.42, 2.60), iron, bevel=.008); box('darm2', (.10, .74, .10), (mx + .3, -1.42, 2.60), iron, bevel=.008); box('dcr', (.70, .10, .09), (mx, wy, 2.60), iron, bevel=.008); sphere('pul', .06, (mx, wy, 2.52), brass, seg=18)
 tray = [cyl('ch', .010, 1.02, (wx, wy, 1.90), steel, 'dyn', 10), sphere('chk', .032, (wx, wy, 1.40), brass, 'dyn', 14), lathe('try', [(0, 0), (.25, 0), (.26, .012), (.26, .035), (.245, .035), (.24, .016), (0, .016)], (wx, wy, .95), iron, 'dyn', 44)]
 for i in range(3): a = 2 * math.pi * i / 3 + math.pi / 2 + math.pi / 3 * 0; q = Vector((wx + .235 * math.cos(a), wy + .235 * math.sin(a), .97)); t = Vector((wx, wy, 1.39)); c = (q + t) / 2; o = cyl('tc', .005, (t - q).length, c, steel, 'dyn', 8); o.rotation_euler = (t - q).to_track_quat('Z', 'Y').to_euler(); tray.append(o)
 join('tray', tray, 'dyn', (wx, wy, .966))

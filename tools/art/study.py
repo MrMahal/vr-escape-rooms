@@ -64,7 +64,7 @@ slab(X1 + .25, X1 + 3.3, wy - 4.6, wy + 4.6, .45, flat('garden', (.010, .016, .0
 # fireplace --------------------------------------------------------------
 fy = Y1
 for s in (-1, 1):
-    box('leg', (.27, .34, 1.02), (s * .665, fy - .17, .51), stone, bevel=.012, grain=False); box('legp', (.17, .02, .72), (s * .665, fy - .345, .54), stone, bevel=.014, grain=False)
+    box('leg', (.27, .34, .95), (s * .665, fy - .17, .475), stone, bevel=.012, grain=False); box('legp', (.17, .02, .72), (s * .665, fy - .345, .54), stone, bevel=.014, grain=False)
     box('legb', (.31, .38, .13), (s * .665, fy - .19, .065), stone, bevel=.016)
 box('lintel', (1.6, .34, .22), (0, fy - .17, 1.06), stone, bevel=.012); box('lp', (.9, .02, .12), (0, fy - .345, 1.06), stone, bevel=.012)
 box('shelf1', (1.72, .40, .05), (0, fy - .20, 1.19), stone, bevel=.014); box('shelf2', (1.84, .46, .045), (0, fy - .23, 1.235), stone, bevel=.012)
@@ -109,7 +109,7 @@ empty('key', (1.72, py + .10, .197), (0, 0, 25))
 RES = {'L': [(2, -1.70, -1.645), (3, -1.36, -1.305), (4, -1.95, -1.895)], 'M': [(2, .16, .215), (3, -.24, -.185), (4, .02, .075)], 'R': [(3, 1.50, 1.555)]}
 for nm, y, w, k in (('L', -1.565, 1.70, 'static'), ('M', 0, 1.40, 'move'), ('R', 1.565, 1.70, 'static')):
     o, z0, gap = bookcase('case_' + nm, X0 + .01, y, w, case, bookm, reserve=RES[nm], kind=k, seed=ord(nm), shelves=6)
-    if nm == 'M': set_origin(o, (X0 + .35, -.70, 0)); o.name = 'secret_case'; o['open_rot'] = (0, 0, -91.7)
+    if nm == 'M': set_origin(o, (X0 + .35, -.70, 0)); o.name = 'secret_case'; o['open_loc'] = (0, 0, -3.2)
 red = []
 i = 0
 for nm in 'LMR':

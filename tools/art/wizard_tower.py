@@ -37,8 +37,8 @@ for q in (-1, 1):
     P = [extrude('bd', out if q > 0 else [(-y, z) for y, z in out][::-1], .06, (X0 - .06, 0, .004), wood, 'move', rot=(90, 0, 90))]
     for z in (.40, 1.45): P.append(box('bs', (.018, EW - .10, .06), (X0 - .024, q * (EW / 2 + .02), z), iron, 'move', bevel=.005))
     P.append(sphere('bk', .028, (X0 - .008, q * .085, 1.02), brass, 'move', 14)); o = join('balcL' if q < 0 else 'balcR', P, 'move', (X0 - .06, q * (EW - .036), 0)); o['open_rot'] = (0, 0, q * 100); o['ghost'] = 1
-for q in (-1, 1): wall('y', q * EW, X0 - .30, X0, 0, EH - ER, cut, face=-q)
-mesh('bv', [(x, y, z) for x in (X0 - .30, X0) for y, z in arc(EW, EH - ER, ER, 16, .8)], [(i, 17 + i, 17 + i + 1, i + 1) for i in range(16)], cut); TX = X0 - 1.75
+for q in (-1, 1): wall('y', q * EW, X0 - .30, X0 - .02, 0, EH - ER, cut, face=-q)
+mesh('bv', [(x, y, z) for x in (X0 - .30, X0 - .02) for y, z in arc(EW, EH - ER, ER, 16, .8)], [(i, 17 + i, 17 + i + 1, i + 1) for i in range(16)], cut); TX = X0 - 1.75
 slab(TX, X0, -1.45, 1.45, -.002, cut, name='balcony'); extrude('outer', [(-3, -.5), (3, -.5), (3, 4.4), (-3, 4.4)], .02, (X0 - .29, 0, 0), stone, rot=(90, 0, 90), holes=[gothic(EW, EH, ER)])
 box('rail', (.16, 2.90, .10), (TX + .08, 0, 1.0), cut, bevel=.02); box('kerb', (.16, 2.90, .10), (TX + .08, 0, .05), cut, bevel=.014)
 for q in (-1, 1): box('rail', (1.30, .16, .10), (X0 - .95, q * 1.37, 1.0), cut, bevel=.02); box('kerb', (1.30, .16, .10), (X0 - .95, q * 1.37, .05), cut, bevel=.014); box('rp', (.22, .22, 1.16), (TX + .08, q * 1.37, .58), cut, bevel=.02, grain=False); sphere('rb', .10, (TX + .08, q * 1.37, 1.24), cut, seg=16)

@@ -23,7 +23,7 @@ export default class Station extends Theme {
     // the launch checklist asks about these two, so they're settled before any room is built
     const R = this.rand; this.facts = { rodCode: makeRods(R, this.level), chart: makeChart(R, this.level) }; this.facts.stars = R.shuffle([...STARS, 'CAPELLA', 'PERSEUS', 'ALCOR']);
     [buildHub, buildLab, buildBridge].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
-    this.owls = this.sections.map((s, i) => { const o = hoverable(robot()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.55); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03 }); return o; }); this.game.building = 0;
+    this.owls = this.sections.map((s, i) => { const o = hoverable(robot()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.55); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.9, .9), V(-7.0, 1.9, .3), V(-15.0, 1.9, .6)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
     this.map(); this.enter(0); progress(1);
   }

@@ -20,8 +20,9 @@ export default class Heist extends Theme {
     this.lights = [new THREE.HemisphereLight(0xffeedd, 0x403830, 1.1), new THREE.PointLight(0xfff0dc, 11, 12, 1.5), new THREE.PointLight(0xffa868, 3.5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(.3, 2.6, .2), V(-2.0, 1.9, .8)], [V(-7.4, 2.5, 0), V(-9.2, 1.9, -.6)], [V(-15.2, 2.8, 0), V(-16.6, 1.9, .3)]]; this.portals = [door(-3.52, .58, 2.02), door(-11.22, .62, 2.12)];
     [buildGallery, buildTomb, buildVault].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
-    this.owls = this.sections.map((s, i) => { const o = hoverable(cat()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.55); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03 }); return o; }); this.game.building = 0;
+    this.owls = this.sections.map((s, i) => { const o = hoverable(cat()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.55); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.9, .9), V(-7.0, 1.9, .3), V(-15.0, 1.9, .6)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
+    if (this.maps[2]) { this.guard(0, 'fakes', [-3.5, -2.0, -1.05, .85], 4.6); this.guard(2, 'safe', [-17.2, -15.35, -3, -1.18], 3.5); }
     this.map(); this.enter(0); progress(1);
   }
   /** Every screen that shows progress is drawn again after a puzzle is solved. */

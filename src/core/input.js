@@ -27,13 +27,15 @@ export class Input {
   }
   reticle(p) { p.dot = new THREE.Mesh(new THREE.RingGeometry(.35, 1, 20), new THREE.MeshBasicMaterial({ color: 0xffdf9e, transparent: true, opacity: .95, depthTest: false, toneMapped: false })); p.dot.renderOrder = 70; p.dot.visible = false; this.game.scene.add(p.dot); }
   desktop() {
-    const el = this.game.renderer.domElement, g = this.game; let drag = null, moved = 0; this.yaw = 0; this.pitch = 0; this.keys = new Set();
+    const el = this.game.renderer.domElement, g = this.game; let drag = null, moved = 0, pinch = 0; const touches = new Map(); this.yaw = 0; this.pitch = 0; this.keys = new Set();
     const nd = (e, v = this.ndc ??= new THREE.Vector2()) => v.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
-    el.addEventListener('pointerdown', e => { if (g.renderer.xr.isPresenting) return; nd(e); this.updateMouse(); drag = { x: e.clientX, y: e.clientY }; moved = 0; g.interact.update(0); const took = g.interact.press(this.mouse, 'trigger'); drag.took = took; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { nd(e); if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!drag.took) { this.yaw += dx * .0038; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * .0038, -1.35, 1.35); } });
-    const up = () => { if (!drag) return; const took = drag.took; drag = null; g.interact.release(this.mouse); if (!took && moved < 8) g.interact.tapFloor(this.mouse); };
+    // two fingers (or the wheel) bring small things closer; nothing moves but the picture
+    const zoom = z => { g.camera.zoom = THREE.MathUtils.clamp(z, 1, 3.2); if (g.camera.zoom < 1.04) g.camera.zoom = 1; g.camera.updateProjectionMatrix(); }; this.zoom = zoom; const span = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    el.addEventListener('pointerdown', e => { if (g.renderer.xr.isPresenting) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 2) { if (drag?.took && !this.mouse.held) g.interact.release(this.mouse, true); drag = null; pinch = span() / g.camera.zoom; return; } if (touches.size > 2) return; nd(e); this.updateMouse(); drag = { x: e.clientX, y: e.clientY }; moved = 0; g.interact.update(0); const took = g.interact.press(this.mouse, 'trigger'); drag.took = took; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { const f = touches.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; } if (touches.size > 1) { if (touches.size === 2) zoom(span() / pinch); return; } nd(e); if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!drag.took) { const k = .0038 / g.camera.zoom; this.yaw += dx * k; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * k, -1.35, 1.35); } });
+    const up = e => { touches.delete(e.pointerId); if (!drag) return; const took = drag.took; drag = null; g.interact.release(this.mouse); if (!took && moved < 8) g.interact.tapFloor(this.mouse); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; }, { passive: true });
+    el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; else if (!g.renderer.xr.isPresenting) zoom(g.camera.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: true });
     addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
     addEventListener('keyup', e => this.keys.delete(e.code)); this.dragging = () => !!drag;
   }

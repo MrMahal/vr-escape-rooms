@@ -70,7 +70,7 @@ join('ring_out', [lathe('ro', [(.185, 0), (.262, 0), (.262, .035), (.185, .035)]
 # niche with a sliding stone
 wall('x', NX + .24, Y0 - .34, Y0, NZ - .24, NZ + .24, plain, face=-1); wall('x', NX - .24, Y0 - .34, Y0, NZ - .24, NZ + .24, plain, face=1); slab(NX - .24, NX + .24, Y0 - .34, Y0, NZ - .24, plain); slab(NX - .24, NX + .24, Y0 - .34, Y0, NZ + .24, plain, up=False); wall('y', Y0 - .34, NX - .24, NX + .24, NZ - .24, NZ + .24, plain, face=1)
 o = join('nichedoor2', [box('nd', (.53, .07, .53), (NX, Y0 - .082, NZ), trim, 'move', bevel=.008, grain=False), lathe('ndb', [(0, 0), (.13, 0), (.13, .02), (.10, .035), (0, .035)], (NX, Y0 - .048, NZ), gold, 'move', 32, (-90, 0, 0))], 'move', (NX, Y0 - .082, NZ)); o['open_loc'] = (0, 0, .56)
-for q in (-1, 1): box('nj', (.10, .07, .62), (NX + q * .30, Y0 + .03, NZ), trim, bevel=.012, grain=False)
+for q in (-1, 1): box('nj', (.10, .07, .53), (NX + q * .30, Y0 + .03, NZ), trim, bevel=.012, grain=False)
 box('nl', (.76, .09, .11), (NX, Y0 + .04, NZ + .31), trim, bevel=.014); box('ns', (.76, .14, .08), (NX, Y0 + .06, NZ - .31), trim, bevel=.014); empty('niche2', (NX, Y0 - .17, NZ - .235))
 # three mirror stands
 for i, (x, y) in enumerate(((-5.4, -1.9), (-9.9, 1.75), (-9.9, -1.75))):

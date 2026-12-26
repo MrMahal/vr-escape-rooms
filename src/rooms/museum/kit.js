@@ -42,6 +42,7 @@ export class Slide extends Thing {
   constructor(game, o, board, opt = {}) { super(game, o, { kind: 'rotary', slack: .02, ...opt }); this.board = board; }
   at(p) { const M = this.board.matrixWorld, i = M.clone().invert(), r = p.ray.clone().applyMatrix4(i); const t = -r.origin.z / r.direction.z; if (!(t > 0)) { const q = p.pos.clone().applyMatrix4(i); return Math.abs(q.z) < .3 ? q : null; } return r.origin.addScaledVector(r.direction, t); }
   begin(p) { p.grabbed = this; this.by = p; this.moved = false; this.p0 = this.at(p); this.onStart?.(p); }
-  drag(p) { const q = this.at(p); if (!q || !this.p0) return; if (!this.moved && Math.hypot(q.x - this.p0.x, q.y - this.p0.y) > this.slack) this.moved = true; if (this.moved) this.onMove?.(q, p); }
-  end(p) { p.grabbed = null; this.by = null; if (this.moved) this.onEnd?.(p); else this.onTap?.(p); }
+  drag(p) { const q = this.at(p); if (!q || !this.p0) return; if (!this.moved && Math.hypot(q.x - this.p0.x, q.y - this.p0.y) > this.slack) this.moved = true; if (this.moved) { this.game.net.slide(this, p, q); this.onMove?.(q, p); } }
+  tapped() { return !this.moved; }
+  end(p, tap = this.tapped()) { p.grabbed = null; this.by = null; if (tap) this.onTap?.(p); else this.onEnd?.(p); }
 }

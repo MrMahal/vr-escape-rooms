@@ -23,6 +23,8 @@ button[aria-pressed=true],.go{background:#e8c478;color:#1a100a}
 button:disabled{opacity:.45;cursor:default}
 .room small{display:block;font:16px/1.3 Fell,serif;margin-top:6px}
 @media (max-width:520px){.rooms{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.room{padding:12px 8px!important;font-size:17px!important}.room small{font-size:15px}}
+.party{margin:22px auto 0;padding-top:16px;border-top:1px solid #5a3f22;max-width:560px}.party p{margin:6px 0 12px}#code{font:600 46px/1.1 Cinzel,serif;color:#fff1cf;letter-spacing:.12em;margin:4px 0}
+.party input{font:600 24px Cinzel,serif;color:#f6e6c2;background:#1a100a;border:2px solid #b98b47;border-radius:14px;padding:10px 14px;min-height:56px;width:150px;text-align:center}#name{font-size:19px;width:190px}label{font-size:17px;color:#cdb68a;display:inline-flex;align-items:center;gap:10px}[hidden]{display:none!important}
 .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #bar{height:8px;border-radius:4px;background:#2a1a10;overflow:hidden;margin:18px 0 6px}#bar i{display:block;height:100%;width:0;background:#e8c478}
 #note{font-size:17px;color:#cdb68a;min-height:1.5em}
@@ -35,7 +37,7 @@ button:disabled{opacity:.45;cursor:default}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><button id="bmenu">Menu</button><span id="clock"></span><button id="bhint">Hint</button></div>
+<div id="hud"><button id="bmenu">Menu</button><span id="clock"></span><button id="hmic" hidden>Mic on</button><button id="bhint">Hint</button></div>
 <div id="hold"><button id="bflip">Turn over</button><button id="bdrop">Put down</button></div>
 <div id="tip"></div>
 <main id="start"><div id="card">
@@ -45,6 +47,12 @@ button:disabled{opacity:.45;cursor:default}
 <div id="bar" hidden><i></i></div>
 <div class="acts"><button id="vr" class="go" disabled>Enter VR</button><button id="flat" disabled>Play on this screen</button></div>
 <p id="note" role="status"></p>
+<section class="party" aria-label="Play together">
+<div class="acts" id="pstart"><button id="invite">Invite a friend</button><button id="joinb">Join a friend</button></div>
+<form class="acts" id="joinf" hidden><label>Their code <input id="jcode" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"></label><button id="jgo" class="go">Join</button></form>
+<div id="pin" hidden><p id="pwhat"></p><div id="code"></div><p id="pwho"></p><div class="acts"><button id="share">Send the link</button><button id="mic">Turn on voice chat</button><button id="pleave">Leave</button></div><p><label>Your name <input id="name" maxlength="14" autocomplete="off"></label></p></div>
+<p id="pnote" role="status"></p>
+</section>
 </div></main>
 <script type="module" src="/src/main.js"></script>
 </body>

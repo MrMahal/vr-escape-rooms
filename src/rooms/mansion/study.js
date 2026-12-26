@@ -23,8 +23,8 @@ export function brassKey(m = mat(0xc99542, .3, 1)) { const g = new THREE.Group()
 
 export function buildStudy(T, S, view) {
   const g = T.game, R = T.rand; const st = T.study = {};
-  T.studyMap = { spawn: { x: .15, z: .45, yaw: 0 }, zones: [[-2.42, 2.75, -2.25, 2.25], [-3.75, -2.3, -.33, .36]], blocks: [[1.72, 2.9, -.78, 1.18], [-1.05, 1.05, -2.6, -1.62], [-2.7, -1.28, -2.6, -1.72], [1.30, 2.12, -2.6, -1.86], [-1.50, -.48, -1.52, -.56], [-.66, .06, -.94, -.30], [-2.8, -1.98, 1.4, 2.6], [.72, 1.98, 1.62, 2.6], [2.1, 2.9, 1.6, 2.6], [.86, 1.2, -1.8, -1.46], [-2.75, -1.15, .30, .80]] };
-  T.studyMap.blocks.at(-1).off = () => !T.gates[0]; T.studyMap.zones[1].open = () => T.gates[0];
+  T.studyMap = { spawn: { x: .15, z: .45, yaw: 0 }, zones: [[-2.42, 2.75, -2.25, 2.25], [-3.75, -2.3, -.33, .36]], blocks: [[1.72, 2.9, -.78, 1.18], [-1.05, 1.05, -2.6, -1.62], [-2.7, -1.28, -2.6, -1.72], [1.30, 2.12, -2.6, -1.86], [-1.50, -.48, -1.52, -.56], [-.66, .06, -.94, -.30], [-2.8, -1.98, 1.4, 2.6], [.72, 1.98, 1.62, 2.6], [2.1, 2.9, 1.6, 2.6], [.86, 1.2, -1.8, -1.46]] };
+  T.studyMap.zones[1].open = () => T.gates[0];
   // hearth, sky, dust
   const f = S.pos('fire'); for (let i = 0; i < 3; i++) { const m = flameMesh(.42 - i * .06, .50 - i * .09, i * .31); m.position.set(f.x + [0, -.15, .16][i], f.y - .05, f.z + [0, .05, .03][i]); view.add(m); }
   view.add(motes(70, new THREE.Box3(V(-2.6, .4, -2.2), V(2.8, 2.9, 2.2)), { size: 5, opacity: .35 })); const beam = shaft(1.5, 1.7, 3.3, 0x7f9fff, .055); beam.position.set(3.0, 1.85, .2); beam.lookAt(V(3.0 - 3, 1.85 - 1.9, .2 - 1.0)); view.add(beam);
@@ -89,10 +89,10 @@ export function buildStudy(T, S, view) {
   T.puzzle('volume', 0, ['casket'], ["That red book has brothers. There's a gap where it belongs.", "Look along the bookshelves on the far wall for the red spines, and for a space the same size.", "Hold the red book, point it at the empty space on the shelf and let go."], inst => { if (st.missing.by) { st.missing.by.held = null; st.missing.by = null; } mb.o.visible = true; if (!slot.item) slot.put(st.missing, inst || true); });
   const sc = S.get('secret_case'); st.books.forEach(b => { b.inCase = b.o.userData.case === 'M'; });
   T.puzzle('books', 0, ['drawer', 'volume'], ["The lens from the drawer sees a colour you can't. Try looking at the red books through it.", "Four red books carry a number in violet ink. Pull them in order.", 'Hold the lens up to the red spines. Pull the one marked I, then II, III and IV.'], inst => {
-    st.books.forEach(b => { if (b.thing) b.thing.enabled = false; if (b.inCase) sc.attach(b.o); }); const q0 = sc.quaternion.clone(); const go = k => sc.quaternion.copy(q0).multiply(E(0, CASE_SIGN * 1.60 * k, 0)); const fin = () => T.openGate(0); if (inst) { go(1); fin(); } else { T.sections[1].group.visible = T.view[1].visible = true; audio.play('bigdoor', sc); T.anim(3.2, go, () => { fin(); T.speak('workshop'); }, .5); }
+    st.books.forEach(b => { if (b.thing) b.thing.enabled = false; if (b.inCase) sc.attach(b.o); }); /* it goes straight down on its weights: you're always standing in front of it, so it mustn't swing */ const y0 = sc.position.y, deep = new THREE.Box3().setFromObject(sc).max.y + .03; const go = k => { sc.position.y = y0 - deep * k; }; const fin = () => { sc.visible = false; T.openGate(0); }; if (inst) { go(1); fin(); } else { T.sections[1].group.visible = T.view[1].visible = true; audio.play('unlock', sc, .8); audio.play('stone', sc, .8, .4); audio.play('bigdoor', sc, .9, .5); T.anim(4.2, go, () => { fin(); T.speak('workshop'); }, .5); }
   });
 }
-const DRUM_DIR = 1, DRUM_OFF = Math.PI / 8, LID_SIGN = -1, CASE_SIGN = -1;
+const DRUM_DIR = 1, DRUM_OFF = Math.PI / 8, LID_SIGN = -1;
 
 /** Ambrose's violet glass. Its own frame has the disc in XY, so looking through it is looking along Z. */
 function buildLens(T, S, st, dr, db) {

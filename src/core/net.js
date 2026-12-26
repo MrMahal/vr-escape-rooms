@@ -1,0 +1,144 @@
+import * as THREE from 'three';
+import { Avatar } from './avatar.js'; import { log } from './report.js'; import * as audio from './audio.js';
+/**
+ * Playing together. Everyone builds the same room from the same seed, then the things people do (press, pick up, turn, slide, put down) are passed on and done again on every other screen.
+ * A solved puzzle is the point where everyone is brought back into line: whoever solves it tells the rest.
+ * The person who invited is the hub: the others connect to them and they pass messages along. Players talk directly to each other; the public PeerJS service only introduces them.
+ */
+export const VERSION = 1, MAX = 4; const PREFIX = 'vrer-', DELAY = 70, RATE = 1 / 15; const r3 = v => Math.round(v * 1000) / 1000, now = () => performance.now(); const arr = (p, q) => [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map(r3);
+const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } }, stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+/** Stands in for a friend's hand, so the puzzles can treat it like any other. */
+class Remote { constructor(i, mouse) { this.i = i; this.remote = true; this.isMouse = mouse; this.active = true; this.held = null; this.grabbed = null; this.ray = new THREE.Ray(); this.pos = new THREE.Vector3(); this.quat = new THREE.Quaternion(); this.stick = { x: 0, y: 0 }; } pulse() { /* not our controller */ } }
+
+export class Net {
+  constructor(game) { this.game = game; this.role = null; this.players = new Map(); this.conns = new Map(); this.log = []; this.q = []; this.applying = false; this.epoch = 0; this.n = 0; this.forced = 0; this.t = 0; this.stat = ''; this.listeners = []; this.opts = {}; this.calls = new Map(); this.voices = new Map(); }
+  get on() { return this.players.size > 0; } get guest() { return this.role === 'guest'; }
+  changed(why) { if (why !== undefined) this.stat = why; this.listeners.forEach(f => f()); }
+  myName() { return (stored('ver.name') ?? '').trim().slice(0, 14) || { vr: 'Headset', phone: 'Phone', pc: 'Computer' }[this.kind()]; } setName(s) { store('ver.name', s.trim().slice(0, 14)); }
+  kind() { return this.opts.vr?.() ? 'vr' : matchMedia('(pointer: coarse)').matches ? 'phone' : 'pc'; }
+  // ------------------------------------------------------------ connecting
+  async peer(id) {
+    const { Peer } = await import('peerjs'); const o = { debug: 0 }; if (this.opts.broker) { const [host, port] = this.opts.broker.split(':'); Object.assign(o, { host, port: +port, path: '/', secure: false }); }
+    return new Promise((ok, no) => { const p = id ? new Peer(id, o) : new Peer(o); const t = setTimeout(() => { p.destroy(); no(new Error('no answer')); }, 15000); p.once('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { log('net ' + e.type); clearTimeout(t); if (!p.open) p.destroy(); no(e); p.onFail?.(e); }); p.on('disconnected', () => { if (!p.destroyed && this.pr === p) setTimeout(() => { try { if (!p.destroyed && p.disconnected) p.reconnect(); } catch { /* tries again on the next one */ } }, 2500); }); });
+  }
+  /** Open a shared game and get a five-figure code for it. */
+  async host() {
+    if (this.role === 'host') return this.code; if (this.busy) return this.busy; this.busy = (async () => {
+      this.changed('Getting a code...'); const last = (stored('ver.code') ?? '').split(' '); let code = Date.now() - last[1] < 3 * 3600e3 ? last[0] : null, tries = 0;
+      for (;;) { code ??= String(10000 + Math.floor(Math.random() * 90000)); try { this.pr = await this.peer(PREFIX + code); break; } catch (e) { if (e.type !== 'unavailable-id' || ++tries > 6) { this.changed("Couldn't reach the service that connects players. Check your internet and try again."); throw e; } if (tries > 1 || code !== last[0]) code = null; else await new Promise(r => setTimeout(r, 2500)); } }
+      this.code = code; this.role = 'host'; this.n = 0; store('ver.code', `${code} ${Date.now()}`); this.pr.on('connection', c => this.greet(c)); this.pr.on('call', c => this.answer(c)); log('hosting'); this.changed('Waiting for someone to join.'); return code;
+    })(); try { return await this.busy; } finally { this.busy = null; }
+  }
+  greet(c) {
+    const bye = () => { const n = c.n; if (n !== undefined && this.conns.get(n) === c) { this.conns.delete(n); this.gone(n); this.send({ t: 'bye', n }); } }; c.on('close', bye); c.on('error', bye); c.bye = bye;
+    c.on('data', m => {
+      c.seen = now(); if (m.t === 'hello') {
+        if (m.v !== VERSION) return c.send({ t: 'no', why: 'One of you has an old copy of the page. Refresh both and try again.' }); let n = 1; for (const [k, o] of this.conns) if (o.key === m.key) { o.bye(); o.close(); n = k; } while (this.conns.has(n)) n++; if (n >= MAX) return c.send({ t: 'no', why: `That game is full. Up to ${MAX} can play.` });
+        c.n = n; c.key = m.key; this.conns.set(n, c); const me = { n, name: String(m.name).slice(0, 14), kind: m.kind, id: c.peer }; c.send({ t: 'you', n, players: [{ n: 0, name: this.myName(), kind: this.kind(), id: this.pr.id }, ...[...this.players.values()].map(p => p.info)] }); this.send({ t: 'join', p: me }, n); this.join(me); if (this.game.theme) c.send(this.room(true)); return;
+      }
+      if (c.n === undefined) return; m.f = c.n; if (m.t === 'ev' || m.t === 'pose' || m.t === 'mic') this.send(m, c.n); this.take(m);
+    });
+  }
+  async join_(code) {
+    if (this.role) this.leave(); this.changed('Looking for that game...'); this.role = 'guest'; this.code = String(code).trim(); this.key = stored('ver.key') ?? Math.random().toString(36).slice(2); store('ver.key', this.key);
+    try { await this.dial(); } catch (e) { const m = e.type === 'peer-unavailable' || e.message === 'no answer' ? "Can't find that game. Check the code, and that the other person still has theirs open." : e.type === 'full' ? e.message : "Couldn't connect. Check your internet and try again."; this.leave(); this.changed(m); throw e; }
+  }
+  async dial() {
+    if (!this.pr || this.pr.destroyed) { this.pr = await this.peer(); this.pr.on('call', c => this.answer(c)); } if (this.pr.disconnected) this.pr.reconnect();
+    await new Promise((ok, no) => {
+      const c = this.pr.connect(PREFIX + this.code, { reliable: true }); const t = setTimeout(() => { c.close(); no(new Error('no answer')); }, 20000); this.pr.onFail = e => { clearTimeout(t); no(e); };
+      c.on('open', () => { c.send({ t: 'hello', v: VERSION, key: this.key, name: this.myName(), kind: this.kind() }); }); const lost = () => { if (this.hub === c) this.lost(); }; c.on('close', lost); c.on('error', lost);
+      c.on('data', m => { c.seen = now(); if (m.t === 'no') { clearTimeout(t); const e = new Error(m.why); e.type = 'full'; return no(e); } if (m.t === 'you') { clearTimeout(t); this.hub = c; this.n = m.n; [...this.players.keys()].forEach(n => this.gone(n, true)); m.players.forEach(p => { if (p.n !== this.n) this.join(p, true); }); this.pr.onFail = null; log('joined as ' + m.n); this.changed(''); ok(); return; } this.take(m); });
+    });
+  }
+  /** The other end has gone quiet. Keep playing, and keep trying to get back. */
+  lost() { this.hub = null; [...this.players.keys()].forEach(n => this.gone(n, true)); if (this.role !== 'guest' || this.trying) return; this.trying = true; log('lost host'); this.changed('Lost the connection. Trying to get it back...'); if (this.game.playing) this.game.toast('Lost touch with your friend. Carry on, it will reconnect by itself.', 6); const t0 = now(); const go = async () => { if (this.role !== 'guest') { this.trying = false; return; } try { await this.dial(); this.trying = false; if (this.game.playing) this.game.toast("You're back together.", 4); } catch { if (now() - t0 < 15 * 60e3) setTimeout(go, 4000); else { this.trying = false; this.leave(); this.changed('The connection was lost.'); } } }; setTimeout(go, 1500); }
+  leave() { this.stopMic(); this.send({ t: 'bye' }); const pr = this.pr; this.role = null; this.hub = null; this.pr = null; this.conns.clear(); [...this.players.keys()].forEach(n => this.gone(n, true)); setTimeout(() => pr?.destroy(), 200); this.changed(''); }
+  link() { return `${location.origin}${location.pathname}?join=${this.code}`; } address() { return (location.host + location.pathname).replace(/\/(index\.html)?$/, ''); }
+  raw(c, m) { try { if (c.open) c.send(m); } catch (e) { log('send ' + e.message); } }
+  send(m, except) { if (this.role === 'host') for (const [n, c] of this.conns) { if (n !== except) this.raw(c, m); } else if (this.hub) this.raw(this.hub, m); }
+  join(info, quiet) { if (this.players.has(info.n)) this.gone(info.n, true); const mouse = info.kind !== 'vr'; this.players.set(info.n, { info, ptrs: [new Remote(0, mouse), new Remote(1, mouse), new Remote(2, true)], av: new Avatar(this.game, info.n, info.name, info.kind), items: new Map(), q: [], off: Infinity, seen: now() }); if (!quiet) { log('player joined'); audio.play('success', null, .4); if (this.game.playing) this.game.toast(`${info.name} has joined you.`, 4); } this.changed(this.role === 'host' ? '' : undefined); if (this.mic) setTimeout(() => this.ring(info.id), 600); }
+  gone(n, quiet) { const p = this.players.get(n); if (!p) return; for (const r of p.ptrs) this.letGo(r); p.av.dispose(); this.players.delete(n); this.voices.get(p.info.id)?.remove(); this.voices.delete(p.info.id); if (!quiet && this.game.playing) this.game.toast(`${p.info.name} has left.`, 4); this.changed(); }
+  letGo(r) { if (r.held) { const t = r.held; r.held = null; if (t.by === r) { t.by = null; t.goHome(); } } if (r.grabbed) { const t = r.grabbed; t.moved = 9; t.end(r, false); } }
+  // ------------------------------------------------------------ the room itself
+  /** Everything needed to build the same room, plus what has been done to it so far. */
+  room(full) { const g = this.game, T = g.theme; return { t: 'room', k: this.epoch, theme: T.id, seed: T.seed, level: T.level, solved: [...T.solved], started: !!g.started && !g.lobby, elapsed: g.elapsed, timer: g.settings.timer, hints: g.hintsUsed, hintLevel: { ...g.hintLevel }, log: full ? this.history() : [] }; }
+  /** Called by the game whenever a room has been built. */
+  loaded() { this.log = []; for (const p of this.players.values()) { p.ptrs.forEach(r => { r.held = r.grabbed = null; }); p.items.clear(); } if (this.role === 'host') { this.epoch++; this.send(this.room()); } }
+  begun() { if (!this.applying) this.send({ t: 'start', f: this.n }); }
+  setting(k, v) { if (this.role === 'host' && k === 'timer') this.send({ t: 'timer', v }); }
+  /** Partly finished puzzles for someone who joins late: what has been done to things that are still in play. */
+  history() {
+    const I = this.game.interact, T = this.game.theme, out = []; for (const e of this.log) { if (e[0] === 'c') { if (T.solved.has(T.shared[e[3]]?.id)) continue; } else if (!I.byId.get(e[1])?.enabled) continue; const l = out.at(-1); if (l && e[0] === 'r' && l[0] === 'r' && l[1] === e[1]) out.pop(); out.push(e); }
+    const last = new Map(); out.forEach((e, i) => { if (e[0] === 'g' || e[0] === 'b') last.set(e[1], i); else if ('udte'.includes(e[0])) last.delete(e[1]); }); const held = new Set(last.values()); return out.filter((e, i) => !held.has(i)); // whatever is in somebody's hand this second is left out
+  }
+  replay(L) {
+    const g = this.game, T = g.theme, hand = [new Remote(0, true), new Remote(1, true), new Remote(2, true)], vol = audio.volumes.sfx; audio.volumes.sfx = 0; g.quiet = this.applying = true; const settle = () => { for (let i = 0; i < 60; i++) { let busy = T.anims.some(q => q.d < 3); for (const t of g.interact.things) { t.tick?.(.05); if (t.fly) busy = true; } T.tick(.05); if (!busy) break; } };
+    try { for (const e of L) { this.act_(e, hand[e[2] ?? 0]); if (!'gb'.includes(e[0])) settle(); } } catch (e) { log('replay ' + e.message); } hand.forEach(h => this.letGo(h)); settle(); audio.volumes.sfx = vol; g.quiet = this.applying = false;
+  }
+  // ------------------------------------------------------------ what people do
+  /** Note something the player here has just done, and tell the others. */
+  act(kind, t, p, ...x) { if (this.applying || p?.remote) return; const e = [kind, t?.nid ?? 0, p?.i ?? 0, ...x]; if (this.log.length < 4000) this.log.push(e); if (this.on) { if (kind !== 'm') this.flush(); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
+  /** Sliding is continuous, so it goes out a few times a second, with the last spot always sent before letting go. */
+  slide(t, p, q) { if (!this.applying && !p.remote) (this.pend ??= new Map()).set(t, [p, r3(q.x), r3(q.y)]); }
+  flush() { if (!this.pend?.size) return; const L = [...this.pend]; this.pend.clear(); for (const [t, [p, x, y]] of L) this.act('m', t, p, x, y); }
+  solved(id) { if (!this.applying) { const e = ['s', 0, 0, id]; if (this.on) this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
+  act_(e, r) {
+    const [kind, nid, , x, y] = e, g = this.game, I = g.interact, T = g.theme; if (kind === 's') return T.solve(x); if (kind === 'c') return T.shared[x]?.fn(...y);
+    const t = I.byId.get(nid); if (!t) return log('no thing ' + nid); const mine = t.by === r;
+    if (kind === 'p') { if (t.enabled) t.onPress?.(r); } else if (kind === 'g' || kind === 'b') { if (!t.enabled || !this.yields(t, r)) return; this.letGo(r); if (kind === 'g') t.grab(r); else { t.by = r; r.grabbed = t; t.moved = false; t.onStart?.(r); } }
+    else if (!mine) return; else if (kind === 't') { const s = I.sockets[x]; s?.touch?.(t); if (!y && t.by === r) t.settle(r, null); } else if (kind === 'u') t.settle(r, I.sockets[x]); else if (kind === 'd') t.settle(r, null);
+    else if (kind === 'r') { if (t.enabled) t.to(x, r); } else if (kind === 'm') { t.moved = true; if (t.enabled) t.onMove?.(new THREE.Vector3(x, y, 0), r); } else if (kind === 'e') t.end(r, !!x);
+  }
+  /** Two people reached for the same thing at once: the lower number keeps it, and every screen agrees on that. */
+  yields(t, r) { const b = t.by; if (!b || b === r) return true; const other = b.remote ? this.owner(b) : this.n; if (this.owner(r) > other) return false; if (b.held === t) { b.held = null; b.dot && (b.dot.visible = false); } if (b.grabbed === t) b.grabbed = null; t.by = null; return true; }
+  owner(r) { for (const [n, p] of this.players) if (p.ptrs.includes(r)) return n; return 9; }
+  // ------------------------------------------------------------ messages in
+  take(m) {
+    const p = this.players.get(m.f ?? 0), g = this.game; if (p) p.seen = now();
+    switch (m.t) {
+      case 'ev': if (p) { p.off = Math.min(p.off + 1, now() - m.at); p.q.push(m); } break;
+      case 'pose': if (p) this.posed(p, m); break;
+      case 'join': this.join(m.p); break;
+      case 'bye': if (this.role === 'guest' && m.n === undefined) { this.lost(); break; } this.gone(m.n ?? m.f); if (this.role === 'host') { this.conns.delete(m.f); this.send({ t: 'bye', n: m.f }); } break;
+      case 'room': this.enterRoom(m); break;
+      case 'solved': for (const id of m.ids) if (g.theme && m.k === this.epoch && !g.theme.solved.has(id)) g.theme.solve(id); break;
+      case 'start': this.started = true; if (this.role === 'host') this.send(m, m.f); if (g.theme && g.lobby && (g.renderer.xr.isPresenting || this.opts.inside?.())) { this.applying = true; try { g.begin(true); } finally { this.applying = false; } } break;
+      case 'timer': this.timer = m.v; g.warned.end = 0; break;
+      case 'clock': if (Math.abs(g.elapsed - m.e) > .8) g.elapsed = m.e; break;
+      case 'hint': g.hintLevel[m.id] = Math.max(m.l, g.hintLevel[m.id] ?? 0); g.hintsUsed = Math.max(m.u, g.hintsUsed); if (this.role === 'host') this.send(m, m.f); break;
+      case 'again': if (this.role === 'host') g.restart(); break;
+      case 'ping': break;
+    }
+  }
+  async enterRoom(m) {
+    const g = this.game, T = g.theme; this.timer = m.timer; this.started = m.started; if (T && !this.loading && T.id === m.theme && T.seed === m.seed && T.level === m.level && T.shareKey === `${m.theme}${m.seed}${m.level}`) { // only lost touch for a moment: swap what each of us solved meanwhile
+      this.epoch = m.k; this.send({ t: 'solved', k: m.k, ids: [...T.solved].filter(id => !m.solved.includes(id)) }); this.applying = true; for (const id of m.solved) T.solve(id, true); this.applying = false; g.elapsed = Math.max(g.elapsed, m.elapsed); return; }
+    this.loading = m; const mine = m; for (const p of this.players.values()) p.q = p.q.filter(e => e.k >= m.k);
+    try { await this.opts.open(m); if (this.loading !== mine) return; this.epoch = m.k; g.theme.shareKey = `${m.theme}${m.seed}${m.level}`; g.elapsed = m.elapsed; g.hintsUsed = m.hints; g.hintLevel = m.hintLevel; this.applying = true; for (const id of m.solved) g.theme.solve(id, true); this.applying = false; if (m.log.length) this.replay(m.log); g.placeAtSpawn(); } catch (e) { log('room ' + e.message); console.error(e); } finally { this.applying = false; if (this.loading === mine) this.loading = null; }
+    if (g.renderer.xr.isPresenting || this.opts.inside?.()) { if (this.started) { this.applying = true; try { g.begin(true); } finally { this.applying = false; } } else g.showLobby(); } this.changed();
+  }
+  posed(p, m) {
+    const w = p.av.want ??= { p: new THREE.Vector3(), q: new THREE.Quaternion() }; w.p.fromArray(m.p); w.q.fromArray(m.p, 3); const seen = [null, null]; for (const [i, ...v] of m.h) { const r = p.ptrs[i]; if (!r) continue; r.pos.fromArray(v); r.quat.fromArray(v, 3); r.ray.origin.copy(r.pos); r.ray.direction.set(0, 0, -1).applyQuaternion(r.quat); const k = i === 2 ? 1 : v[7] ? 1 : 0; const o = seen[k] = { p: r.pos.clone(), q: r.quat.clone() }; if (i === 2) { o.p.addScaledVector(r.ray.direction, .42); o.p.y -= .10; } } p.av.hw = seen; p.av.dw = m.d ? (p.av.dw ?? new THREE.Vector3()).fromArray(m.d) : null;
+    for (const [nid, ...v] of m.o) { const it = this.game.interact.byId.get(nid); if (it) p.items.set(it, { p: new THREE.Vector3().fromArray(v), q: new THREE.Quaternion().fromArray(v, 3) }); }
+  }
+  // ------------------------------------------------------------ every frame
+  update(dt) {
+    if (!this.role) return; const g = this.game, T = g.theme; this.t += dt; if (T && !this.loading) for (const p of this.players.values()) {
+      while (p.q.length) { const m = p.q[0]; if (m.k < this.epoch) { p.q.shift(); continue; } if (m.k > this.epoch) break; const due = m.at + p.off + DELAY; if (now() < due) break; if (m.e[0] === 's' && !T.solved.has(m.e[3]) && now() < due + 350) break; p.q.shift(); this.run(m.e, p); }
+      p.av.update(dt); const e = 1 - Math.exp(-dt * 16); for (const r of p.ptrs) if (r.held) { const it = r.held, w = p.items.get(it); if (w) { it.o.position.lerp(w.p, e); it.o.quaternion.slerp(w.q, e); it.o.updateMatrixWorld(true); } if (i2(p, r)) { const h = p.av.hands[1]; if (p.av.hw[1]) p.av.hw[1].p.copy(it.o.position).y -= Math.min(.14, it.half.y + .03); } }
+    }
+    if (this.t > RATE) { this.t %= RATE; this.flush(); if (this.on && T) this.pose(); } this.beat = (this.beat ?? 0) + dt; if (this.beat > 2) { this.beat = 0; this.send(this.role === 'host' && T && g.playing ? { t: 'clock', e: g.elapsed } : { t: 'ping', f: this.n }); const old = c => c.seen && now() - c.seen > 14000; for (const c of [...this.conns.values()]) if (old(c)) { log('quiet player'); c.bye(); c.close(); } if (this.hub && old(this.hub)) { const c = this.hub; this.lost(); c.close(); } }
+  }
+  run(e, p) { const g = this.game, r = p.ptrs[e[2]] ?? p.ptrs[2]; if (e[0] === 's') { if (g.theme.solved.has(e[3])) return; this.forced++; (this.forcedIds ??= []).push(e[3]); } else if (this.log.length < 4000) this.log.push(e); this.applying = g.quiet = true; try { this.act_(e, r); } catch (x) { log('apply ' + e[0] + ' ' + x.message); console.error(x); } finally { this.applying = g.quiet = false; } g.lastAction = now(); }
+  pose() { const g = this.game, c = g.camera, h = [], o = []; let d = null; const H = c.getWorldQuaternion(new THREE.Quaternion()); for (const p of g.input.all) { if (!p.active) continue; const q = p.isMouse ? new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), p.ray.direction) : p.quat; if (!p.isMouse || p.held || p.grabbed || p.dot.visible) h.push([p.i, ...arr(p.pos, q), p.handed === 'left' ? 0 : 1]); if (p.held) o.push([p.held.nid, ...arr(p.held.o.position, p.held.o.quaternion)]); else if (p.dot.visible && !p.panel) d = p.dot.position.toArray().map(r3); } this.send({ t: 'pose', f: this.n, p: arr(g.eye, H), h, o, d }); }
+  hinted(id) { const g = this.game; if (this.on) this.send({ t: 'hint', f: this.n, id, l: g.hintLevel[id], u: g.hintsUsed }); }
+  // ------------------------------------------------------------ talking
+  /** The microphone is off unless someone turns it on. The browser asks first. */
+  async startMic() { if (this.mic) { this.mic.getAudioTracks().forEach(t => { t.enabled = true; }); this.muted = false; return this.changed(); } this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); this.muted = false; for (const p of this.players.values()) this.ring(p.info.id); this.changed(); }
+  mute() { this.mic?.getAudioTracks().forEach(t => { t.enabled = false; }); this.muted = true; this.changed(); }
+  stopMic() { this.mic?.getTracks().forEach(t => t.stop()); this.mic = null; this.muted = false; for (const c of this.calls.values()) c.close(); this.calls.clear(); for (const a of this.voices.values()) a.remove(); this.voices.clear(); }
+  ring(id) { if (!this.mic || !this.pr || !id) return; try { this.calls.get(id)?.close(); const c = this.pr.call(id, this.mic); if (c) this.calls.set(id, c); } catch (e) { log('call ' + e.message); } }
+  answer(c) { c.on('stream', s => { this.voices.get(c.peer)?.remove(); const a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; a.srcObject = s; a.className = 'friend'; document.body.append(a); a.play().catch(() => {}); this.voices.set(c.peer, a); }); c.answer(); }
+}
+const i2 = (p, r) => r === p.ptrs[2];

@@ -20,8 +20,9 @@ export default class Temple extends Theme {
     this.lights = [new THREE.HemisphereLight(0xfff0d0, 0x3a2c1a, 1.0), new THREE.PointLight(0xffd9a0, 14, 12, 1.5), new THREE.PointLight(0xffa860, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(.2, 3.9, 0), V(-1.5, 2.2, 1.0)], [V(-7.6, 3.9, .1), V(-7.8, 1.3, .9)], [V(-15.3, 3.7, 0), V(-17, 2.4, 0)]]; this.portals = [door(-3.5, .62, 2.25), door(-11.2, .62, 2.25)];
     [buildCourt, buildSun, buildSanctum].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
-    this.owls = this.sections.map((s, i) => { const o = hoverable(macaw()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.2); o.position.y -= .012; this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03 }); return o; }); this.game.building = 0;
+    this.owls = this.sections.map((s, i) => { const o = hoverable(macaw()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.2); o.position.y -= .012; this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.8, 0), V(-7.8, 2.2, .3), V(-15.3, 2.0, .1)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
+    if (this.maps[2]) { this.guard(2, 'idol', [-18.6, -17.4, -1.4, 1.4], 6); }
     this.map(); this.enter(0); progress(1);
   }
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }

@@ -58,7 +58,7 @@ for s in (-1, 1):
 BKX = TX - .50; BZ = .86; box('tk', (.10, .80, .46), (TX - .465, 0, .50), gold, bevel=.012)
 for ring, (R, num, w) in enumerate(((1.06, 13, .115), (.88, 11, .110), (.70, 9, .10))):
     for k in range(num):
-        a = math.pi / 2 + (k - (num - 1) / 2) * (2.75 / (num - 1)); dd = .010 * ring; at = lambda r: (r * math.cos(a), BZ + r * math.sin(a)); y, z = at(R)
+        a = math.pi / 2 + (k - (num - 1) / 2) * (2.75 / (num - 1)); dd = .010 * ring + .0016 * (k % 3); at = lambda r: (r * math.cos(a), BZ + r * math.sin(a)); y, z = at(R)
         panel('fe', 'x', BKX + dd, palart.petal(0, BZ, .10, R + .06, a, w * .62, 9), .012, gold if ring % 2 == 0 else green, 1)
         for q, m, u in ((w * .84, green, .012), (w * .62, gold, .016), (w * .46, blue, .020)): lathe('ey', [(q, 0), (q * .92, .008), (0, .010)], (BKX + dd + u, y, z), m, seg=18, rot=(0, 90, 0))
 for i in range(5):

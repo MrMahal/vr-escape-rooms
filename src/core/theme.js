@@ -53,7 +53,7 @@ export class Section {
 
 /** Common machinery for every escape room. */
 export class Theme {
-  constructor(game, { seed, level }) { this.game = game; this.seed = seed; this.level = level; this.rand = rng(seed); this.sections = []; this.puzzles = []; this.solved = new Set(); this.anims = []; this.loops = []; this.extra = new THREE.Group(); game.scene.add(this.extra); this.current = 0; this.opened = 0; }
+  constructor(game, { seed, level }) { this.game = game; this.seed = seed; this.level = this.built = level; this.shared = {}; this.rand = rng(seed); this.sections = []; this.puzzles = []; this.solved = new Set(); this.anims = []; this.loops = []; this.extra = new THREE.Group(); game.scene.add(this.extra); this.current = 0; this.opened = 0; }
   /** Which rooms can be seen from room i: everything joined to it by open doors. */
   joined(i) { return this.sections.map((_, k) => { for (let a = Math.min(i, k); a < Math.max(i, k); a++) if (!this.gates[a]) return false; return true; }); }
   /** Cut each other room down to what shows through its doorway. A room two doors away only shows if the doors line up. */
@@ -72,15 +72,19 @@ export class Theme {
       if (on !== q.on) { q.on = on; o.traverse(m => { m.layers.mask = on ? 1 : 0; }); }
     }
   }
+  /** Keep the floor in front of a swinging door off limits until it has swung, so it never passes through you. */
+  guard(i, id, q, sec) { q.off = () => q.clear; (this.guards ??= []).push({ id, q, sec }); this.maps[i].blocks.push(q); }
   easy() { return this.level === 'easy'; } hard() { return this.level === 'hard'; }
   puzzle(id, section, needs, hints, onSolve) { this.puzzles.push({ id, section, needs, hints, onSolve }); }
+  /** For things that happen because of where someone stands or what they wave about, not because they pressed something: do it here and on every other player's screen. */
+  share(name, id, fn) { this.shared[name] = { id, fn }; return (...a) => { this.game.net.act('c', null, null, name, a); return fn(...a); }; }
   /** Runs now, and again if the difficulty is changed before starting. */
   onLevel(fn) { (this.levelFns ??= []).push(fn); fn(); }
   relevel() { this.levelFns?.forEach(f => f()); }
   open(id) { return !this.solved.has(id); }
   ready(id) { const p = this.puzzles.find(q => q.id === id); return !!p && !this.solved.has(id) && p.needs.every(n => this.solved.has(n)); }
   get next() { return this.puzzles.filter(p => this.ready(p.id)); }
-  solve(id, instant = false) { if (this.solved.has(id)) return; const p = this.puzzles.find(q => q.id === id); this.solved.add(id); if (!instant) { audio.play('success', null, .7); this.game.onSolved(p); } p.onSolve?.(instant); if (!instant) this.game.save(); this.after?.(id, instant); }
+  solve(id, instant = false) { if (this.solved.has(id)) return; const g = this.game, quiet = g.quiet; if (!instant) { g.net.solved(id); g.quiet = false; } const p = this.puzzles.find(q => q.id === id); this.solved.add(id); if (!instant) { audio.play('success', null, .7); this.game.onSolved(p); } p.onSolve?.(instant); for (const w of this.guards ?? []) if (w.id === id) { if (instant) w.q.clear = true; else this.anim(w.sec, () => {}, () => { w.q.clear = true; }); } if (!instant) this.game.save(); this.after?.(id, instant); g.quiet = quiet; }
   /** Tween helper. fn gets 0..1 eased. */
   anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done }); }
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }

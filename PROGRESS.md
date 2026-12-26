@@ -16,7 +16,19 @@
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
 - Theme 6 files: art `mus.py`, `musart.py`, `museum_*.py`; code `src/rooms/museum.js`, `src/rooms/museum/`; tests `play-museum.mjs`, `logic-museum.mjs`. A room must be listed in `src/rooms/index.js` before `lines.mjs` or tests can load it, otherwise they quietly load the mansion.
 - **First headset feedback (26 Dec):** no motion sickness. Held things were hidden behind the controller and at the wrong angle, worst on letters. Fixed: `Item.present` in `src/core/interact.js` floats a held item just above the hand, facing the eyes, and the controller model is hidden while holding (or while turning a dial close up). Flat things flip with a flick of the stick or by turning the wrist over. `tool: true` keeps an item fixed to the hand (torches). `note()` is a sheet with a blank back. `node test/hold.mjs <theme>` checks every item in natural hand positions; use it for any new item, because mouse view does not show this.
-- **Next:** more headset feedback, then multiplayer from a phone or laptop.
+- **26 Dec, second feedback:** dark flickering strips beside the mansion fireplace (stone legs ran up inside the lintel, two faces in one plane) and the bookcase door swinging through the player. Fixed: legs shortened; the bookcase now sinks into the floor; `Theme.guard()` keeps people off the floor other big doors sweep. New tests: `twins.mjs` (same-material faces in one plane) and `doors.mjs` (doors sweeping where you can stand).
+- **Multiplayer (in progress, started 26 Dec):** see "Playing together" below.
+
+## Playing together
+
+- Up to 4 players on any mix of headset, phone, computer. `src/core/net.js` (link), `src/core/avatar.js` (what a friend looks like), front page section in `index.html` + `src/main.js`, headset menu rows in `Game.friends()`.
+- PeerJS (MIT) and its free public introduction service. Whoever invites is the hub; players then talk directly. Id is `vrer-` + five figures; link is `?join=12345`. No server of ours. If mobile networks refuse direct links, the upgrade is a small relay (Railway) or paid TURN.
+- Everyone builds the same room from the same theme + seed + level. Then each *action* is sent and done again on the other screens through a stand-in pointer (`Remote`): p press, g grab, t touch a socket and keep, u put in socket, d let go, b start turning, r dial value, m slide, e end, c shared custom event, s puzzle solved. Things are numbered in the order they're built (`thing.nid`, `socket.sid`), so **a room must create its things in the same order on every device**.
+- Anything that happens because of where someone stands or waves must go through `T.share(name, puzzleId, fn)` (temple torch and stones, wizard droppers). Guides are `mine: true`: they answer only the person who asked.
+- Late joiners get the solved list and then a replay of the log of unfinished puzzles. If the link drops, everyone keeps playing and it reconnects and swaps solved lists.
+- Difficulty chosen in the lobby now rebuilds the room if it differs from the one it was built with (it used to do nothing in five themes).
+- Test: `DUO=1 node test/play-temple.mjs medium 5 court` (any play script, with or without VR=1) adds a pretend Android phone as a second player and compares both screens at the end. "only solved because it was told so" means an action didn't carry across.
+- `?broker=host:port` points at a different introduction service (tests run their own).
 
 ## Decisions
 

@@ -103,9 +103,9 @@ def bookcase(name, x, y, width, wood, bookmat, face_rot=0, height=2.75, depth=.3
     def b(*a, **k): P.append(box('bc', *a, wood, kind=kind, **k))
     t = .035; z0 = .16; z1 = height - .16
     b((depth, t, height - .1), (x + depth / 2, y - width / 2 + t / 2, (height - .1) / 2), grain=False); b((depth, t, height - .1), (x + depth / 2, y + width / 2 - t / 2, (height - .1) / 2), grain=False)
-    b((.02, width, height - .1), (x + .01, y, (height - .1) / 2), grain=False, bevel=0)
-    b((depth + .03, width, z0), (x + depth / 2 + .015, y, z0 / 2), bevel=.01)
-    b((depth + .035, width, .10), (x + depth / 2 + .017, y, height - .11), bevel=.01); b((depth + .075, width, .06), (x + depth / 2 + .037, y, height - .03), bevel=.018)
+    b((.02, width - .012, height - .1), (x + .01, y, (height - .1) / 2), grain=False, bevel=0)
+    b((depth + .03, width + .008, z0), (x + depth / 2 + .015, y, z0 / 2), bevel=.01)
+    b((depth + .035, width + .008, .10), (x + depth / 2 + .017, y, height - .11), bevel=.01); b((depth + .075, width + .012, .06), (x + depth / 2 + .037, y, height - .03), bevel=.018)
     for s in (-1, 1): b((.02, .055, height - .33), (x + depth + .008, y + s * (width / 2 - .028), height / 2), grain=False, bevel=.006)
     gap = (z1 - z0) / shelves; items = []
     for i in range(shelves):
