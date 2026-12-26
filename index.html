@@ -32,7 +32,7 @@ button:disabled{opacity:.45;cursor:default}
 #hud button{pointer-events:auto;font-size:15px;padding:8px 14px;min-height:44px;background:#1a100ad9}
 #clock{font:600 22px Cinzel,serif;color:#f7e3b4;text-shadow:0 1px 4px #000}#clock.low{color:#ff9a6a}
 #hold{position:fixed;right:12px;bottom:max(76px,env(safe-area-inset-bottom));display:none;flex-direction:column;gap:10px}#hold button{font-size:16px;padding:10px 16px;min-height:48px;background:#1a100ad9}
-#tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#1a100ad9;padding:8px 16px;border-radius:12px;font-size:17px;display:none;text-align:center;pointer-events:none}
+#tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;background:#1a100ad9;padding:8px 16px;border-radius:12px;font-size:17px;display:none;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="tip"></div>
 <main id="start"><div id="card">
 <h1>VR Escape Rooms</h1>
-<p>Pick a room, put your headset on, find the way out.</p>
+<p>Pick a room and find the way out, alone or with friends.</p>
 <div class="rooms" id="rooms"></div>
 <div id="bar" hidden><i></i></div>
 <div class="acts"><button id="vr" class="go" disabled>Enter VR</button><button id="flat" disabled>Play on this screen</button></div>
