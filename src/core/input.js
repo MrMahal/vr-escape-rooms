@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { XRControllerModelFactory } from 'three/examples/jsm/webxr/XRControllerModelFactory.js';
 import { XRHandModelFactory } from 'three/examples/jsm/webxr/XRHandModelFactory.js';
 
+const near = new THREE.Vector3(), near2 = new THREE.Vector3();
 /** One pointer per hand in VR, plus one for mouse or touch. Same interface for all of them. */
 class Pointer {
   constructor(game, i) { this.game = game; this.i = i; this.ray = new THREE.Ray(); this.pos = new THREE.Vector3(); this.quat = new THREE.Quaternion(); this.active = false; this.down = false; this.held = null; this.grabbed = null; this.stick = { x: 0, y: 0 }; this.snapReady = true; }
@@ -13,7 +14,7 @@ export class Input {
     const cf = new XRControllerModelFactory().setPath('./profiles'); const hf = new XRHandModelFactory().setPath('./profiles/generic-hand/');
     this.pointers.forEach((p, i) => {
       const c = p.ctrl = renderer.xr.getController(i), g = p.grip = renderer.xr.getControllerGrip(i), h = p.hand = renderer.xr.getHand(i); rig.add(c, g, h);
-      const model = cf.createControllerModel(g); g.add(model); try { h.add(hf.createHandModel(h, 'mesh')); } catch { /* hands are optional */ }
+      const model = cf.createControllerModel(g); g.add(model); p.shown = [model]; try { const m = hf.createHandModel(h, 'mesh'); h.add(m); p.shown.push(m); } catch { /* hands are optional */ }
       const lg = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.04, 0, 0, -1], 3)).setAttribute('color', new THREE.Float32BufferAttribute([1, .8, .45, .15, .1, .04], 3));
       p.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false })); p.line.renderOrder = 40; c.add(p.line);
       c.addEventListener('connected', e => { p.source = e.data; p.active = true; p.handed = e.data.handedness; p.isHand = !!e.data.hand; game.onPointer?.(p); });
@@ -42,7 +43,7 @@ export class Input {
     if (xr) {
       this.mouse.active = false; this.mouse.dot.visible = false;
       for (const p of this.pointers) {
-        if (!p.active) { p.dot.visible = p.line.visible = false; continue; } const c = p.ctrl; p.tracked = c.visible; c.updateWorldMatrix(true, false); p.pos.setFromMatrixPosition(c.matrixWorld); p.quat.setFromRotationMatrix(c.matrixWorld); p.ray.origin.copy(p.pos); p.ray.direction.set(0, 0, -1).applyQuaternion(p.quat);
+        if (!p.active) { p.dot.visible = p.line.visible = false; continue; } const c = p.ctrl; p.tracked = c.visible; const inWay = !!p.held || (!!p.grabbed?.o && p.grabbed.o.getWorldPosition(near).distanceTo(c.getWorldPosition(near2)) < .32); p.shown.forEach(m => { m.visible = !inWay; }); c.updateWorldMatrix(true, false); p.pos.setFromMatrixPosition(c.matrixWorld); p.quat.setFromRotationMatrix(c.matrixWorld); p.ray.origin.copy(p.pos); p.ray.direction.set(0, 0, -1).applyQuaternion(p.quat);
         const gp = p.source?.gamepad; if (gp && !p.isHand) { const a = gp.axes; const x = a.length > 2 ? a[2] : a[0] ?? 0, y = a.length > 2 ? a[3] : a[1] ?? 0; p.stick.x = Math.abs(x) > .12 ? x : 0; p.stick.y = Math.abs(y) > .12 ? y : 0; const b = gp.buttons; const ax = !!b[4]?.pressed, by = !!b[5]?.pressed; if (by && !p.by) g.toggleMenu?.(); if (ax && !p.ax) g.onPrimary?.(p); p.ax = ax; p.by = by; } else { p.stick.x = p.stick.y = 0; }
       }
     } else {

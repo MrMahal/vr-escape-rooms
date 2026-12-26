@@ -2,7 +2,7 @@
 
 ## Where we are
 
-- **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). Never tried on a real headset yet.
+- **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). First tried on a real Quest on 26 Dec 2026.
 - **All six themes are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space), Museum Heist. Each played start to finish by the robot with a mouse and on a pretend Quest 3.
 - Final lighting (48 samples) is in and live for every room of all six themes.
 - Theme 5 files: art `tools/art/space*.py`, `spcart.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`.
@@ -15,7 +15,8 @@
 - Traps: ceilings must face down or they bake black (`test/geometry.mjs` says "inside-out"); after `bookcase()` call `set_origin(o, (0, 0, 0))` before moving it; three bakes at once starve the tests.
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
 - Theme 6 files: art `mus.py`, `musart.py`, `museum_*.py`; code `src/rooms/museum.js`, `src/rooms/museum/`; tests `play-museum.mjs`, `logic-museum.mjs`. A room must be listed in `src/rooms/index.js` before `lines.mjs` or tests can load it, otherwise they quietly load the mansion.
-- **Next:** first try on a real headset, fix what that shows, then multiplayer from a phone or laptop.
+- **First headset feedback (26 Dec):** no motion sickness. Held things were hidden behind the controller and at the wrong angle, worst on letters. Fixed: `Item.present` in `src/core/interact.js` floats a held item just above the hand, facing the eyes, and the controller model is hidden while holding (or while turning a dial close up). Flat things flip with a flick of the stick or by turning the wrist over. `tool: true` keeps an item fixed to the hand (torches). `note()` is a sheet with a blank back. `node test/hold.mjs <theme>` checks every item in natural hand positions; use it for any new item, because mouse view does not show this.
+- **Next:** more headset feedback, then multiplayer from a phone or laptop.
 
 ## Decisions
 

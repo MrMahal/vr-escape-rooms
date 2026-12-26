@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTex } from './ui.js';
+import { canvasTex, paper } from './ui.js';
 /** The brass owl who gives hints. Built from simple shapes so any theme can recolour it. */
 export function owl(body = 0xb9853f, dark = 0x5a3a1c, eye = 0xffb347) {
   const g = new THREE.Group(); const M = (c, r = .28, m = 1) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); x.userData.hover = { value: 0 }; return x; }; const b = M(body), d = M(dark, .42), e = new THREE.MeshStandardMaterial({ color: 0x20120a, emissive: eye, emissiveIntensity: 1.5, roughness: .1 }); e.userData.hover = { value: 0 };
@@ -32,6 +32,8 @@ export function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w,
 export function cyl(r, h, m, r2 = r, seg = 24) { return new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, seg), m); }
 export function card(w, h, map, opt = {}) { const m = new THREE.MeshStandardMaterial({ map, roughness: .85, metalness: 0, side: THREE.DoubleSide, ...opt }); m.userData.hover = { value: 0 }; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
 /** A sheet with different art on each side. */
+/** A sheet of paper with writing on one side only. Turned over, it's blank. */
+export function note(w, h, map) { return twoSided(w, h, map, canvasTex(256, 256, (c, a, b) => paper(c, a, b))); }
 export function twoSided(w, h, front, back, t = .0012) { const g = new THREE.Group(); const a = card(w, h, front, { side: THREE.FrontSide }), b = card(w, h, back, { side: THREE.FrontSide }); a.position.z = t / 2; b.position.z = -t / 2; b.rotation.y = Math.PI; g.add(a, b); return g; }
 /** Pilar the scarlet macaw. Same bones as the owl: a head that turns, eyes that blink. */
 export function macaw() {
