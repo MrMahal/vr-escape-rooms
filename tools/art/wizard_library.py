@@ -28,7 +28,7 @@ n = plane('night', 5, 2.5, (X0 - .50, 0, OCZ + .55), picture('nightp', f'{G}/nig
 # the painting that is really a door
 F = []; z0 = .10
 for q in (-1, 1): F.append(box('pf', (.07, .11, PH + .22), (X0 + .055, q * (PW / 2 + .035), z0 + PH / 2), gold, 'move', bevel=.018, grain=False)); F.append(box('pf2', (.035, .03, PH + .02), (X0 + .066, q * (PW / 2 - .032), z0 + PH / 2), gold, 'move', bevel=.008, grain=False))
-for z in (z0 - .035, z0 + PH + .035): F.append(box('pf', (.07, PW + .18, .11), (X0 + .055, 0, z), gold, 'move', bevel=.018)); 
+for z in (z0 - .035, z0 + PH + .035): F.append(box('pf', (.064, PW + .17, .11), (X0 + .052, 0, z), gold, 'move', bevel=.018)); 
 for y in (-1, 1):
     for z in (z0 - .035, z0 + PH + .035): F.append(sphere('pk', .060, (X0 + .072, y * (PW / 2 + .035), z), gold, 'move', 14, (.7, 1, 1)))
 F.append(box('pb', (.03, PW + .02, PH + .02), (X0 + .025, 0, z0 + PH / 2), case, 'move', bevel=0)); o = join('painting', F, 'move', (X0 + .02, PW / 2 + .09, 0)); o['open_rot'] = (0, 0, 100); o['ghost'] = 1; empty('paintface', (X0 + .043, 0, z0 + PH / 2), (0, 0, 90))
@@ -39,14 +39,14 @@ slab(PX, X0, -PW / 2, PW / 2, z0 + PH, cut, up=False); slab(PX, X0, -PW / 2, PW 
 for i in range(4):
     x = X1 - 1.42 - i * 1.32; z = 1.92; w, h = .80, 1.02
     for q in (-1, 1): box('fr', (.085, .05, h + .15), (x + q * (w / 2 + .030), -W + .030, z), gold, bevel=.016, grain=False)
-    for q in (-1, 1): box('fr', (w + .145, .05, .085), (x, -W + .030, z + q * (h / 2 + .030)), gold, bevel=.016)
+    for q in (-1, 1): box('fr', (w + .145, .044, .085), (x, -W + .027, z + q * (h / 2 + .030)), gold, bevel=.016)
     for q in (-1, 1):
         for r in (-1, 1): sphere('fk', .038, (x + q * (w / 2 + .03), -W + .056, z + r * (h / 2 + .03)), gold, seg=12, scale=(1, .6, 1))
     box('fb', (w + .02, .02, h + .02), (x, -W + .012, z), case, bevel=0); empty(f'portrait{i}', (x, -W + .025, z), (0, 0, 180)); box('fp', (.78, .024, .30), (x, -W + .024, z - h / 2 - .27), gold, bevel=.006); empty(f'plaque{i}', (x, -W + .038, z - h / 2 - .27), (0, 0, 180)); empty(f'pocket{i}', (x, -W + .10, z - h / 2 + .04), (0, 0, 180))
     cyl('pl', .008, .22, (x, -W + .13, z + h / 2 + .17), gold, seg=8, rot=(66, 0, 0)); cyl('pl2', .022, .34, (x, -W + .22, z + h / 2 + .20), gold, seg=12, rot=(0, 90, 0)); lamp('AREA', (x, -W + .24, z + h / 2 + .17), (1, .76, .46), 5, .30, (-22, 0, 0), .06)
 # skyline painting and the console the candles float over, north wall
 SX, SZ, SW, SH = -6.30, 1.98, 2.50, 1.30
-for q in (-1, 1): box('sf', (.10, .06, SH + .18), (SX + q * (SW / 2 + .035), W - .035, SZ), gold, bevel=.018, grain=False); box('sf', (SW + .17, .06, .10), (SX, W - .035, SZ + q * (SH / 2 + .035)), gold, bevel=.018)
+for q in (-1, 1): box('sf', (.10, .06, SH + .18), (SX + q * (SW / 2 + .035), W - .035, SZ), gold, bevel=.018, grain=False); box('sf', (SW + .15, .052, .10), (SX, W - .031, SZ + q * (SH / 2 + .035)), gold, bevel=.018)
 box('sb', (SW + .02, .02, SH + .02), (SX, W - .012, SZ), case, bevel=0); empty('skyline', (SX, W - .025, SZ))
 box('cs', (2.70, .44, .06), (SX, W - .27, .90), wood, bevel=.014); box('cs2', (2.54, .36, .12), (SX, W - .27, .81), case, bevel=.008)
 for q in (-1, 1):
