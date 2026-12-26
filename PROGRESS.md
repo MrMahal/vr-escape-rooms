@@ -16,8 +16,8 @@
 - Don't build `docs/js` while a listed room's art is missing from `docs/a`.
 - Theme 6 files: art `mus.py`, `musart.py`, `museum_*.py`; code `src/rooms/museum.js`, `src/rooms/museum/`; tests `play-museum.mjs`, `logic-museum.mjs`. A room must be listed in `src/rooms/index.js` before `lines.mjs` or tests can load it, otherwise they quietly load the mansion.
 - **First headset feedback (26 Dec):** no motion sickness. Held things were hidden behind the controller and at the wrong angle, worst on letters. Fixed: `Item.present` in `src/core/interact.js` floats a held item just above the hand, facing the eyes, and the controller model is hidden while holding (or while turning a dial close up). Flat things flip with a flick of the stick or by turning the wrist over. `tool: true` keeps an item fixed to the hand (torches). `note()` is a sheet with a blank back. `node test/hold.mjs <theme>` checks every item in natural hand positions; use it for any new item, because mouse view does not show this.
-- **26 Dec, second feedback:** dark flickering strips beside the mansion fireplace (stone legs ran up inside the lintel, two faces in one plane) and the bookcase door swinging through the player. Fixed: legs shortened; the bookcase now sinks into the floor; `Theme.guard()` keeps people off the floor other big doors sweep. New tests: `twins.mjs` (same-material faces in one plane) and `doors.mjs` (doors sweeping where you can stand).
-- **Multiplayer (in progress, started 26 Dec):** see "Playing together" below.
+- **26 Dec, second feedback:** dark flickering strips beside the mansion fireplace (stone legs ran up inside the lintel, two faces in one plane) and the bookcase door swinging through the player. Fixed: legs shortened; the bookcase now sinks into the floor; `Theme.guard()` keeps people off the floor other big doors sweep. `twins.mjs` then found the same fault on the wizard library's picture frame (black corners), fixed. New tests: `twins.mjs` (same-material faces in one plane) and `doors.mjs` (doors sweeping where you can stand).
+- **Multiplayer (26 Dec): built, tested by robots in every room (headset + phone, both ways round) and published.** Not yet tried on real devices or over mobile data. See "Playing together" below. **Next:** the owner's feedback from the headset and phone.
 
 ## Playing together
 
@@ -28,6 +28,8 @@
 - Late joiners get the solved list and then a replay of the log of unfinished puzzles. If the link drops, everyone keeps playing; it reconnects by itself and each side sends the actions the other missed (`Net.box` / `Net.boxes`), then swaps solved lists. `node test/net.mjs [short]` covers late joining, two people grabbing one thing, dropped links, a full game, starting again and wrong codes.
 - Difficulty chosen in the lobby now rebuilds the room if it differs from the one it was built with (it used to do nothing in five themes).
 - Test: `DUO=1 node test/play-temple.mjs medium 5 court` (any play script, with or without VR=1) adds a pretend Android phone as a second player and compares both screens at the end. "only solved because it was told so" means an action didn't carry across.
+- `DUO=guest` makes the robot the one who joined. Pair tests draw at 2 to 3 frames a second, so never run them beside a bake; `game.tapMs` stretches the tap time for them.
+- A puzzle that depends on *how long* something rests (safe dial) is decided by the screen of whoever last touched it, then shared.
 - `?broker=host:port` points at a different introduction service (tests run their own).
 
 ## Decisions

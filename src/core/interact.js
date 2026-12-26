@@ -46,10 +46,12 @@ export class Item extends Thing {
   }
   drop(p, home) {
     let best = null, bd = 1e9; if (!home) for (const s of this.game.interact.sockets) { if (!s.enabled || (s.item && !s.swap) || !s.accepts(this)) continue; const d = s.score(this, p); if (d !== null && d < bd) { bd = d; best = s; } }
-    const N = this.game.net; if (best?.touch) { const keep = p.isMouse && best.keep !== false; N.act('t', this, p, best.sid, +keep); best.touch(this); if (keep) return; best = null; } else N.act(best ? 'u' : 'd', this, p, best?.sid);      // a torch lights the brazier and stays in your hand
+    const N = this.game.net; if (best?.touch) { const keep = p.isMouse && best.keep !== false; N.act('t', this, p, best.sid, keep ? 1 : 0); best.touch(this); if (keep) return; best = null; } else N.act(best ? 'u' : 'd', this, p, best?.sid);      // a torch lights the brazier and stays in your hand
     this.settle(p, best);
   }
-  settle(p, s) { p.held = null; this.by = null; if (s) { s.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p); }
+  settle(p, s) { p.held = null; this.by = null; if (s) { s.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p); if (this.spent) this.enabled = false; }
+  /** Finished with: nobody can pick it up again, though whoever has it in their hand can still put it down. */
+  retire() { if (this.by) this.spent = true; else this.enabled = false; }
   goHome(ms = .45) { this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }
   tick(dt) { if (!this.fly) return; const f = this.fly; f.t = Math.min(1, f.t + dt / f.d); const e = f.t * f.t * (3 - 2 * f.t); this.o.position.lerpVectors(f.p, f.to.p, e); this.o.position.y += Math.sin(Math.PI * e) * .04; this.o.quaternion.slerpQuaternions(f.q, f.to.q, e); if (f.t >= 1) { this.fly = null; f.done?.(); } }
 }
@@ -76,7 +78,7 @@ export class Rotary extends Thing {
     let d = 0; const a = this.pointerAngle(p); if (a !== null && this.a0 !== null) { d = a - this.a0; if (this.mode !== 'drum') d = Math.atan2(Math.sin(d), Math.cos(d)); } this.a0 = a; const r = roll(p); let dr = r - this.r0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); this.r0 = r; if (!p.isMouse && this.twist !== false && this.mode !== 'drum' && Math.abs(d) < Math.abs(dr) * .5) d = -dr * Math.sign(this.fr.n.dot(p.ray.direction)) * -1;
     d *= this.dir; if (Math.abs(d) > 1.2) d = 0; this.live += d; this.moved += Math.abs(d); if (this.limits) this.live = THREE.MathUtils.clamp(this.live, this.limits[0] * this.step, this.limits[1] * this.step); if (this.free) { this.onTurn?.(d, p); this.angle = this.live; return; } const n = Math.round(this.live / this.step); if (n !== Math.round(this.angle / this.step)) this.game.net.act('r', this, p, n); this.to(n, p);
   }
-  tapped() { return this.moved < this.step * .35 && performance.now() - this.t0 < 900; }
+  tapped() { return this.moved < this.step * .35 && performance.now() - this.t0 < (this.game.tapMs ?? 900); }
   end(p, tap = this.tapped()) { p.grabbed = null; this.by = null; if (tap) { if (this.onTap) this.onTap(p); else if (!this.free) { let n = Math.round(this.angle / this.step) + 1; if (this.limits && n > this.limits[1]) n = this.limits[0]; this.to(n, p); } } this.onRelease?.(this.value); }
   to(n, p, quiet) { if (n === Math.round(this.angle / this.step)) return; this.angle = n * this.step; this.value = this.limits ? n : ((n % this.steps) + this.steps) % this.steps; if (!quiet) { audio.play(this.sound, this.o, .7); p?.pulse(.35, 12); } this.onChange?.(this.value, n); }
   tick(dt) { if (this.extra !== undefined && Math.abs(this.extra - (this.ex ?? 0)) > 1e-3) { this.ex = (this.ex ?? 0) + (this.extra - (this.ex ?? 0)) * Math.min(1, dt * 14); this.apply(); } const d = this.angle - this.shown; if (Math.abs(d) > 1e-4) { this.shown += d * Math.min(1, dt * 18); this.apply(); this.onShow?.(this.shown); } }
