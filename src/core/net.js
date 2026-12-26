@@ -102,7 +102,7 @@ export class Net {
       case 'join': this.join(m.p); break;
       case 'bye': if (this.role === 'guest' && m.n === undefined) { this.lost(); break; } this.gone(m.n ?? m.f); if (this.role === 'host') { this.conns.delete(m.f); this.send({ t: 'bye', n: m.f }); } break;
       case 'room': this.enterRoom(m); break;
-      case 'solved': for (const id of m.ids) if (g.theme && m.k === this.epoch && !g.theme.solved.has(id)) g.theme.solve(id); break;
+      case 'solved': for (const id of m.ids) if (g.theme && m.k === this.epoch && !g.theme.solved.has(id)) g.theme.solve(id, m.now); break;
       case 'start': this.started = true; if (this.role === 'host') this.send(m, m.f); if (g.theme && g.lobby && (g.renderer.xr.isPresenting || this.opts.inside?.())) { this.applying = true; try { g.begin(true); } finally { this.applying = false; } } break;
       case 'timer': this.timer = m.v; g.warned.end = 0; break;
       case 'clock': if (Math.abs(g.elapsed - m.e) > .8) g.elapsed = m.e; break;

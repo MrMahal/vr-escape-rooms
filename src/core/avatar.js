@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mat, fuse } from './props.js'; import { canvasTex } from './ui.js';
-const COLS = [0xe0a030, 0x2f9fd0, 0xd8502f, 0x3fae62]; const V = () => new THREE.Vector3(), a = V(), b = V(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler();
+const COLS = [0xc98b34, 0x3f86a8, 0xb5533c, 0x5c9465]; const V = () => new THREE.Vector3(), a = V(), b = V(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler();
 export const colour = n => COLS[n % COLS.length];
 /** Another player: a friendly face under an explorer's hat, a cape, and a mitten for each hand. Small, rounded, never startling. */
 export class Avatar {

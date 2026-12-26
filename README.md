@@ -14,4 +14,4 @@ Clockmaker's Mansion, The Lost Temple, The Wizard's Academy, The Maharaja's Pala
 
 ## Credits
 
-Furniture, props and surface textures: Poly Haven (CC0). Rooms, puzzles, music and sound effects were made for this game. Lettering: Cinzel, IM Fell English, Pinyon Script and Chakra Petch (SIL Open Font License). Minerva's voice: Piper with the "cori" voice (public domain). Controller models: WebXR Input Profiles (MIT). Built with three.js (MIT).
+Furniture, props and surface textures: Poly Haven (CC0). Rooms, puzzles, music and sound effects were made for this game. Lettering: Cinzel, IM Fell English, Pinyon Script and Chakra Petch (SIL Open Font License). Minerva's voice: Piper with the "cori" voice (public domain). Controller models: WebXR Input Profiles (MIT). Built with three.js (MIT). Playing together uses PeerJS (MIT) and its free public introduction service.

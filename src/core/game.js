@@ -49,7 +49,8 @@ export class Game {
   closeMenu() { this.menu.visible = false; }
   toggleMenu() { if (!this.theme || this.lobby) return; if (this.menu.visible) this.closeMenu(); else this.showMenu(); }
   opt(label, key, list, after) { return [{ label }, { buttons: list.map(([l, v]) => ({ label: l, on: this.settings[key] === v, act: () => { this.set(key, v); after(); } })) }]; }
-  common(again) { return [...this.opt('I am', 'posture', [['Standing', 'standing'], ['Sitting', 'sitting']], again), ...this.opt('Moving', 'move', [['Teleport (comfy)', 'teleport'], ['Joystick walk', 'smooth']], again), ...this.opt('Turning step', 'snap', [['30°', 30], ['45°', 45], ['90°', 90]], again)]; }
+  /** Standing, teleporting and turning steps only mean something in a headset. */
+  common(again) { return !this.renderer.xr.isPresenting ? [] : [...this.opt('I am', 'posture', [['Standing', 'standing'], ['Sitting', 'sitting']], again), ...this.opt('Moving', 'move', [['Teleport (comfy)', 'teleport'], ['Joystick walk', 'smooth']], again), ...this.opt('Turning step', 'snap', [['30°', 30], ['45°', 45], ['90°', 90]], again)]; }
   /** Inviting someone works from inside the headset too. */
   friends(again) {
     const N = this.net; this.menuAgain = again; if (N.guest) return [`Playing with ${[...N.players.values()].map(p => p.info.name).join(' and ') || 'nobody yet'}.`]; const mic = N.mic ? [{ label: N.muted ? 'Microphone is off' : 'Microphone is on', on: !N.muted, act: () => { N.muted ? N.startMic() : N.mute(); again(); } }] : [];
