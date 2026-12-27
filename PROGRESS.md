@@ -32,6 +32,16 @@
 - A puzzle that depends on *how long* something rests (safe dial) is decided by the screen of whoever last touched it, then shared.
 - `?broker=host:port` points at a different introduction service (tests run their own).
 
+## Playing on a flat screen (phone, computer)
+Reworked 27 Dec after the owner played alone on an Android phone. Two faults: a key flew home when they tapped to walk with it, and dragging or pinching that happened to start on a letter picked the letter up again and again.
+- **Nothing happens when a finger lands.** `desktop()` in `input.js` waits: lifted without moving = tap (`Interact.tap`); moved = turn the dial or slide it started on, else look round; second finger = zoom. A pinch never leaves a tap behind. Fingers get a small margin for tiny things (`feel`).
+- **What you hold stays in your hand** (`tapHolding`). Tap where it goes to use it, a button or dial to work that, anything else (floor, wall, furniture) to walk there (`loco.towards`). Only the Put back button returns it, or a tap on a page you've finished reading.
+- On a flat screen only *pointing* at a place counts for `Socket.score`, not standing near it, and not places beyond the bit of floor you tapped.
+- Zoom goes back to what it was when you put something down, and resets when you walk. Zoomed in on a page, dragging slides the page (`Item.slideBy`).
+- The very first tap after opening the game used to be ignored (the pointer wasn't active yet). Fixed.
+- **Why the robots missed it:** the mouse robot is put straight where it needs to be, so it never walked with anything in its hand, and it never dragged. `test/finger.mjs` (`FINGER=1` on any play script) plays with real touches and walks by tapping; `test/touch.mjs <theme> [upright|wide]` tries taps, drags and pinches on the things in every room. `test/menu.mjs` checks the menu works with your hands full.
+- Checked 27 Dec: all 18 rooms played by finger; touch test on all six themes (upright or wide); mouse, headset and two-player runs. A two-player finger run can report "only solved because it was told so": traced, and the friend's screen was 5 ms behind on a slow test machine. Harmless. Not yet confirmed on the owner's own phone.
+
 ## Decisions
 
 - three.js rather than Unity, Unreal or Godot: opens from a link on anything, no install. GLB art can move to an engine later if the owner ever wants an installed app.

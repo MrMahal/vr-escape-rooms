@@ -30,12 +30,24 @@ export class Input {
     const el = this.game.renderer.domElement, g = this.game; let drag = null, moved = 0, pinch = 0; const touches = new Map(); this.yaw = 0; this.pitch = 0; this.keys = new Set();
     const nd = (e, v = this.ndc ??= new THREE.Vector2()) => v.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
     // two fingers (or the wheel) bring small things closer; nothing moves but the picture
-    const zoom = z => { g.camera.zoom = THREE.MathUtils.clamp(z, 1, 3.2); if (g.camera.zoom < 1.04) g.camera.zoom = 1; g.camera.updateProjectionMatrix(); }; this.zoom = zoom; const span = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-    el.addEventListener('pointerdown', e => { if (g.renderer.xr.isPresenting) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 2) { if (drag?.took && !this.mouse.held) g.interact.release(this.mouse, true); drag = null; pinch = span() / g.camera.zoom; return; } if (touches.size > 2) return; nd(e); this.updateMouse(); drag = { x: e.clientX, y: e.clientY }; moved = 0; g.interact.update(0); const took = g.interact.press(this.mouse, 'trigger'); drag.took = took; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { const f = touches.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; } if (touches.size > 1) { if (touches.size === 2) zoom(span() / pinch); return; } nd(e); if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!drag.took) { const k = .0038 / g.camera.zoom; this.yaw += dx * k; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * k, -1.35, 1.35); } });
-    const up = e => { touches.delete(e.pointerId); if (!drag) return; const took = drag.took; drag = null; g.interact.release(this.mouse); if (!took && moved < 8) g.interact.tapFloor(this.mouse); };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; else if (!g.renderer.xr.isPresenting) zoom(g.camera.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: true });
+    const zoom = z => { g.camera.zoom = THREE.MathUtils.clamp(z, 1, 3.2); if (g.camera.zoom < 1.04) g.camera.zoom = 1; g.camera.updateProjectionMatrix(); }; this.zoom = z => { this.zoomTo = null; zoom(z); }; this.setZoom = zoom; const span = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    // Nothing is touched until we know what the finger is doing. Still when it lifts: a tap. Moving: turn the dial it started on, or look around. A second finger: zoom.
+    const m = this.mouse, at = (x, y) => { nd({ clientX: x, clientY: y }); m.active = true; this.updateMouse(); g.interact.update(0); };
+    el.addEventListener('pointerdown', e => {
+      if (g.renderer.xr.isPresenting) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch { /* already gone */ }
+      if (touches.size === 2) { if (drag?.mode === 'use') g.interact.release(m, true); drag = null; pinch = span() / g.camera.zoom; return; } if (touches.size > 2) return; drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, mode: null, slop: e.pointerType === 'touch' ? 11 : 5 }; at(e.clientX, e.clientY);
+    });
+    el.addEventListener('pointermove', e => {
+      const f = touches.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; } if (touches.size > 1) { if (touches.size === 2) this.zoom(span() / pinch); return; } if (!drag) return nd(e);
+      if (!drag.mode) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < drag.slop) return; at(drag.sx, drag.sy); const t = m.hover; drag.mode = !m.held && !m.panel && t?.enabled && t.kind === 'rotary' && g.interact.press(m, 'trigger') ? 'use' : 'look'; drag.x = e.clientX; drag.y = e.clientY; }
+      nd(e); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; if (drag.mode === 'look' && g.camera.zoom > 1.05 && m.held?.page) { const n = m.held.pan ??= { x: 0, y: 0 }; n.x += dx / innerWidth * 2; n.y -= dy / innerHeight * 2; } else if (drag.mode === 'look') { const k = .0038 / g.camera.zoom; this.yaw += dx * k; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * k, -1.35, 1.35); }
+    });
+    const up = (e, lost) => {
+      touches.delete(e.pointerId); if (touches.size === 1) { const [q] = touches.values(); drag = { ...q, sx: q.x, sy: q.y, mode: 'look' }; return; } if (!drag || touches.size) return; const d = drag; drag = null;
+      if (d.mode === 'use') return g.interact.release(m, lost); if (d.mode || lost) return; at(d.sx, d.sy); g.interact.tap(m, e.pointerType === 'touch' ? (dx, dy) => at(d.sx + dx, d.sy + dy) : null);
+    };
+    el.addEventListener('pointerup', e => up(e, false)); el.addEventListener('pointercancel', e => up(e, true));
+    el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; else if (!g.renderer.xr.isPresenting) this.zoom(g.camera.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: true });
     addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
     addEventListener('keyup', e => this.keys.delete(e.code)); this.dragging = () => !!drag;
   }
@@ -49,7 +61,9 @@ export class Input {
         const gp = p.source?.gamepad; if (gp && !p.isHand) { const a = gp.axes; const x = a.length > 2 ? a[2] : a[0] ?? 0, y = a.length > 2 ? a[3] : a[1] ?? 0; p.stick.x = Math.abs(x) > .12 ? x : 0; p.stick.y = Math.abs(y) > .12 ? y : 0; const b = gp.buttons; const ax = !!b[4]?.pressed, by = !!b[5]?.pressed; if (by && !p.by) g.toggleMenu?.(); if (ax && !p.ax) g.onPrimary?.(p); p.ax = ax; p.by = by; } else { p.stick.x = p.stick.y = 0; }
       }
     } else {
-      this.mouse.active = !!this.ndc; const c = g.camera; c.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.updateMouse();
+      this.mouse.active = !!this.ndc; const c = g.camera; if (this.mouse.held && !this.had) this.zoomWas = this.zoomTo ?? c.zoom; else if (!this.mouse.held && this.had) this.zoomTo = Math.min(this.zoomWas, c.zoom); this.had = this.mouse.held; // put a page down and you're looking at the room as you were before
+      if (this.zoomTo) { const z = c.zoom + (this.zoomTo - c.zoom) * Math.min(1, dt * 12); if (Math.abs(z - this.zoomTo) < .02) { this.setZoom(this.zoomTo); this.zoomTo = null; } else this.setZoom(z); }
+      c.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.updateMouse();
       const k = this.keys; let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0), s = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0); if ((f || s) && g.started) g.loco.slide(s, -f, dt, 1.9);
       for (const p of this.pointers) p.dot.visible = p.line.visible = false;
     }

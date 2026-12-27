@@ -24,11 +24,18 @@ export class Item extends Thing {
     const h = localBounds(o), k = o.getWorldScale(V()); this.half = h.getSize(V()).multiply(k).multiplyScalar(.5); this.mid0 = h.getCenter(V()).multiply(k); const z = tmp.set(0, 0, 1).applyQuaternion(tmpQ.copy(this.holdQ).invert()), thin = Math.abs(z.x) * this.half.x + Math.abs(z.y) * this.half.y + Math.abs(z.z) * this.half.z, big = [this.half.x, this.half.y, this.half.z].sort((m, n) => n - m); this.flat = opt.flat ?? thin < big[1] * .3;
   }
   setHome(p, quat) { this.home.p.copy(p); if (quat) this.home.q.copy(quat); }
-  grab(p) { this.came = this.socket; if (this.socket) { const s = this.socket; this.socket = null; s.item = null; s.onRemove?.(this); } this.fly = null; this.t = 0; this.game.scene.attach(this.o); this.from = { p: this.o.position.clone(), q: this.o.quaternion.clone() }; this.by = p; p.held = this; this.spin = 0; this.spinTo = 0; this.over = null; this.flicked = Math.abs(p.stick.x) > .5; audio.play(this.sound ?? 'grab', this.o); p.pulse(.5, 30); if (this.back && !p.isMouse && !p.remote && !this.game.toldBack) { this.game.toldBack = true; this.game.toast('To see the back of something, flick the stick sideways or turn your wrist over.', 7); } this.onGrab?.(p); }
+  grab(p) { this.came = this.socket; if (this.socket) { const s = this.socket; this.socket = null; s.item = null; s.onRemove?.(this); } this.fly = null; this.t = 0; this.pan = null; this.game.scene.attach(this.o); this.from = { p: this.o.position.clone(), q: this.o.quaternion.clone() }; this.by = p; p.held = this; this.spin = 0; this.spinTo = 0; this.over = null; this.flicked = Math.abs(p.stick.x) > .5; audio.play(this.sound ?? 'grab', this.o); p.pulse(.5, 30); if (this.back && !p.isMouse && !p.remote && !this.game.toldBack) { this.game.toldBack = true; this.game.toast('To see the back of something, flick the stick sideways or turn your wrist over.', 7); } this.onGrab?.(p); }
   hold(p, dt) {
     this.t = Math.min(1, this.t + dt / .16); const e = this.t * this.t * (3 - 2 * this.t); if (this.turnable !== false) { const x = p.stick.x, on = Math.abs(x) > .5; if (!this.flat) { if (on) this.spin += x * dt * 3.2; } else { if (on && !this.flicked) this.turnOver(Math.sign(x)); this.flicked = on; if (!p.isMouse) this.wrist(p); } } if (this.spinTo) { const d = this.spinTo * Math.min(1, dt * 9); this.spin += d; this.spinTo -= d; if (Math.abs(this.spinTo) < .01) this.spinTo = 0; }
-    const g = this.game; if (p.isMouse) { g.camera.getWorldQuaternion(q); tmp.copy(this.view); if (g.camera.aspect < 1) tmp.z *= this.flat ? this.fit(g.camera) : 1.35; tmp.applyQuaternion(q).add(p.pos); } else { if (this.tool) { q.copy(p.quat); tmp.copy(this.off).applyQuaternion(q).add(p.pos); if (!this.rigid) q.multiply(tilt); } else return this.present(p, e); }
+    const g = this.game; if (p.isMouse) { g.camera.getWorldQuaternion(q); tmp.copy(this.view); if (g.camera.aspect < 1) tmp.z *= this.flat ? this.fit(g.camera) : 1.35; if (this.flat) this.slideBy(g.camera, tmp); tmp.applyQuaternion(q).add(p.pos); } else { if (this.tool) { q.copy(p.quat); tmp.copy(this.off).applyQuaternion(q).add(p.pos); if (!this.rigid) q.multiply(tilt); } else return this.present(p, e); }
     q.multiply(spinQ.setFromAxisAngle(UP, this.spin)).multiply(this.holdQ); if (e < 1) { this.o.position.lerpVectors(this.from.p, tmp, e); this.o.quaternion.slerpQuaternions(this.from.q, q, e); } else { this.o.position.copy(tmp); this.o.quaternion.copy(q); } this.o.updateMatrixWorld(true);
+  }
+  /** Something you only read: a letter, a photograph. It has nowhere to go but back. */
+  get page() { return this.flat && !this.tool && !this.game.interact.sockets.some(s => s.accepts(this)); }
+  /** Zoomed in on a page, dragging slides it about so you can read right to its edges. `pan` is in screen halves. */
+  slideBy(cam, at) {
+    if (cam.zoom < 1.05) { this.pan = null; return; } if (!this.pan) return; const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * -at.z / cam.zoom, h = pa.copy(this.half).applyQuaternion(this.holdQ);
+    for (const [k, half, see] of [['x', Math.abs(h.x), t * cam.aspect], ['y', Math.abs(h.y), t]]) { const far = Math.max(0, half - see * .8), w = THREE.MathUtils.clamp(at[k] + this.pan[k] * see, Math.min(at[k], -far), Math.max(at[k], far)); this.pan[k] = (w - at[k]) / see; at[k] = w; }
   }
   /** On an upright phone a page fills the width of the screen, however big it is. */
   fit(cam) { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), h = pa.copy(this.half).applyQuaternion(this.holdQ), w = Math.max(Math.abs(h.x) / (t * cam.aspect * .92), Math.abs(h.y) / (t * .66)); return THREE.MathUtils.clamp(w / -this.view.z, .5, 1.5); }
@@ -62,7 +69,7 @@ const UP = new THREE.Vector3(0, 1, 0), spinQ = new THREE.Quaternion(), tilt = ne
 export class Socket {
   constructor(game, parent, pos, opt = {}) { Object.assign(this, { game, enabled: true, radius: .16, accepts: () => true, quat: new THREE.Quaternion(), section: game.building ?? 0 }, opt); this.o = new THREE.Object3D(); this.o.position.copy(pos); this.o.quaternion.copy(this.quat); parent.add(this.o); this.item = null; this.sid = game.interact.sockets.length; game.interact.sockets.push(this); }
   world(t = V()) { return this.o.getWorldPosition(t); }
-  score(item, p) { const w = this.world(tmp2); const near = item.o.position.distanceTo(w); if (near < this.radius) return near; const t = w.clone().sub(p.ray.origin); const along = t.dot(p.ray.direction); if (along < 0 || along > REACH) return null; const off = t.addScaledVector(p.ray.direction, -along).length(); return off < this.radius + along * .025 ? 1 + off : null; }
+  score(item, p) { const w = this.world(tmp2); const near = item.o.position.distanceTo(w); if (near < this.radius && !p.isMouse) return near; /* on a flat screen only pointing at it counts, or every tap made beside it would put the thing back */ const t = w.clone().sub(p.ray.origin); const along = t.dot(p.ray.direction); if (along < 0 || along > REACH || (p.isMouse && p.ray.direction.y < 0 && along > (p.ray.origin.y - (this.game.loco.floorY ?? 0)) / -p.ray.direction.y + .15)) return null; const off = t.addScaledVector(p.ray.direction, -along).length(); return off < this.radius + along * .025 ? 1 + off : null; }
   put(item, instant) { const other = this.item; if (other && other !== item) { other.socket = null; this.item = null; const back = item.came; if (back && back !== this && !back.item) back.put(other, instant); else other.goHome(); } this.item = item; item.socket = this; const done = () => { item.o.position.copy(this.world(V())); this.o.getWorldQuaternion(item.o.quaternion); this.attach && this.attach.attach(item.o); if (!instant) audio.play(this.sound ?? 'place', item.o); this.onPut?.(item, instant); }; if (instant) { item.fly = null; this.game.scene.attach(item.o); done(); } else { this.game.scene.attach(item.o); item.fly = { t: 0, d: .22, p: item.o.position.clone(), q: item.o.quaternion.clone(), to: { p: this.world(V()), q: this.o.getWorldQuaternion(new THREE.Quaternion()) }, done }; } }
 }
 
@@ -113,10 +120,20 @@ export class Interact {
     if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;
   }
   release(p, lost) {
-    if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; const home = p.dropNext === 'home'; p.dropNext = false; p.held.drop(p, home); } if (p.grabbed) { const t = p.grabbed, tap = t.tapped(), N = this.game.net; N.flush(); N.act('e', t, p, +tap); t.end(p, tap); } if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
+    if (p.held) { if (p.isMouse && !p.dropNext && !lost) return; const home = p.dropNext === 'home'; p.dropNext = false; p.held.drop(p, home); } if (p.grabbed) { const t = p.grabbed, tap = !lost && t.tapped(), N = this.game.net; N.flush(); N.act('e', t, p, +tap); t.end(p, tap); } if (p.aiming) { p.aiming = false; if (!lost && p.floor) this.game.loco.teleport(p.floor); }
   }
-  /** With something in hand on a flat screen: tap where it goes to use it, the floor to walk, anywhere else to let go. */
-  tapFloor(p) {
-    if (!this.game.playing) return; if (p.held) { const h = p.held; if (!this.sockets.some(s => s.enabled && (!s.item || s.swap) && s.accepts(h) && s.score(h, p) !== null) && this.game.loco.aim(p)) return this.game.loco.teleport(p.floor); p.dropNext = true; this.release(p); return; }
-    const f = this.game.loco.aim(p); if (f) this.game.loco.teleport(f); }
+  /** A tap on a flat screen: use what's under it, or walk there. `near` moves the aim a few pixels, because fingers are wider than keys. */
+  tap(p, near) {
+    const g = this.game; if (p.held) return this.tapHolding(p); if (!p.panel && !p.hover && near && g.playing) this.feel(p, near); if (p.panel || p.hover) { this.press(p, 'trigger'); this.release(p); return; } if (g.playing) this.walk(p);
+  }
+  feel(p, near) { for (const r of [12, 22]) for (let k = 0; k < 8; k++) { near(r * Math.cos(k * Math.PI / 4), r * Math.sin(k * Math.PI / 4)); if (p.panel || p.hover) return; } near(0, 0); }
+  target(p) { return this.sockets.some(s => s.enabled && (!s.item || s.swap) && s.accepts(p.held) && s.score(p.held, p) !== null); }
+  /** With something in hand: tap where it goes to use it, a button or dial to work that, anywhere else to walk. It only leaves your hand if you say so; a page you've finished reading goes back with a tap. */
+  tapHolding(p) {
+    const g = this.game, h = p.held; let ph = null; for (const pan of g.panels) { const hit = pan.hit(p.ray); if (hit && (!ph || hit.dist < ph.dist)) ph = { ...hit, pan }; } if (ph) { if (ph.index >= 0) audio.play('click', null, .5); return ph.pan.press(ph.index); } if (!g.playing) return; const back = () => { p.dropNext = 'home'; this.release(p); }; if (this.target(p)) { p.dropNext = true; return this.release(p); }
+    const page = h.page; if (page && h.raycast(p.ray, REACH) !== null) return back();
+    const t = this.pick(p).thing; if (t?.enabled && t.kind !== 'item') { if (t.kind !== 'rotary') { p.hover = t; g.lastAction = performance.now(); if (!t.mine) g.net.act('p', t, p); return t.onPress?.(p); } const free = { i: 0 }; g.net.act('b', t, free); t.begin(p); g.net.act('e', t, free, 1); return t.end(p, true); }
+    if (page && !g.loco.aim(p)) return back(); if (!this.walk(p) && !this.toldKeep) { this.toldKeep = true; g.toast("You're still holding that. Tap where it goes, or press Put back.", 5); }
+  }
+  walk(p) { const g = this.game, f = g.loco.aim(p) ?? g.loco.towards(p); if (!f) return false; g.loco.teleport(f); g.input.zoomTo = 1; g.input.zoomWas = 1; return true; }
 }

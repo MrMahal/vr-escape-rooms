@@ -16,6 +16,11 @@ export class Loco {
   aim(p) {
     p.floor = null; const d = p.ray.direction, o = p.ray.origin; if (d.y > -.06) return null; const y0 = this.floorY ?? 0; const t = (y0 - o.y) / d.y; if (t > 9) return null; const x = o.x + d.x * t, z = o.z + d.z * t; const n = this.nearest(x, z, .7); if (!n) return null; const head = this.game.eye; if (!this.clear(head.x, head.z, n[0], n[1])) return null; p.floor = { x: n[0], z: n[1], dist: t }; return p.floor;
   }
+  /** Tapped a wall, a shelf or a cupboard rather than the floor: the nearest place to stand in front of it. */
+  towards(p) {
+    const d = p.ray.direction, o = p.ray.origin; if (d.y > .35) return null; const len = Math.hypot(d.x, d.z), y0 = this.floorY ?? 0; let x = o.x, z = o.z; const near = (x, z) => this.zones.some(q => (!q.open || q.open()) && x > q[0] - .5 && x < q[1] + .5 && z > q[2] - .5 && z < q[3] + .5);
+    for (let t = .1; t < 9; t += .1) { const nx = o.x + d.x * t, nz = o.z + d.z * t; if (o.y + d.y * t < y0 || !near(nx, nz)) break; x = nx; z = nz; } if (Math.hypot(x - o.x, z - o.z) < .3 * len) return null; const n = this.nearest(x, z, 1.4); if (!n || Math.hypot(n[0] - o.x, n[1] - o.z) < .25 || !this.clear(o.x, o.z, n[0], n[1])) return null; return { x: n[0], z: n[1], dist: 1 };
+  }
   /** Stops you teleporting through a wall into a room you haven't opened. */
   clear(x0, z0, x1, z1) { const s = this.nearest(x0, z0, 1.2); if (!s) return true; const n = Math.ceil(Math.hypot(x1 - s[0], z1 - s[1]) / .12); let gap = 0; for (let i = 0; i <= n; i++) { const x = s[0] + (x1 - s[0]) * i / n, z = s[1] + (z1 - s[1]) * i / n; const inside = this.zones.some(q => (!q.open || q.open()) && x >= q[0] - .1 && x <= q[1] + .1 && z >= q[2] - .1 && z <= q[3] + .1); gap = inside ? 0 : gap + 1; if (gap > 3) return false; } return true; }
   blink(fn) { if (this.job) return; this.job = fn; this.ft = 1; }
