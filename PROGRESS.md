@@ -27,6 +27,12 @@ What the owner said: the Lost Temple's clue board by the date dial went plain cl
 - **Crisper.** 2048 pictures, sharper filtering, and the headset draws at up to 1.3 times its normal size, easing off by itself if it can't hold its frame rate (`SHARP`, remembered for a fortnight in `ver.sharp`). Watch for judder reports: lower `SHARP[0]` first.
 - **The Museum's cat had lost its voice** on the live site from 26 to 30 Dec (a misspelt folder in `museum.js`). `Theme.speak` is now one shared function, and `test/story.mjs` checks every line in every room has its recording and plays.
 
+- **Trigger and grip.** Brushing one button while holding with the other used to drop things. Now only the button that took hold lets go (`Interact.release`), except that a pull of the other right on target places it.
+- **Museum curtain** had a bright red patch: `cloth()` faced the wall, so its front was painted with the light on its back. Flipped and relit.
+- **Friends' screens.** A slower screen could be told a puzzle was solved while the key was still gliding in or a book still sliding, and the leftovers then moved oddly. Now `Net.update` waits up to 3 s for this screen's own movement, and `Interact.landAll()` sets down anything mid-glide before `solve()`.
+- **Moving between rooms in the headset** gives its memory back: `test/memory.mjs`. Pictures for one theme take roughly 80 to 330 MB.
+- Test lessons: the guide's words stand in front of what a robot points at, so robots close them first; don't run more than three game windows at once on this machine, or time-outs look like faults.
+
 ## Leaving, saving and the guide's words
 - The end menu's first button is Choose another room. The pause menu has All rooms too. Both lead to the six rooms, inside the headset as well (`Game.showRooms`, `Game.go`). Leaving with unsaved progress asks first. Test: `test/exit.mjs <theme>|vr`.
 - One saved game per room, in that browser's storage (`ver.saved.<id>`), including half-done puzzles. Once saved, or carried on from a save, it keeps up after every puzzle. Finishing clears it. Guests in a shared game can't save.

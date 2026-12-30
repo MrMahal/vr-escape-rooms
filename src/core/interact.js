@@ -57,6 +57,8 @@ export class Item extends Thing {
     this.settle(p, best);
   }
   settle(p, s) { p.held = null; this.by = null; if (s) { s.put(this); p.pulse(.8, 50); } else { this.goHome(); audio.play('drop', this.o, .5); } this.onDrop?.(p); if (this.spent) this.enabled = false; }
+  /** Arrive now, instead of finishing the glide. */
+  land() { const f = this.fly; if (!f) return; this.fly = null; this.o.position.copy(f.to.p); this.o.quaternion.copy(f.to.q); f.done?.(); }
   /** Finished with: nobody can pick it up again, though whoever has it in their hand can still put it down. */
   retire() { if (this.by) this.spent = true; else this.enabled = false; }
   goHome(ms = .45) { this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }
@@ -116,6 +118,8 @@ export class Interact {
     // Just missed? In a headset take the nearest thing within a finger's width of the beam, or anything loose right by the hand. What was lit a moment ago stays lit, so it doesn't flicker on its edge.
     let bs = 1; for (const t of this.things) { if (!ok(t)) continue; const c = t.center(tmp2), far = c.distanceTo(p.ray.origin); if (far > 3.5) continue; const slack = .008 + far * (t === p.lastHover ? .026 : .016), d = t.raycast(p.ray, REACH, slack); let s = 2; if (d !== null) { const along = c.sub(p.ray.origin).dot(p.ray.direction); s = Math.min(.99, c.addScaledVector(p.ray.direction, -along).length() / 2); } else if (t.kind === 'item' && t.enabled && t.o.visible && far < .14) s = .5 + far; if (t === p.lastHover) s *= .7; if (s < bs) { bs = s; best = t; bd = d ?? far; } } return { thing: best, dist: bd };
   }
+  /** Anything gliding into its place gets there at once. Done before a puzzle is marked solved, or whatever the puzzle does with the thing next would happen to it in mid-air. */
+  landAll() { for (const t of [...this.things]) if (t.fly?.done) t.land(); }
   free(s, item) { return s.enabled && (!s.item || s.swap) && s.accepts(item); }
   /** Where the thing in your hand would go if you let go now. */
   landing(item, p) { let s = null, bd = 1e9; for (const k of this.sockets) { if (!this.free(k, item)) continue; const d = k.score(item, p); if (d !== null && d < bd) { bd = d; s = k; } } return s; }

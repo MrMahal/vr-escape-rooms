@@ -10,7 +10,7 @@ class Pointer {
   /** Take the tremble out of a hand without making it lag: heavy smoothing while it's nearly still, none once it's really moving. Worked out inside the player's own space, so a teleport never drags the hand behind. */
   steady(m, dt, rig) {
     m.decompose(sp, sq, ss); if (!this.lp || dt <= 0) { this.lp ??= new THREE.Vector3(); this.lq ??= new THREE.Quaternion(); this.lp.copy(sp); this.lq.copy(sq); }
-    else { const v = sp.distanceTo(this.lp) / dt, w = sq.angleTo(this.lq) / dt, k = this.isHand ? .6 : 1; this.lp.lerp(sp, 1 - Math.exp(-6.3 * dt * k * (3.5 + 34 * v))); this.lq.slerp(sq, 1 - Math.exp(-6.3 * dt * k * (2.6 + 9 * w))); }
+    else { const v = sp.distanceTo(this.lp) / dt, w = sq.angleTo(this.lq) / dt, k = this.isHand ? .6 : 1; this.lp.lerp(sp, 1 - Math.exp(-6.3 * dt * k * (3.5 + 34 * v))); this.lq.slerp(sq, 1 - Math.exp(-6.3 * dt * k * (1.8 + 3 * w))); }
     this.pos.copy(this.lp).applyMatrix4(rig.matrixWorld); rig.getWorldQuaternion(this.quat).multiply(this.lq); this.ray.origin.copy(this.pos); this.ray.direction.set(0, 0, -1).applyQuaternion(this.quat);
   }
   pulse(v = .4, ms = 25) { const g = this.source?.gamepad; try { (g?.hapticActuators?.[0])?.pulse(v, ms); } catch { /* no haptics */ } }
