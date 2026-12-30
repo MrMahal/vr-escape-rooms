@@ -37,7 +37,7 @@ for x, y in ((X0 + .30, Y0 + .30), (X0 + .30, Y1 - .30), (X1 - .30, Y0 + .30), (
 # twelve stepping stones: three rows of four
 for r in range(3):
     for c in range(4): x, y = -13.15 - r * .80, -1.20 + c * .80; box('st', (.72, .72, .03), (x, y, .008), trim, bevel=.008); empty(f'step{r * 4 + c}', (x, y, .0245))
-empty('order', (X1 - .27, 0, DH + .17), (0, 0, -90)); empty('order2', (-15.50 + .09, 0, .62), (0, 0, 90))
+empty('order', (X1 - .274, 0, DH + .17), (0, 0, -90)); empty('order2', (-15.50 + .09, 0, .62), (0, 0, 90))
 # stone grille that sinks to open the altar
 GX = -15.50; B = [box('gb', (.12, 6.56 - .60, .14), (GX, 0, z), trim, 'move', bevel=.014) for z in (.10, 1.10)] + [cyl('gp', .035, .92, (GX, -2.90 + i * .29, .60), bronze, 'move', 12) for i in range(21) if abs(-2.90 + i * .29) > .55] + [box('gc', (.10, 1.10, .50), (GX, 0, .62), slate, 'move', bevel=.012)]
 o = join('grille', B, 'move', (GX, 0, 0)); o['open_loc'] = (0, 0, -1.24)
@@ -45,7 +45,7 @@ for q in (-1, 1): box('gpost', (.24, .24, 1.24), (GX, q * 3.10, .62), trim, beve
 # calendar stone, north wall
 KX, KZ, KR = -17.0, 1.62, .86; lathe('kb', [(0, 0), (KR + .14, 0), (KR + .14, .10), (KR + .06, .13), (KR + .02, .13), (KR + .02, .06), (0, .06)], (KX, Y1, KZ), trim, seg=64, rot=(90, 0, 0)); empty('calendar', (KX, Y1 - .062, KZ))
 for n, a, b, m in (('cal0', .62, .86, plain), ('cal1', .39, .61, plain), ('cal2', .16, .38, plain)): lathe(n, [(a, 0), (b, 0), (b, .035), (b - .008, .043), (a + .008, .043), (a, .035)], (KX, Y1 - .062, KZ), m, 'dyn', 64, (90, 0, 0), smooth=20)
-lathe('kc', [(0, 0), (.15, 0), (.15, .05), (.11, .07), (0, .075)], (KX, Y1 - .062, KZ), gold, seg=40, rot=(90, 0, 0)); extrude('kp', [(-.07, .12), (.07, .12), (0, 0)], .05, (KX, Y1 - .155, KZ + KR - .02), gold, rot=(90, 0, 0)) ; box('kpb', (.22, .16, .16), (KX, Y1 - .09, KZ + KR + .16), trim, bevel=.02); empty('caltext', (KX - 1.25, Y1 - .035, 1.55)); box('ctb', (.50, .05, .84), (KX - 1.25, Y1 - .012, 1.55), slate, bevel=.012, grain=False)
+lathe('kc', [(0, 0), (.15, 0), (.15, .05), (.11, .07), (0, .075)], (KX, Y1 - .062, KZ), gold, seg=40, rot=(90, 0, 0)); extrude('kp', [(-.07, .12), (.07, .12), (0, 0)], .05, (KX, Y1 - .155, KZ + KR - .02), gold, rot=(90, 0, 0)) ; box('kpb', (.22, .16, .16), (KX, Y1 - .09, KZ + KR + .16), trim, bevel=.02); empty('caltext', (KX + 1.50, Y1 - .041, 1.97)); box('ctf', (.98, .05, 1.14), (KX + 1.50, Y1 - .004, 1.97), trim, bevel=.016, grain=False); box('ctb', (.88, .05, 1.04), (KX + 1.50, Y1 - .012, 1.97), slate, bevel=.012, grain=False)  # beside the dial, clear of the pillar; writing 4 mm proud
 # offerings chest
 QX, QY = -15.95, 2.92; box('qc', (.72, .52, .46), (QX, QY, .23), plain, bevel=.02); box('qr', (.78, .58, .07), (QX, QY, .035), trim, bevel=.014) if 0 else None
 B = [box('ql', (.78, .58, .09), (QX, QY, .507), trim, 'move', bevel=.02), box('ql2', (.50, .32, .05), (QX, QY, .57), trim, 'move', bevel=.016), sphere('ql3', .05, (QX, QY, .60), gold, 'move', 16, (1.6, 1, .8))]; o = join('chestlid', B, 'move', (QX, QY + .29, .462)); o['open_loc'] = (0, .06, .30); o['open_rot'] = (-62, 0, 0); empty('chest', (QX, QY, .47))

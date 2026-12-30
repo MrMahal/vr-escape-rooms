@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Thing } from '../../core/interact.js';
-import { canvasTex, wrap } from '../../core/ui.js';
+import { canvasTex, wrap, line } from '../../core/ui.js';
 import { mat } from '../../core/props.js';
-export { V, E, placer, list, force } from '../temple/kit.js'; export { glowSprite, sparks } from '../wizard/kit.js'; export { canvasTex };
+export { V, E, placer, list, force } from '../temple/kit.js'; export { glowSprite, sparks } from '../wizard/kit.js'; export { canvasTex, line };
 export const cin = (g, t, x, y, s, col, max, align = 'center', f = 'Cinzel') => { g.textAlign = align; g.textBaseline = 'alphabetic'; if (col) g.fillStyle = col; do g.font = `700 ${s--}px ${f}`; while (max && g.measureText(t).width > max && s > 10); g.fillText(t, x, y); };
 export const fell = (g, t, x, y, s, col, max, lh = s * 1.12) => { g.textAlign = 'center'; g.fillStyle = col; g.font = `${s}px Fell`; return wrap(g, t, x, y, max, lh); };
 export const plane = (w, h, tex, opt = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .7, ...opt }));
@@ -41,8 +41,8 @@ export const seg = (a, b, r, m) => { const d = b.clone().sub(a), o = new THREE.M
 export class Slide extends Thing {
   constructor(game, o, board, opt = {}) { super(game, o, { kind: 'rotary', slack: .02, ...opt }); this.board = board; }
   at(p) { const M = this.board.matrixWorld, i = M.clone().invert(), r = p.ray.clone().applyMatrix4(i); const t = -r.origin.z / r.direction.z; if (!(t > 0)) { const q = p.pos.clone().applyMatrix4(i); return Math.abs(q.z) < .3 ? q : null; } return r.origin.addScaledVector(r.direction, t); }
-  begin(p) { p.grabbed = this; this.by = p; this.moved = false; this.p0 = this.at(p); this.onStart?.(p); }
-  drag(p) { const q = this.at(p); if (!q || !this.p0) return; if (!this.moved && Math.hypot(q.x - this.p0.x, q.y - this.p0.y) > this.slack) this.moved = true; if (this.moved) { this.game.net.slide(this, p, q); this.onMove?.(q, p); } }
+  begin(p) { p.grabbed = this; this.by = p; this.moved = false; this.p0 = this.at(p); this.off = this.grip && this.p0 ? this.o.position.clone().sub(this.p0).setZ(0) : null; this.onStart?.(p); }
+  drag(p) { const q = this.at(p); if (!q || !this.p0) return; if (!this.moved && Math.hypot(q.x - this.p0.x, q.y - this.p0.y) > this.slack) this.moved = true; if (this.moved) { if (this.off) { q.add(this.off); this.off.multiplyScalar(.96); } this.game.net.slide(this, p, q); this.onMove?.(q, p); } }
   tapped() { return !this.moved; }
   end(p, tap = this.tapped()) { p.grabbed = null; this.by = null; if (tap) this.onTap?.(p); else this.onEnd?.(p); }
 }

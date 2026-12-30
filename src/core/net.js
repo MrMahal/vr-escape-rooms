@@ -65,13 +65,13 @@ export class Net {
   /** Everything needed to build the same room, plus what has been done to it so far. */
   room(full) { const g = this.game, T = g.theme; return { t: 'room', k: this.epoch, theme: T.id, seed: T.seed, level: T.built, solved: [...T.solved], started: !!g.started && !g.lobby, elapsed: g.elapsed, timer: g.settings.timer, hints: g.hintsUsed, hintLevel: { ...g.hintLevel }, log: full ? this.history() : [] }; }
   /** Called by the game whenever a room has been built. */
-  loaded() { this.log = []; this.box = { sent: [], got: 0 }; for (const b of this.boxes.values()) { b.sent = []; b.got = 0; } for (const p of this.players.values()) { p.ptrs.forEach(r => { r.held = r.grabbed = null; }); p.items.clear(); } if (this.role === 'host') { this.epoch++; this.send(this.room()); } }
+  loaded(log) { this.log = log ? [...log] : []; this.box = { sent: [], got: 0 }; for (const b of this.boxes.values()) { b.sent = []; b.got = 0; } for (const p of this.players.values()) { p.ptrs.forEach(r => { r.held = r.grabbed = null; }); p.items.clear(); } if (this.role === 'host') { this.epoch++; this.send(this.room(!!log)); } }
   begun() { if (!this.applying) this.send({ t: 'start', f: this.n }); }
   setting(k, v) { if (this.role === 'host' && k === 'timer') this.send({ t: 'timer', v }); }
   /** Partly finished puzzles for someone who joins late: what has been done to things that are still in play. */
-  history() {
+  history(all) {
     const I = this.game.interact, T = this.game.theme, out = []; for (const e of this.log) { if (e[0] === 'c') { if (T.solved.has(T.shared[e[3]]?.id)) continue; } else if (!I.byId.get(e[1])?.enabled) continue; const l = out.at(-1); if (l && e[0] === 'r' && l[0] === 'r' && l[1] === e[1]) out.pop(); out.push(e); }
-    const last = new Map(); out.forEach((e, i) => { if (e[0] === 'g' || e[0] === 'b') last.set(e[1], i); else if ('udte'.includes(e[0])) last.delete(e[1]); }); const held = new Set(last.values()); return out.filter((e, i) => !held.has(i)); // whatever is in somebody's hand this second is left out
+    const last = new Map(); out.forEach((e, i) => { if (e[0] === 'g' || e[0] === 'b') last.set(e[1], i); else if ('udte'.includes(e[0])) last.delete(e[1]); }); const held = new Set(last.values()); return all ? out : out.filter((e, i) => !held.has(i)); // whatever is in somebody's hand this second is left out
   }
   replay(L) {
     const g = this.game, T = g.theme, hand = [new Remote(0, true), new Remote(1, true), new Remote(2, true)], vol = audio.volumes.sfx; audio.volumes.sfx = 0; g.quiet = this.applying = true; const settle = () => { for (let i = 0; i < 60; i++) { let busy = T.anims.some(q => q.d < 3); for (const t of g.interact.things) { t.tick?.(.05); if (t.fly) busy = true; } T.tick(.05); if (!busy) break; } };
@@ -79,7 +79,9 @@ export class Net {
   }
   // ------------------------------------------------------------ what people do
   /** Note something the player here has just done, and tell the others. */
-  act(kind, t, p, ...x) { if (this.applying || p?.remote) return; const e = [kind, t?.nid ?? 0, p?.i ?? 0, ...x]; if (this.log.length < 4000) this.log.push(e); if (this.role) { if (kind !== 'm') this.flush(); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
+  act(kind, t, p, ...x) { if (this.applying || p?.remote) return; const e = [kind, t?.nid ?? 0, p?.i ?? 0, ...x]; this.note(e); if (this.role) { if (kind !== 'm') this.flush(); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
+  /** What's been done so far, for late joiners and saved games. When it gets long, finished puzzles are dropped from it. */
+  note(e) { this.log.push(e); if (this.log.length % 1000 === 0) this.log = this.history(true); }
   /** Sliding is continuous, so it goes out a few times a second, with the last spot always sent before letting go. */
   slide(t, p, q) { if (!this.applying && !p.remote) (this.pend ??= new Map()).set(t, [p, r3(q.x), r3(q.y)]); }
   flush() { if (!this.pend?.size) return; const L = [...this.pend]; this.pend.clear(); for (const [t, [p, x, y]] of L) this.act('m', t, p, x, y); }
@@ -135,7 +137,7 @@ export class Net {
   heartbeat() {
     if (!this.role) return; const g = this.game, T = g.theme; this.send(this.role === 'host' && T && g.playing ? { t: 'clock', e: g.elapsed } : { t: 'ping', f: this.n }); const old = c => c.seen && now() - c.seen > 14000; for (const c of [...this.conns.values()]) if (old(c)) { log('quiet player'); c.bye(); c.close(); } if (this.hub && old(this.hub)) { const c = this.hub; this.lost(); c.close(); }
   }
-  run(e, p) { const g = this.game, r = p.ptrs[e[2]] ?? p.ptrs[2]; if (e[0] === 's') { if (g.theme.solved.has(e[3])) return; this.forced++; (this.forcedIds ??= []).push(e[3]); } else if (this.log.length < 4000) this.log.push(e); this.applying = g.quiet = true; try { this.act_(e, r); } catch (x) { log('apply ' + e[0] + ' ' + x.message); console.error(x); } finally { this.applying = g.quiet = false; } g.lastAction = now(); }
+  run(e, p) { const g = this.game, r = p.ptrs[e[2]] ?? p.ptrs[2]; if (e[0] === 's') { if (g.theme.solved.has(e[3])) return; this.forced++; (this.forcedIds ??= []).push(e[3]); } else this.note(e); this.applying = g.quiet = true; try { this.act_(e, r); } catch (x) { log('apply ' + e[0] + ' ' + x.message); console.error(x); } finally { this.applying = g.quiet = false; } g.lastAction = now(); }
   pose() { const g = this.game, c = g.camera, h = [], o = []; let d = null; const H = c.getWorldQuaternion(new THREE.Quaternion()); for (const p of g.input.all) { if (!p.active) continue; const q = p.isMouse ? new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), p.ray.direction) : p.quat; if (!p.isMouse || p.held || p.grabbed || p.dot.visible) h.push([p.i, ...arr(p.pos, q), p.handed === 'left' ? 0 : 1]); if (p.held) o.push([p.held.nid, ...arr(p.held.o.position, p.held.o.quaternion)]); else if (p.dot.visible && !p.panel) d = p.dot.position.toArray().map(r3); } this.send({ t: 'pose', f: this.n, p: arr(g.eye, H), h, o, d }); }
   hinted(id) { const g = this.game; if (this.on) this.send({ t: 'hint', f: this.n, id, l: g.hintLevel[id], u: g.hintsUsed }); }
   // ------------------------------------------------------------ talking

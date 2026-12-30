@@ -19,6 +19,19 @@
 - **26 Dec, second feedback:** dark flickering strips beside the mansion fireplace (stone legs ran up inside the lintel, two faces in one plane) and the bookcase door swinging through the player. Fixed: legs shortened; the bookcase now sinks into the floor; `Theme.guard()` keeps people off the floor other big doors sweep. `twins.mjs` then found the same fault on the wizard library's picture frame (black corners), fixed. New tests: `twins.mjs` (same-material faces in one plane) and `doors.mjs` (doors sweeping where you can stand).
 - **Multiplayer (26 Dec): built, tested by robots in every room (headset + phone, both ways round) and published.** Not yet tried on real devices or over mobile data. See "Playing together" below. **Next:** the owner's feedback from the headset and phone.
 
+## Second headset feedback, 30 Dec
+What the owner said: the Lost Temple's clue board by the date dial went plain close up and hid in the corner; writing hard to read; picking up and placing is fiddly; turning things feels glitchy; can it be crisper; no way out of a finished room to the six maps; every visit should start fresh, with a save option; the guide's message should stay until it's closed, with a way to hear it again.
+- **Writing.** All lettering is drawn at 2 or more pixels per millimetre, semi-bold or heavier (`FONTS` in `ui.js`), and sits 1.5 mm or more proud of what it's on: closer than that and it sinks into the board as you walk up, which was the temple fault. `wrapFit()` finds the biggest size that fits. `test/writing.mjs <theme>` measures every sign: size, overlap, spilling, hidden by something in front.
+- **Hands.** `Pointer.steady` takes out tremble without lag. A near miss still picks up (`Interact.pick`). While you hold something, a pale copy stands where it will land (`ghost`), the beam bends to it, and letting go within a quarter of a second of being on target still counts. A quick click keeps the thing in your hand; press again to put it down (`game.clickMs`).
+- **Dials** follow the hand continuously, rest a little at each mark, and settle on one when let go (`Rotary.feel`). You can circle them or twist your wrist; whichever you start with wins. `test/handling.mjs dial|carry` checks all this.
+- **Crisper.** 2048 pictures, sharper filtering, and the headset draws at up to 1.3 times its normal size, easing off by itself if it can't hold its frame rate (`SHARP`, remembered for a fortnight in `ver.sharp`). Watch for judder reports: lower `SHARP[0]` first.
+- **The Museum's cat had lost its voice** on the live site from 26 to 30 Dec (a misspelt folder in `museum.js`). `Theme.speak` is now one shared function, and `test/story.mjs` checks every line in every room has its recording and plays.
+
+## Leaving, saving and the guide's words
+- The end menu's first button is Choose another room. The pause menu has All rooms too. Both lead to the six rooms, inside the headset as well (`Game.showRooms`, `Game.go`). Leaving with unsaved progress asks first. Test: `test/exit.mjs <theme>|vr`.
+- One saved game per room, in that browser's storage (`ver.saved.<id>`), including half-done puzzles. Once saved, or carried on from a save, it keeps up after every puzzle. Finishing clears it. Guests in a shared game can't save.
+- What the guide says, story or hint, goes through `Game.tell` and waits for OK, with Hear it again beside it. A or X also closes it. `toast` is only for passing remarks and does fade; it sits above the guide's words if they're still up. If you walk off without closing them they come along on arrival, never when you just turn your head. Pressing OK on the very last words opens the end menu.
+
 ## Playing together
 
 - Up to 4 players on any mix of headset, phone, computer. `src/core/net.js` (link), `src/core/avatar.js` (what a friend looks like), front page section in `index.html` + `src/main.js`, headset menu rows in `Game.friends()`.
@@ -47,7 +60,7 @@ Reworked 27 Dec after the owner played alone on an Android phone. Two faults: a 
 - three.js rather than Unity, Unreal or Godot: opens from a link on anything, no install. GLB art can move to an engine later if the owner ever wants an installed app.
 - Baked lighting everywhere. Real-time lights only touch things you hold or turn.
 - Answers are shuffled per game (clock time, word, tune and so on) so the headset can be passed around.
-- Progress is saved after every puzzle. Losing progress is the top complaint in reviews of other VR escape games.
+- Every visit starts fresh: the page opens on the start menu and every room is at the beginning (owner's decision, 30 Dec). A game is only kept if the player presses Save game; see "Leaving, saving and the guide's words".
 
 ## Clockmaker's Mansion puzzle plan
 
@@ -142,7 +155,7 @@ Bridge
 
 ## Rebuilding the art from scratch
 
-Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, IM Fell English, Pinyon Script, and Chakra Petch Bold saved as `Chakra.ttf`). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`.
+Needs: `pip install bpy piper-tts pyoidn pillow`, KTX-Software 4.4, Google fonts (Cinzel, Lora, Pinyon Script, and Chakra Petch Bold saved as `Chakra.ttf`). Set `ASSETS FONTS OUT PY`, fetch Poly Haven files with `tools/art/fetch.py`, then `tools/art/bake.sh study` and `node tools/pack.mjs $OUT <ktx> mansion_study`. For the sharper close-up pictures run `tools/art/sharpen.py` first: it writes 2048-wide versions to `raw/hi/`, which `pack.mjs` prefers. All 18 rooms were packed this way on 30 Dec (15 to 22 MB each).
 
 ## Museum Heist puzzle plan (theme 6)
 

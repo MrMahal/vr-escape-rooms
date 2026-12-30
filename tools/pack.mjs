@@ -47,6 +47,8 @@ for (const name of names) {
   await pool(doc.getRoot().listTextures(), 4, async t => {
     const slots = listTextureSlots(t); const normal = slots.includes('normalTexture'); const srgb = slots.some(s => /baseColor|emissive/.test(s));
     const n = (t.getName() + t.getURI()).toLowerCase(); const big = /night|damask|parquet|rug|books|face|wall|floor|brick|stone|sky|chart|1024/.test(n);
+    const hi = srgb && await fs.readFile(path.join(raw, 'hi', t.getName() + '.jpg')).catch(() => null); // see tools/art/sharpen.py
+    if (hi) { t.setImage(await toKtx(hi, { srgb, normal, size: 2048 })).setMimeType('image/ktx2'); return; }
     t.setImage(await toKtx(t.getImage(), { srgb, normal, size: /lake|garden|jungle|sunset|dawn|vista|saturn|earth/.test(n) ? 4096 : srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
   });
   await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 }));

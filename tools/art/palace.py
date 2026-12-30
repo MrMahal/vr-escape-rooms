@@ -58,7 +58,7 @@ def cloth(axis, at, w, h, mat, face, folds=9, amp=.035, kind='static'):
         t = j / 6
         for i in range(n + 1): u = i / n; a = (u - .5) * w; b = amp * (.55 + .45 * t) * math.sin(u * folds * 2 * math.pi) + amp; v.append((at[0] + face * b, at[1] + a, at[2] - h * t) if axis == 'x' else (at[0] + a, at[1] + face * b, at[2] - h * t))
     for j in range(6):
-        for i in range(n): k = j * (n + 1) + i; q = (k, k + 1, k + n + 2, k + n + 1); f.append(q)
+        for i in range(n): k = j * (n + 1) + i; q = (k, k + 1, k + n + 2, k + n + 1); f.append(q[::-1] if (face > 0) == (axis == 'x') else q)  # the lit side must face the room, or light behind the curtain is painted on its front
     return mesh('cloth', v, f, mat, kind, smooth=70)
 def hang(at, L, gold, glow, s=1.0, name='x'):
     """A pierced brass lamp on a chain, hung from `at`."""

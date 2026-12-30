@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as audio from '../../core/audio.js';
 import { flameMesh } from '../../core/theme.js';
 import { Thing, Item, Rotary, Socket } from '../../core/interact.js';
-import { canvasTex, wrap, paper } from '../../core/ui.js';
+import { canvasTex, wrap, wrapFit, line, paper } from '../../core/ui.js';
 import { hoverable, card, twoSided, decal } from '../../core/props.js';
 import { motes, shaft } from '../../core/materials.js';
 import { ANIMALS, animal, maya } from './glyphs.js';
@@ -42,7 +42,7 @@ export function buildCourt(T, S, view) {
 
   // ---- the professor's journal
   const pg = canvasTex(1500, 1040, (c, w, h) => { paper(c, w, h, [236, 224, 192]); const sh = c.createLinearGradient(w * .44, 0, w * .56, 0); sh.addColorStop(0, 'rgba(60,40,16,0)'); sh.addColorStop(.5, 'rgba(60,40,16,.45)'); sh.addColorStop(1, 'rgba(60,40,16,0)'); c.fillStyle = sh; c.fillRect(0, 0, w, h); c.fillStyle = '#3a2412'; c.textAlign = 'center'; c.font = '54px FellItalic'; c.fillText('How they counted', w * .25, 100); const k = { dark: '#3a2412', light: 'rgba(0,0,0,0)', w: 5 }; [[1, 0], [2, 1], [4, 2], [5, 3], [6, 4], [8, 5], [10, 6], [13, 7]].forEach(([n, i]) => { const x = w * .06 + (i % 2) * w * .21, y = 140 + (i >> 1) * 205; maya(c, n, x, y, 160, k); c.font = '58px FellItalic'; c.fillText('= ' + n, x + 232, y + 100); });
-    c.font = '46px FellItalic'; c.textAlign = 'left'; const x = w * .55; wrap(c, 'The beasts walk TOWARD the sun. The first in line is the one nearest to it.', x, 110, w * .40, 56); wrap(c, 'Four fires in the courtyard, each with its number. Light the smallest first and count upward. Get one wrong and the wind takes the lot.', x, 380, w * .40, 56); wrap(c, 'Pilar thinks the picture behind the shutter is rude about parrots. It is a sun.', x, 720, w * .40, 56); c.font = '70px Script'; c.fillText('E. Ibarra', w * .74, 975); });
+    c.textAlign = 'left'; const x = w * .55, para = (t, y, tall) => wrapFit(c, t, x, y, w * .41, tall, 58, '{}px FellItalic', 1.2); para('The beasts walk TOWARD the sun. The first in line is the one nearest to it.', 54, 240); para('Four fires in the courtyard, each with its number. Light the smallest first and count upward. Get one wrong and the wind takes the lot.', 318, 350); para( 'Pilar thinks the picture behind the shutter is rude about parrots. It is a sun.', 690, 220); c.font = '70px Script'; c.fillText('E. Ibarra', w * .74, 975); });
   const cov = canvasTex(64, 44, (c, w, h) => { c.fillStyle = '#4a2414'; c.fillRect(0, 0, w, h); }); const bk = at(new THREE.Group(), 'journal'); const pages = twoSided(.36, .25, pg, cov, .014); pages.rotation.x = -Math.PI / 2; pages.position.y = .009; const lip = card(.376, .264, cov, { roughness: .6 }); lip.rotation.x = -Math.PI / 2; lip.position.y = .0015; bk.add(pages, lip); hoverable(bk); const jr = new Item(g, bk, { sound: 'paper', view: [0, -.02, -.34], hold: [Math.PI / 2, 0, 0], offset: [0, .02, -.12] }); st.journal = jr;
 
   // ---- 2. four fires

@@ -11,7 +11,7 @@ import { buildSanctum } from './temple/sanctum.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Temple extends Theme {
-  static id = 'temple'; static title = 'The Lost Temple'; static guide = 'Pilar the macaw'; static guideName = 'the parrot';
+  static id = 'temple'; static lines = LINES; static voice = 'Pilar'; static title = 'The Lost Temple'; static guide = 'Pilar the macaw'; static guideName = 'the parrot';
   static blurb = 'Professor Ibarra found the Temple of the Sleeping Sun, went inside, and the way in fell down behind her. You came looking and it did the same to you. Wake the sun, and the temple will let you both out.';
   async load(progress) {
     const names = ['temple_court', 'temple_sun', 'temple_sanctum'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
@@ -35,7 +35,6 @@ export default class Temple extends Theme {
     audio.setReverb(.30); audio.music({ scale: [0, 2, 3, 7, 9], root: 55, beat: 1.4 }); this.loop('birds', V(.2, 5, 0), .55); this.loop('wind', V(3.6, 1.8, -.1), .35); this.beds?.forEach(f => f());
     if (!resumed) setTimeout(() => { if (this.game.theme === this) this.speak('intro'); }, 900);
   }
-  speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voice/temple/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Pilar'); }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);

@@ -94,4 +94,5 @@ export function cat() {
   add(new THREE.TorusGeometry(.0060, .0011, 8, 24), gold, .0370, .038, -.002, 1, 1, 1, 0, .5, 0, head); add(S, gold, 0, .0405, .0200, .0062, .0045, .0030, -.7, 0, 0, head);
   g.userData = { head, eyes, eyeY: .0058 }; return g;
 }
-export function decal(w, h, draw, px = 512, opt = {}) { const t = canvasTex(px, Math.round(px * h / w), draw); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...opt }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.renderOrder = 1; return o; }
+/** Writing or a sign laid on a surface. Drawn at two dots a millimetre where there's room, so it stays sharp with your nose against it. */
+export function decal(w, h, draw, px = 512, opt = {}) { const t = canvasTex(px, Math.round(px * h / w), draw, { k: THREE.MathUtils.clamp(Math.min(w * 2200 / px, 2048 / px, 2048 / (px * h / w)), 1, 3) }); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...opt }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.renderOrder = 1; return o; }

@@ -2,7 +2,7 @@
 // node test/hold.mjs <theme> [folder for pictures]
 import { serve, launch, openVR, tick } from './lib.mjs'; const [room, dir] = process.argv.slice(2); const srv = await serve(), b = await launch(); const px = dir ? 700 : 300;
 const pg = await openVR(b, srv.url, `fresh&room=${room}&seed=5`, { w: px, h: px, init: `localStorage.setItem('ver.settings', JSON.stringify({ level: 'medium', music: 0 }))` }); let bad = 0; const say = (ok, ...a) => { if (!ok) bad++; console.log(ok ? 'ok   ' : 'FAIL ', ...a); };
-const n = await pg.evaluate(() => { game.toast = () => {}; game.speech.visible = false; window.items = game.interact.things.filter(t => t.kind === 'item'); return items.length; });
+const n = await pg.evaluate(() => { game.toast = () => {}; game.tell = () => {}; game.dismiss(); game.speech.visible = false; window.items = game.interact.things.filter(t => t.kind === 'item'); return items.length; });
 // hand: right, down, forward from the eyes (m); pitch and roll of the controller (radians)
 const poses = { chest: [.14, -.34, -.36, -.35, 0], high: [.08, -.16, -.40, 0, 0], low: [.24, -.50, -.30, -.7, .3], left: [-.18, -.30, -.38, -.2, -.4] };
 const seen = new Map();

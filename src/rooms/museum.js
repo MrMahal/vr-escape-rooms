@@ -11,7 +11,7 @@ import { buildVault } from './museum/vault.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Heist extends Theme {
-  static id = 'museum'; static title = 'Museum Heist'; static guide = 'Duchess the stone cat'; static guideName = 'the stone cat';
+  static id = 'museum'; static lines = LINES; static voice = 'Duchess'; static title = 'Museum Heist'; static guide = 'Duchess the stone cat'; static guideName = 'the stone cat';
   static blurb = "It's midnight at the museum. The famous Moonstone on show is a fake, and the real one is hidden somewhere below. You have until dawn to break in, find it and, this being a very unusual burglary, put it back. A three-thousand-year-old stone cat is running the operation.";
   async load(progress) {
     const names = ['museum_gallery', 'museum_tomb', 'museum_vault'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
@@ -37,7 +37,6 @@ export default class Heist extends Theme {
     audio.setReverb(.16); audio.music({ scale: [0, 2, 3, 5, 7, 8, 11], root: 50, beat: 1.7 });
     if (!resumed) setTimeout(() => { if (this.game.theme === this) this.speak('intro'); }, 900);
   }
-  speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voic./museum/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Duchess'); }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);

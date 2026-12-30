@@ -3,7 +3,7 @@ import * as audio from '../../core/audio.js';
 import { Thing } from '../../core/interact.js';
 import { canvasTex, wrap } from '../../core/ui.js';
 export { V, E, placer, list, force } from '../temple/kit.js'; export { glowSprite, sparks } from '../wizard/kit.js'; import { glowSprite } from '../wizard/kit.js';
-export const INK = { cyan: '#7fe6ff', amber: '#ffb648', green: '#7dffa6', white: '#eaf6ff', dim: '#4d7a92', red: '#ff7a5c', bg: '#061420' };
+export const INK = { cyan: '#7fe6ff', amber: '#ffb648', green: '#7dffa6', white: '#eaf6ff', dim: '#8fbcd2', red: '#ff7a5c', bg: '#061420' };
 export const font = (g, s, col) => { g.font = `700 ${s}px Chakra`; if (col) g.fillStyle = col; };
 export const text = (g, t, x, y, s, col = INK.white, max, align = 'center') => { g.textAlign = align; g.textBaseline = 'alphabetic'; do font(g, s--, col); while (max && g.measureText(t).width > max && s > 10); g.fillText(t, x, y); };
 export const para = (g, t, x, y, s, col, max, lh = s * 1.25) => { g.textAlign = 'center'; font(g, s, col); return wrap(g, t, x, y, max, lh); };

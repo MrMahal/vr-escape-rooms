@@ -2,10 +2,17 @@ import * as THREE from 'three';
 import { XRControllerModelFactory } from 'three/examples/jsm/webxr/XRControllerModelFactory.js';
 import { XRHandModelFactory } from 'three/examples/jsm/webxr/XRHandModelFactory.js';
 
+const sp = new THREE.Vector3(), sq = new THREE.Quaternion(), ss = new THREE.Vector3();
 const near = new THREE.Vector3(), near2 = new THREE.Vector3();
 /** One pointer per hand in VR, plus one for mouse or touch. Same interface for all of them. */
 class Pointer {
   constructor(game, i) { this.game = game; this.i = i; this.ray = new THREE.Ray(); this.pos = new THREE.Vector3(); this.quat = new THREE.Quaternion(); this.active = false; this.down = false; this.held = null; this.grabbed = null; this.stick = { x: 0, y: 0 }; this.snapReady = true; }
+  /** Take the tremble out of a hand without making it lag: heavy smoothing while it's nearly still, none once it's really moving. Worked out inside the player's own space, so a teleport never drags the hand behind. */
+  steady(m, dt, rig) {
+    m.decompose(sp, sq, ss); if (!this.lp || dt <= 0) { this.lp ??= new THREE.Vector3(); this.lq ??= new THREE.Quaternion(); this.lp.copy(sp); this.lq.copy(sq); }
+    else { const v = sp.distanceTo(this.lp) / dt, w = sq.angleTo(this.lq) / dt, k = this.isHand ? .6 : 1; this.lp.lerp(sp, 1 - Math.exp(-6.3 * dt * k * (3.5 + 34 * v))); this.lq.slerp(sq, 1 - Math.exp(-6.3 * dt * k * (2.6 + 9 * w))); }
+    this.pos.copy(this.lp).applyMatrix4(rig.matrixWorld); rig.getWorldQuaternion(this.quat).multiply(this.lq); this.ray.origin.copy(this.pos); this.ray.direction.set(0, 0, -1).applyQuaternion(this.quat);
+  }
   pulse(v = .4, ms = 25) { const g = this.source?.gamepad; try { (g?.hapticActuators?.[0])?.pulse(v, ms); } catch { /* no haptics */ } }
 }
 export class Input {
@@ -15,12 +22,12 @@ export class Input {
     this.pointers.forEach((p, i) => {
       const c = p.ctrl = renderer.xr.getController(i), g = p.grip = renderer.xr.getControllerGrip(i), h = p.hand = renderer.xr.getHand(i); rig.add(c, g, h);
       const model = cf.createControllerModel(g); g.add(model); p.shown = [model]; try { const m = hf.createHandModel(h, 'mesh'); h.add(m); p.shown.push(m); } catch { /* hands are optional */ }
-      const lg = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.04, 0, 0, -1], 3)).setAttribute('color', new THREE.Float32BufferAttribute([1, .8, .45, .15, .1, .04], 3));
-      p.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false })); p.line.renderOrder = 40; c.add(p.line);
-      c.addEventListener('connected', e => { p.source = e.data; p.active = true; p.handed = e.data.handedness; p.isHand = !!e.data.hand; game.onPointer?.(p); });
+      const lg = new THREE.CylinderGeometry(.0011, .0017, 1, 6, 1, true); lg.rotateX(-Math.PI / 2); lg.translate(0, 0, -.5); lg.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: lg.attributes.position.count }, (_, k) => lg.attributes.position.getZ(k) < -.5 ? [.42, .30, .15] : [.95, .74, .42]).flat(), 3)); // a slim beam: a plain line is one dot wide and all but disappears in a headset
+      p.line = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); p.line.renderOrder = 40; p.line.frustumCulled = false; rig.add(p.line);
+      c.addEventListener('connected', e => { p.source = e.data; p.active = true; p.handed = e.data.handedness; p.isHand = !!e.data.hand; p.lp = null; game.onPointer?.(p); });
       c.addEventListener('disconnected', () => { game.interact.release(p, true); p.active = false; p.down = false; p.source = null; });
-      c.addEventListener('selectstart', () => game.interact.press(p, 'trigger')); c.addEventListener('selectend', () => game.interact.release(p));
-      c.addEventListener('squeezestart', () => game.interact.press(p, 'grip')); c.addEventListener('squeezeend', () => game.interact.release(p));
+      c.addEventListener('selectstart', () => game.interact.press(p, 'trigger')); c.addEventListener('selectend', () => game.interact.release(p, false, 'trigger'));
+      c.addEventListener('squeezestart', () => game.interact.press(p, 'grip')); c.addEventListener('squeezeend', () => game.interact.release(p, false, 'grip'));
       this.reticle(p);
     });
     this.reticle(this.mouse); this.desktop();
@@ -48,7 +55,7 @@ export class Input {
     };
     el.addEventListener('pointerup', e => up(e, false)); el.addEventListener('pointercancel', e => up(e, true));
     el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; else if (!g.renderer.xr.isPresenting) this.zoom(g.camera.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: true });
-    addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
+    addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'Enter' && g.story.visible) g.okay(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
     addEventListener('keyup', e => this.keys.delete(e.code)); this.dragging = () => !!drag;
   }
   updateMouse() { const p = this.mouse, c = this.game.camera; if (!this.ndc) return; c.updateMatrixWorld(); p.pos.setFromMatrixPosition(c.matrixWorld); const v = new THREE.Vector3(this.ndc.x, this.ndc.y, .5).unproject(c); p.ray.origin.copy(p.pos); p.ray.direction.copy(v.sub(p.pos).normalize()); c.getWorldQuaternion(p.quat); }
@@ -57,7 +64,7 @@ export class Input {
     if (xr) {
       this.mouse.active = false; this.mouse.dot.visible = false;
       for (const p of this.pointers) {
-        if (!p.active) { p.dot.visible = p.line.visible = false; continue; } const c = p.ctrl; p.tracked = c.visible; const inWay = !!p.held || (!!p.grabbed?.o && p.grabbed.o.getWorldPosition(near).distanceTo(c.getWorldPosition(near2)) < .32); p.shown.forEach(m => { m.visible = !inWay; }); c.updateWorldMatrix(true, false); p.pos.setFromMatrixPosition(c.matrixWorld); p.quat.setFromRotationMatrix(c.matrixWorld); p.ray.origin.copy(p.pos); p.ray.direction.set(0, 0, -1).applyQuaternion(p.quat);
+        if (!p.active) { p.dot.visible = p.line.visible = false; continue; } const c = p.ctrl; p.tracked = c.visible; const inWay = !!p.held || (!!p.grabbed?.o && p.grabbed.o.getWorldPosition(near).distanceTo(c.getWorldPosition(near2)) < .32); p.shown.forEach(m => { m.visible = !inWay; }); c.updateWorldMatrix(true, false); p.steady(c.matrix, dt, g.rig); p.line.position.copy(p.lp); p.line.quaternion.copy(p.lq);
         const gp = p.source?.gamepad; if (gp && !p.isHand) { const a = gp.axes; const x = a.length > 2 ? a[2] : a[0] ?? 0, y = a.length > 2 ? a[3] : a[1] ?? 0; p.stick.x = Math.abs(x) > .12 ? x : 0; p.stick.y = Math.abs(y) > .12 ? y : 0; const b = gp.buttons; const ax = !!b[4]?.pressed, by = !!b[5]?.pressed; if (by && !p.by) g.toggleMenu?.(); if (ax && !p.ax) g.onPrimary?.(p); p.ax = ax; p.by = by; } else { p.stick.x = p.stick.y = 0; }
       }
     } else {

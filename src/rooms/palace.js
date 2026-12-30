@@ -11,7 +11,7 @@ import { buildPavilion } from './palace/pavilion.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Palace extends Theme {
-  static id = 'palace'; static title = "The Maharaja's Palace"; static guide = 'Moti the elephant'; static guideName = 'the elephant';
+  static id = 'palace'; static lines = LINES; static voice = 'Moti'; static title = "The Maharaja's Palace"; static guide = 'Moti the elephant'; static guideName = 'the elephant';
   static blurb = "It's the night of the festival of lamps, and the city is waiting for its fireworks. They can't begin until the peacock throne is dressed in its jewels, and the old Maharaja hid the way there behind his favourite puzzles. The palace's clockwork elephant will keep you company.";
   async load(progress) {
     const names = ['palace_court', 'palace_treasury', 'palace_pavilion'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
@@ -37,7 +37,6 @@ export default class Palace extends Theme {
     audio.setReverb(.24); audio.music({ scale: [0, 1, 4, 5, 7, 8, 11], root: 57, beat: 1.4 });
     if (!resumed) setTimeout(() => { if (this.game.theme === this) this.speak('intro'); }, 900);
   }
-  speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voice/palace/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Moti'); }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);

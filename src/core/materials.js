@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+/** Pick a slightly finer copy of every picture than the graphics chip would choose by itself. A headset draws more dots than it shows, so this sharpens writing and stone without making them shimmer. */
+THREE.ShaderChunk.map_fragment = THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, - 0.5 )');
+
 export const LM_MAX = 6.0;
 export const shared = {
   time: { value: 0 },

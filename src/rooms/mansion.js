@@ -13,7 +13,7 @@ import { buildTower } from './mansion/tower.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export default class Mansion extends Theme {
-  static id = 'mansion'; static title = "Clockmaker's Mansion"; static guide = 'Minerva the owl';
+  static id = 'mansion'; static lines = LINES; static voice = 'Minerva'; static title = "Clockmaker's Mansion"; static guide = 'Minerva the owl';
   static blurb = 'Ambrose Vane, clockmaker, has vanished. At the stroke of nothing every clock in his house stopped and the doors locked themselves. Find his workshop, wake the great clock, and let the morning in.';
   async load(progress) {
     const names = ['mansion_study', 'mansion_workshop', 'mansion_tower'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
@@ -41,7 +41,6 @@ export default class Mansion extends Theme {
     audio.setReverb(.22); audio.music({ scale: [0, 2, 3, 5, 7, 8, 11], root: 57, beat: 1.6 }); this.loop('fire', this.sections[0].pos('fire_snd'), .9); this.loop('wind', V(3.6, 1.8, .2), .5); this.beds?.();
     if (!resumed) setTimeout(() => { if (this.game.theme === this) { this.speak('intro'); } }, 900);
   }
-  speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voice/mansion/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Minerva'); }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.sections[0].glow.value = 1 + .035 * Math.sin(t * 7.1) * Math.sin(t * 3.3);

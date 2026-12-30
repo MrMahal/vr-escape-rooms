@@ -8,8 +8,8 @@
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Cinzel;src:url(./fonts/Cinzel.ttf);font-display:swap}
-@font-face{font-family:Fell;src:url(./fonts/IMFeENrm28P.ttf);font-display:swap}
-*{box-sizing:border-box}
+@font-face{font-family:Fell;src:url(./fonts/Lora.woff2);font-weight:500 700;font-display:swap}
+*{box-sizing:border-box}#start,#hud,#hold,#tip{z-index:1}
 html,body{margin:0;height:100%;background:#0b0705;color:#f0e2c4;font:19px/1.45 Fell,Georgia,serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 20%,#2a180d 0,#0b0705 70%)}
@@ -21,6 +21,7 @@ button{font:600 19px Cinzel,serif;color:#f6e6c2;background:#2a1a10;border:2px so
 button:hover,button:focus-visible{background:#42291a;outline:2px solid #e8c478;outline-offset:2px}
 button[aria-pressed=true],.go{background:#e8c478;color:#1a100a}
 button:disabled{opacity:.45;cursor:default}
+.room.saved small{color:#f3c96b}.room[aria-pressed=true].saved small{color:#5a2f06;font-weight:700}#paused{border:2px solid #b98b47;border-radius:14px;padding:12px 16px;margin:14px 0}#paused p{margin:0 0 10px}
 .room small{display:block;font:16px/1.3 Fell,serif;margin-top:6px}
 @media (max-width:520px){.rooms{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.room{padding:12px 8px!important;font-size:17px!important}.room small{font-size:15px}}
 .party{margin:22px auto 0;padding-top:16px;border-top:1px solid #5a3f22;max-width:560px}.party p{margin:6px 0 12px}#code{font:600 46px/1.1 Cinzel,serif;color:#fff1cf;letter-spacing:.12em;margin:4px 0}
@@ -43,6 +44,7 @@ button:disabled{opacity:.45;cursor:default}
 <main id="start"><div id="card">
 <h1>VR Escape Rooms</h1>
 <p>Pick a room and find the way out, alone or with friends.</p>
+<div id="paused" hidden><p id="pausedt"></p><button id="savenow">Save game</button></div>
 <div class="rooms" id="rooms"></div>
 <div id="bar" hidden><i></i></div>
 <div class="acts"><button id="vr" class="go" disabled>Enter VR</button><button id="flat" disabled>Play on this screen</button></div>

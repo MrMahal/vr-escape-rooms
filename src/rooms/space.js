@@ -12,7 +12,7 @@ import { buildBridge } from './space/bridge.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Station extends Theme {
-  static id = 'space'; static title = 'Halcyon Station'; static guide = 'Pip the robot'; static guideName = 'the little robot';
+  static id = 'space'; static lines = LINES; static voice = 'Pip'; static title = 'Halcyon Station'; static guide = 'Pip the robot'; static guideName = 'the little robot';
   static blurb = "The crew has gone home for the holidays, and somebody leaned on the big off switch. Now the station is asleep and drifting. Wake it up, one deck at a time, and fly it home. A small, very talkative robot is delighted to see you.";
   async load(progress) {
     const names = ['space_hub', 'space_lab', 'space_bridge'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
@@ -39,7 +39,6 @@ export default class Station extends Theme {
     audio.setReverb(.16); audio.music({ scale: [0, 2, 4, 7, 9, 11], root: 55, beat: 1.9 });
     if (!resumed) setTimeout(() => { if (this.game.theme === this) this.speak('intro'); }, 900);
   }
-  speak(id) { if (/_3$/.test(id)) return audio.hush(); audio.say(`voice/space/${id}.mp3`, this.owls[this.current]); if (LINES[id]) this.game.toast(LINES[id], 4 + LINES[id].length * .062, 'Pip'); }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);

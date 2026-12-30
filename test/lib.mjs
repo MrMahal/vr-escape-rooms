@@ -13,7 +13,7 @@ export const tick = pg => pg.evaluate(() => new Promise(r => { const f = game.re
 /** Opens the game as if on a Quest 3, presses Enter VR, then Begin with the controller. */
 export async function openVR(b, url, query, { init = '', begin = true, ...o } = {}) {
   const pg = await open(b, url, query, { w: 500, h: 500, wait: "window.game && !document.getElementById('vr').disabled", ...o, init: fs.readFileSync(new URL('../node_modules/iwer/build/iwer.min.js', import.meta.url), 'utf8') + ';' + here('./quest.js') + ';' + init });
-  await pg.addScriptTag({ content: here('./hand.js') }); await pg.click('#vr'); await pg.waitForFunction(() => game.renderer.xr.isPresenting && game.xrFrames >= 12 && game.menu.visible, null, { timeout: 30000 }); await tick(pg);
+  await pg.addScriptTag({ content: here('./hand.js') }); await pg.evaluate(() => { game.tapMs = 5000; game.clickMs = 0; }); /* test machines draw slowly, so a quick tap there takes a while */ await pg.click('#vr'); await pg.waitForFunction(() => game.renderer.xr.isPresenting && game.xrFrames >= 12 && game.menu.visible, null, { timeout: 30000 }); await tick(pg);
   if (begin) { await pressButton(pg, 'menu', 'Begin'); await pg.waitForFunction(() => game.playing, null, { timeout: 10000 }); if (process.env.DUO) await duo(b, url, pg); } return pg;
 }
 export async function pressButton(pg, panel, label) { const ok = await pg.evaluate(([p, l]) => { const t = Q.button(game[p], l); if (t) Q.point(t); return !!t; }, [panel, label]); if (!ok) throw new Error('no button ' + label); await tick(pg); await pg.evaluate(() => Q.btn('trigger', 1)); await tick(pg); await pg.evaluate(() => Q.btn('trigger', 0)); await tick(pg); }
