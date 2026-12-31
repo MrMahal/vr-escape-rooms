@@ -65,6 +65,12 @@ Written 31 Dec: code `src/rooms/giant.js`, `src/rooms/giant/`; art `tools/art/gi
 
 Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall,garden,tower,logic}.js`; guide `paperCrane()` in `src/core/props.js`; art `tools/art/samart.py` (paintings), `samurai.py` (shared pieces), `samurai_hall.py`, `samurai_garden.py`, `samurai_tower.py`; tests `play-samurai.mjs` (parts hall, garden, tower), `logic-samurai.mjs`. Suzu's voice: cori, pitch about 1.12.
 
+### Theme 13, Sky Airship (id `airship`), planned puzzles, all new kinds
+- The *Marigold* is tied up at a mast on a mountain top, above a sea of clouds, at golden hour. She never moves and nothing slides past the windows. The Festival of Balloons starts at sunset and Captain Philippa Gale wants her ready to go. Guide: Wilbur, a hedgehog in flying goggles. Rooms along -x: `airship_saloon`, `airship_engine`, `airship_bridge`; code `src/rooms/airship/`.
+- Saloon: flags (press two studs and a clockwork signalman's arms go there; spell the word in real semaphore), gores (which flat strip of cloth was this balloon sewn from? turn the balloon and compare), rigging (one loop of rope round the numbers, slitherlink; needs the other two) -> the great wall map slides apart.
+- Engine room: belts (cross or uncross drive belts so each propeller turns the way its arrow says, with only so many twists), ballast (sandbags on a tray that tips both ways; make it level), sparks (numbered spark plugs, linked cylinders never next to each other in number; needs the other two) -> an iris door opens like a camera.
+- Bridge: bearings (point at landmarks outside, read the sight, set the rulers on the chart, find where they cross), cells (gas cells, two kinds, never three together), winds (each height has its own wind: climb, stay or sink each hour and reach the field; needs the other two) -> hundreds of balloons at sunset.
+
 ### Voices (Piper: `make.py <voice> <lines.json> docs/voice/<room> <pitch> [pace]`)
 Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Only changed lines are recorded again.
 
