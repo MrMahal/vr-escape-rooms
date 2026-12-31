@@ -44,6 +44,13 @@ Asked for six more. The owner ticked almost every idea and added one of their ow
 - **Queued:** Sky Airship, Wild West Bank, Viking Ice Hall, Lost City of Atlantis, Santa's Workshop, Sweet Factory, Victorian Detective, Dinosaur Island Lab, Magician's Theatre, Time Machine. Not picked: Deep Sea Submarine.
 - Same rules as the first six: three sections, secret doors, new kinds of puzzle, no scares, one finished and tested before the next. **Ship, train and airship must stand still**: no rocking, and nothing sliding past the windows, or people will feel sick (ship at anchor, train stopped in the snow).
 
+### Theme 10, Pharaoh's Pyramid (id `pharaoh`), written 31 Dec, not live until tested
+- Guide: Hetty, a little blue-glazed pottery hippo (`hippo()` in props.js). Story: the pyramid was shut with the sun on the outside; the top door opens on a sunrise over the Nile.
+- Art: `tools/art/phart.py` (paintings), `pharaoh.py` (shared pieces), `pharaoh_river.py`, `pharaoh_stars.py`, `pharaoh_king.py`. Code: `src/rooms/pharaoh.js`, `src/rooms/pharaoh/`. Tests: `play-pharaoh.mjs`, `logic-pharaoh.mjs`.
+- Hall of the River: ferry (river crossing), bricks (each is the two beneath it added, Egyptian numerals), gold (false scarab on the scales; needs the other two). Hall of the Stars: isles (bridges), stars (one-line drawing), sail (sun boat glides until stopped; needs the other two). Golden Chamber: timers (sand timers), eye (3 x 3 tiles, four turning studs), climb (coloured doors and slabs; needs the other two), then two great leaves slide open and you can step out on a terrace.
+### Theme 11, Giant's Kitchen (id `giant`), planned puzzles, all new kinds
+- You've shrunk to the size of a thumb. Guide: Dot the ladybird. Worktop: matches (move one match to mend the sum), dominoes (a chain that matches end to end), icing (picture from the numbers at the edges). Table: dice (roll a giant die to its square with the right number up), soup (word search in alphabet soup), magnets (change one letter at a time). Windowsill: sweets (sort jars by colour), honey (honeycomb with neighbour counts), cake (slices that make exactly one whole). Ends with the window opening on a giant sunny garden.
+
 ## Playing together
 
 - Up to 4 players on any mix of headset, phone, computer. `src/core/net.js` (link), `src/core/avatar.js` (what a friend looks like), front page section in `index.html` + `src/main.js`, headset menu rows in `Game.friends()`.
