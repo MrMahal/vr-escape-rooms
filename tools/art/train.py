@@ -40,7 +40,7 @@ def end(x, face, M, mat, hole=None, trim=True):
     if hole and trim:
         w, h = hole
         for q in (-1, 1): box('dj', (.09, .11, h + .02), (x + face * .04, q * (w + .05), h / 2 + .01), M['dark'], bevel=.012, grain=False)
-        box('dl', (.11, 2 * w + .28, .13), (x + face * .05, 0, h + .065), M['dark'], bevel=.014); box('dlb', (.115, 2 * w + .02, .014), (x + face * .052, 0, h + .006), M['brass'], bevel=.003)
+        box('dl', (.11, 2 * w + .28, .13), (x + face * .05, 0, h + .065), M['dark'], bevel=.014); box('dlb', (.115, 2 * w + .02, .014), (x + face * .052, 0, h + .001), M['brass'], bevel=.003)
 
 
 def link(x0, x1, w, h, M, floor, mat):
@@ -63,7 +63,7 @@ def rack(x0, x1, s, M, z=2.02, d=.34):
 def settle(x, s, face, M, L=.98, y0=None):
     """A buttoned velvet dining seat with its back across the carriage. face is +1 if you sit looking east."""
     y = s * (WD - .03 - L / 2); P = [box('st', (.50, L, .12), (x + face * .05, y, .40), M['green'], bevel=.045, grain=False), box('sb', (.52, L - .02, .30), (x + face * .03, y, .19), M['dark'], bevel=.01, grain=False), box('sk', (.13, L, .56), (x - face * .20, y, .72), M['green'], bevel=.05, rot=(0, -face * 5, 0), grain=False)]
-    for q in (-1, 1): extrude('se', [(-.31, .02), (.28, .02), (.28, .50), (.14, .60), (-.12, .66), (-.16, 1.03), (-.24, 1.09), (-.34, 1.05)], .035, (x, y + q * (L / 2 + .016), 0), M['cherry'], rot=(90, 0, 0 if face > 0 else 180), bevel=.008)
+    for q in (-1, 1): extrude('se', [(-.31, .02), (.28, .02), (.28, .50), (.14, .60), (-.12, .66), (-.16, 1.03), (-.24, 1.09), (-.34, 1.05)], .035, (x, y + q * (L / 2 + (.024 if q * s > 0 else .016)), 0), M['cherry'], rot=(90, 0, 0 if face > 0 else 180), bevel=.008)
     box('sr', (.085, L + .06, .05), (x - face * .240, y, 1.045), M['cherry'], bevel=.018)
     for i in range(3):
         for j in range(2 + i % 2): sphere('bt', .011, (x - face * (.128 - .006 * i), y + (j - (1 + i % 2) / 2) * .30, .60 + i * .13), M['green'], seg=8)

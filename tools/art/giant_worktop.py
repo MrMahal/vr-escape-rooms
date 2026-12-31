@@ -2,7 +2,7 @@
 from giant import *
 random.seed(83); reset(); X0, X1, W = -3.5, 3.5, W3; M = mats(); H = 7.0; FX = 9.4; FY = -8.2; PX = X0 - .70
 # the worktop runs on past where you can go, to a rounded front edge with the kitchen far below
-slab(X0, FX, FY, W, 0, M['oak']); cyl('edge', .34, FX - PX, ((FX + PX) / 2, FY, -.34), M['oak'], seg=28, rot=(0, 90, 0)); wall('y', FY - .02, PX, FX, -2.4, -.34, M['dark'], face=-1); slab(PX, X0, FY, -W, 0, M['oak'], name='slab2')
+slab(X0 - .0015, FX, FY, W, 0, M['oak']); cyl('edge', .34, FX - PX, ((FX + PX) / 2, FY, -.34), M['oak'], seg=28, rot=(0, 90, 0)); wall('y', FY - .02, PX, FX, -2.4, -.34, M['dark'], face=-1); slab(PX, X0, FY, -W, 0, M['oak'], name='slab2')
 tiled(PX, FX, M, H); slab(PX, FX, -.9, W, H, M['cream'], up=False); box('cbf', (FX - PX, .16, .62), ((FX + PX) / 2, -.98, H + .14), M['paint'], bevel=.02, grain=False)
 box('strip', (7.4, .34, .14), (-.2, 1.1, H - .072), M['white'], bevel=.02, grain=False); s = box('stripg', (7.2, .24, .03), (-.2, 1.1, H - .150), M['glow'], bevel=0, grain=False)
 lounge(); lid()

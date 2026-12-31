@@ -60,7 +60,16 @@ Written 31 Dec: code `src/rooms/giant.js`, `src/rooms/giant/`; art `tools/art/gi
 - Garden room: tatami (lay mats so they fill the tea room and four corners never meet), koi (red and white carp swap ends of the pond, one pool at a time), stones (push the boulders onto their marks in the raked sand; needs the other two) -> the moon gate opens.
 - Tower: crests (three rows of family crests, find the missing one in each), soroban (add up on the abacus), amida (put rungs between the cords so each lantern climbs to its own colour; needs the other two) -> lanterns rise.
 
-### Lessons from themes 7 to 11
+Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall,garden,tower,logic}.js`; guide `paperCrane()` in `src/core/props.js`; art `tools/art/samart.py` (paintings), `samurai.py` (shared pieces), `samurai_hall.py`, `samurai_garden.py`, `samurai_tower.py`; tests `play-samurai.mjs` (parts hall, garden, tower), `logic-samurai.mjs`. Suzu's voice: cori, pitch about 1.12.
+
+### Voices (Piper: `make.py <voice> <lines.json> docs/voice/<room> <pitch> [pace]`)
+Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Only changed lines are recorded again.
+
+### Lessons from themes 7 to 12
+- The first two hints of a puzzle are recorded, so their words must be the same on every level. `logic-<room>.mjs` checks it.
+- The robot player fails if it hasn't solved anything, because a wrong room name used to pass without playing. The third argument of a play script is the part, the fourth is the picture prefix.
+- See-through leaves and blossom that light themselves need `alphaTest` carried over in `theme.js` (done), or they show as white cards.
+- If the same code runs in two trial copies, never refresh a copy while a test is running from it.
 - A `Socket` turns away a second item when it's full unless it's made with `swap: true`. Anything where the player tries things out needs it.
 - Signs: use `say()` (theme kits) so the words are sized to fit the box; fixed font sizes ran off the edge of some signs.
 - The mansion's flat candle flames are now real flickering ones (`wicks` in `theme.js`).
