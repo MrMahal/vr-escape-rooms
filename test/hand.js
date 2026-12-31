@@ -9,8 +9,11 @@ window.bot = {
   /** Stand where the thing can be picked. Returns null if nowhere works. */
   goto(t, { held = false, at } = {}) {
     const p = at ? at.clone() : t.center(); const live = new Set(game.liveSections);
-    for (const [x, z] of this.spots(p)) { game.loco.place(x, z); const i = game.theme.sectionAt(x); if (i !== game.theme.current) game.theme.enter(i); const e = this.look(p); if (held) return { x, z, d: e.distanceTo(p) };
+    // carrying something: stand where the place it goes isn't lined up behind another one that would take it too
+    const hand = held && this.held(), rest = hand ? game.interact.sockets.filter(k => k.enabled && k.accepts(hand)).map(k => k.world(new THREE.Vector3())).filter(w => w.distanceTo(p) > .02) : []; const clear = e => { const d = p.clone().sub(e).normalize(); return rest.every(w => w.clone().sub(e).normalize().angleTo(d) > Math.min(.10, w.distanceTo(p) / e.distanceTo(p) * .7)); }; let first = null;
+    for (const [x, z] of this.spots(p)) { game.loco.place(x, z); const i = game.theme.sectionAt(x); if (i !== game.theme.current) game.theme.enter(i); const e = this.look(p); if (held) { if (clear(e)) return { x, z, d: e.distanceTo(p) }; first ??= [x, z]; continue; }
       const m = game.input.mouse; const ray = m.ray; ray.origin.copy(e); ray.direction.copy(p).sub(e).normalize(); m.pos.copy(e); const got = game.interact.pick(m).thing; if (got === t) return { x, z, d: e.distanceTo(p) }; }
+    if (first) { game.loco.place(...first); return { x: first[0], z: first[1], d: this.look(p).distanceTo(p) }; }
     return null;
   },
   state() { return { solved: [...game.theme.solved], next: game.theme.next.map(p => p.id), section: game.theme.current, held: !!this.held() }; },

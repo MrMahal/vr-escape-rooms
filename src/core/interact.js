@@ -61,7 +61,7 @@ export class Item extends Thing {
   land() { const f = this.fly; if (!f) return; this.fly = null; this.o.position.copy(f.to.p); this.o.quaternion.copy(f.to.q); f.done?.(); }
   /** Finished with: nobody can pick it up again, though whoever has it in their hand can still put it down. */
   retire() { if (this.by) this.spent = true; else this.enabled = false; }
-  goHome(ms = .45) { this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }
+  goHome(ms = .45) { this.game.scene.attach(this.o); /* it may still hang from whatever it was put on */ this.fly = { t: 0, d: ms, p: this.o.position.clone(), q: this.o.quaternion.clone(), to: this.home }; }
   tick(dt) { if (!this.fly) return; const f = this.fly; f.t = Math.min(1, f.t + dt / f.d); const e = f.t * f.t * (3 - 2 * f.t); this.o.position.lerpVectors(f.p, f.to.p, e); this.o.position.y += Math.sin(Math.PI * e) * .04; this.o.quaternion.slerpQuaternions(f.q, f.to.q, e); if (f.t >= 1) { this.fly = null; f.done?.(); } }
 }
 const ghostMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexShader: 'varying vec3 n, v; void main(){ vec4 p = modelViewMatrix * vec4( position, 1.0 ); v = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec3 n, v; void main(){ float f = 1.0 - abs( dot( normalize( n ), normalize( v ) ) ); gl_FragColor = vec4( 1.0, 0.80, 0.45, 0.22 + 0.60 * f * f ); }' });

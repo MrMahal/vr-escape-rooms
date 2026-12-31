@@ -24,7 +24,7 @@ for q in (-1, 1):
 box('rl', (.052, 2 * W - .1, .115), (X1 - .026, 0, 2.46), wood, bevel=.006)
 # west: four painted leaves in pairs, paper windows beside them, and the balcony
 framed('x', X0, -W, W, H, M, 1, posts=(), rails=R, gaps=[(-OW, OW, OH)], up=M['leaf'])
-for y in (-OW - .065, OW + .065, -W + .06, W - .06): box('pr', (.10, .13, H - .13), (X0 + .050, y, (H - .13) / 2), red, bevel=.012, grain=False); [box('pg', (.112, .142, .045), (X0 + .050, y, z), gold, bevel=.004, grain=False) for z in (.24, 1.02, 2.46)]
+for y in (-OW - .062, OW + .062, -W + .06, W - .06): box('pr', (.10, .13, H - .13), (X0 + .050, y, (H - .13) / 2), red, bevel=.012, grain=False); [box('pg', (.112, .142, .045), (X0 + .050, y, z), gold, bevel=.004, grain=False) for z in (.24, 1.02, 2.46)]
 for q in (-1, 1): shoji('x', X0 + .021, q * 2.15, 1.085, 1.42, 1.30, M, 1, cols=5, rows=5)
 box('lt', (.12, 2 * OW + .02, .12), (X0 + .055, 0, OH + .06), black, bevel=.008, grain=False); wall('x', PX, -4.2, 4.2, -.3, 4.2, M['plaster'], [(-OW, OW, 0, OH)], face=-1)
 dx = X0 - .20

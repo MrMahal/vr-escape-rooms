@@ -60,8 +60,8 @@ def tatami(R, M, z=.0, over=.006):
     for x0, x1, y0, y1 in R:
         w, h = x1 - x0, y1 - y0; box('tm', (w - over, h - over, .030), ((x0 + x1) / 2, (y0 + y1) / 2, z + .015), M['mat'], bevel=.004, grain=False)
         for q in (-1, 1):
-            if w > h: box('te', (w - over - .002, .034, .0310), ((x0 + x1) / 2, (y0 + y1) / 2 + q * (h / 2 - .0158 - over / 2), z + .0162), M['edge'], bevel=.003, grain=False)
-            else: box('te', (.034, h - over - .002, .0310), ((x0 + x1) / 2 + q * (w / 2 - .0158 - over / 2), (y0 + y1) / 2, z + .0162), M['edge'], bevel=.003, grain=False)
+            if w > h: box('te', (w - over - .008, .034, .0310), ((x0 + x1) / 2, (y0 + y1) / 2 + q * (h / 2 - .0158 - over / 2), z + .0162), M['edge'], bevel=.003, grain=False)
+            else: box('te', (.034, h - over - .008, .0310), ((x0 + x1) / 2 + q * (w / 2 - .0158 - over / 2), (y0 + y1) / 2, z + .0162), M['edge'], bevel=.003, grain=False)
 
 
 def andon(x, y, M, h=.82, w=.27, power=14, z=0, glow='shade'):
