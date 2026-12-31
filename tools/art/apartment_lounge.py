@@ -26,7 +26,7 @@ kx, ky = -2.02, -1.72; box('kt', (.86, .86, .05), (kx, ky, .75), M['walnut'], be
 piano((2.30, -2.05, 0), 62, M) if False else piano((1.72, -.98, 0), 188, M)
 model('sofa_03', (X1 - .52, .62, 0), -90, .80, budget=6000); model('throw_pillows_01', (X1 - .52, .60, .40), -90, .62, budget=3500) if False else None
 canvas('x', X1, .62, 1.78, 1.36, .92, picture('penart2', f'{G}/pen_art2.png', .6), M, -1, 8)
-model('side_table_tall_01', (X1 - .32, 1.98, 0), 0, .86, budget=3500); lathe('tb', [(0, 0), (.09, 0), (.10, .02), (.07, .10), (.085, .20), (.05, .30), (.014, .34), (.014, .42), (0, .42)], (X1 - .32, 1.98, .655), M['noir'], seg=28); lathe('ts', [(.10, .22), (.17, 0), (.166, 0), (.096, .22)], (X1 - .32, 1.98, 1.02), M['shade'], seg=30, smooth=70); lamp('POINT', (X1 - .32, 1.98, 1.13), (1, .74, .46), 9, .08)
+model('side_table_tall_01', (X1 - .32, 1.98, 0), 0, .86, budget=3500); lathe('tb', [(0, 0), (.076, 0), (.080, .012), (.064, .024), (.070, .050), (.085, .095), (.094, .145), (.091, .195), (.074, .242), (.047, .275), (.025, .293), (.014, .308), (.014, .42), (0, .42)], (X1 - .32, 1.98, .655), M['noir'], seg=40, smooth=70); lathe('ts', [(.10, .22), (.17, 0), (.166, 0), (.096, .22)], (X1 - .32, 1.98, 1.02), M['shade'], seg=30, smooth=70); lamp('POINT', (X1 - .32, 1.98, 1.13), (1, .74, .46), 9, .08)
 o = plane('rug', 3.0, 2.0, (-.10, .22, .010), picture('penrug', f'{G}/pen_rug.png', .95), 'static', rot=(-90, 0, 0))
 # Winston's own footstool, by the fire
 gx, gy = -2.86, 1.42; lathe('of', [(0, .06), (.30, .06), (.33, .10), (.34, .30), (.31, .385), (.24, .41), (0, .41)], (gx, gy, 0), M['teal'], seg=40, smooth=60); lathe('ofb', [(.0, 0), (.28, 0), (.28, .06), (0, .06)], (gx, gy, 0), M['brass'], seg=36); lathe('ofc', [(.335, .09), (.345, .10), (.345, .12), (.335, .13)], (gx, gy, 0), M['brass'], seg=40); empty('guide', (gx, gy, .408), (0, 0, 52))
@@ -34,12 +34,12 @@ model('calathea_orbifolia_01', (3.02, 2.66, 0), 0, .01) if False else None
 def potplant(x, y, M, s=1.0, seed=1):
     """A tall leafy plant in a brass-banded pot."""
     q = random.Random(seed); lathe('pp', [(0, 0), (.15 * s, 0), (.20 * s, .06), (.21 * s, .36), (.19 * s, .36), (.18 * s, .30), (0, .30)], (x, y, 0), M['ivory'], seg=30, smooth=60); lathe('ppb', [(.206 * s, .06), (.213 * s, .06), (.213 * s, .085), (.206 * s, .085)], (x, y, 0), M['brass'], seg=30); lathe('ppe', [(0, .315), (.18 * s, .315)], (x, y, 0), M['dark'], seg=20)
-    leaf = flat('leafgreen', (.030, .115, .045), .42)
+    leaf = flat('leafgreen', (.055, .185, .070), .42)
     for i in range(22):
         a = q.uniform(0, 6.28); L = q.uniform(.55, 1.15) * s; e = q.uniform(.75, 1.42); b = Vector((x + .05 * math.cos(a), y + .05 * math.sin(a), .31)); V = []; F = []; n = 7; w = .055 * s * q.uniform(.8, 1.3); sd = Vector((-math.sin(a), math.cos(a), 0))
         for k in range(n + 1): t = k / n; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) * L * t + Vector((math.cos(a), math.sin(a), -1.1)) * (.22 * L * t ** 2.4); ww = w * max(.06, math.sin(math.pi * min(1, .06 + max(0, t - .30) / .70 * .94))) if t > .30 else w * .07; V += [tuple(b + d - sd * ww), tuple(b + d + Vector((0, 0, -.18 * ww))), tuple(b + d + sd * ww)]
         for k in range(n): F += [(k * 3, k * 3 + 1, k * 3 + 4, k * 3 + 3), (k * 3 + 1, k * 3 + 2, k * 3 + 5, k * 3 + 4)]
-        N = len(V); V += [(vx, vy, vz - .0012) for vx, vy, vz in V]; F += [tuple(N + j for j in reversed(f)) for f in F]; mesh('leaf', V, F, leaf, smooth=70)
+        N = len(V); up = Vector((-math.sin(e) * math.cos(a), -math.sin(e) * math.sin(a), math.cos(e))) * .0014; V += [tuple(Vector(v) + up) for v in V]; F += [tuple(N + j for j in reversed(f)) for f in F]; mesh('leaf', V, F, leaf, smooth=70)
 potplant(3.02, -2.18, M, 1.0, 3); potplant(.24, 2.62, M, .92, 9)
 globe((-.10, .22, H), .13, .52, M, 0); globe((.30, .46, H), .10, .74, M, 0); globe((-.46, .02, H), .11, .66, M, 0); lamp('POINT', (-.08, .22, 1.98), (1, .76, .50), 26, .26)
 spots([(-2.4, 2.35), (-.9, 2.35), (1.62, 1.55), (-2.0, -1.2), (2.4, -.4), (-2.6, 0)], M, H, 7)

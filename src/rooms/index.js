@@ -9,4 +9,6 @@ export const ROOMS = [
   { id: 'train', short: 'Snow, steam and a dormouse', title: 'Midnight Express', sub: 'A night train asleep in the snow, and a dormouse who would like his breakfast.', load: () => import('./train.js') },
   { id: 'pharaoh', short: 'Puzzles, and a small blue hippo', title: "Pharaoh's Pyramid", sub: 'Bright paint, golden doors, and a pottery hippo who would like to see the sunrise.', load: () => import('./pharaoh.js') },
   { id: 'giant', short: 'You are the size of a thumb', title: "The Giant's Kitchen", sub: 'Biscuits as big as doors, and a ladybird who knows the way to the cake.', load: () => import('./giant.js') },
+  { id: 'apartment', short: 'Champagne, and a sausage dog', title: 'Luxury Apartment', sub: 'New Year on the fortieth floor, and a sausage dog who has been told not to help.', load: () => import('./apartment.js') },
+  { id: 'samurai', short: 'Tea at the top of the tower', title: 'The Samurai Castle', sub: 'Blossom, gold screens, and a paper crane who used to be a letter.', load: () => import('./samurai.js') },
 ];
