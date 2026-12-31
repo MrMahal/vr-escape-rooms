@@ -38,6 +38,12 @@ What the owner said: the Lost Temple's clue board by the date dial went plain cl
 - One saved game per room, in that browser's storage (`ver.saved.<id>`), including half-done puzzles. Once saved, or carried on from a save, it keeps up after every puzzle. Finishing clears it. Guests in a shared game can't save.
 - What the guide says, story or hint, goes through `Game.tell` and waits for OK, with Hear it again beside it. A or X also closes it. `toast` is only for passing remarks and does fade; it sits above the guide's words if they're still up. If you walk off without closing them they come along on arrival, never when you just turn your head. Pressing OK on the very last words opens the end menu.
 
+## Next themes (owner's picks, 31 Dec)
+Asked for six more. The owner ticked almost every idea and added one of their own, so all of these are wanted. Order chosen by Claude for variety; six first, the rest queued.
+- **First six:** 7 Pirate Galleon, 8 Midnight Express (1920s train), 9 Luxury Apartment (owner's own idea), 10 Pharaoh's Pyramid, 11 Giant's Kitchen (you've shrunk), 12 Samurai Castle.
+- **Queued:** Sky Airship, Wild West Bank, Viking Ice Hall, Lost City of Atlantis, Santa's Workshop, Sweet Factory, Victorian Detective, Dinosaur Island Lab, Magician's Theatre, Time Machine. Not picked: Deep Sea Submarine.
+- Same rules as the first six: three sections, secret doors, new kinds of puzzle, no scares, one finished and tested before the next. **Ship, train and airship must stand still**: no rocking, and nothing sliding past the windows, or people will feel sick (ship at anchor, train stopped in the snow).
+
 ## Playing together
 
 - Up to 4 players on any mix of headset, phone, computer. `src/core/net.js` (link), `src/core/avatar.js` (what a friend looks like), front page section in `index.html` + `src/main.js`, headset menu rows in `Game.friends()`.
@@ -50,6 +56,20 @@ What the owner said: the Lost Temple's clue board by the date dial went plain cl
 - `DUO=guest` makes the robot the one who joined. Pair tests draw at 2 to 3 frames a second, so never run them beside a bake; `game.tapMs` stretches the tap time for them.
 - A puzzle that depends on *how long* something rests (safe dial) is decided by the screen of whoever last touched it, then shared.
 - `?broker=host:port` points at a different introduction service (tests run their own).
+
+### Double check of joining, 31 Dec
+The owner asked whether adding another player really works and is easy. It mostly did, but these were real faults and are fixed:
+- **A blip killed the invite.** If the inviter's internet dropped for a few seconds, their link was destroyed for good. Now the link is never thrown away once it has opened, and it reconnects every 2.5 seconds.
+- **Early friends were turned away.** Opening the link before the inviter was ready said "can't find that game". Now it waits up to 10 minutes and gets in by itself.
+- **Busy phones thought they'd lost the connection.** The heartbeat ignores its own stalls, and the limit is 22 seconds.
+- **Old copies of the page.** Every build carries a stamp (`__BUILD__`). If two players have different ones, the older page refreshes itself once and carries on joining.
+- **One failed download** used to end the attempt. Now it tries again three times.
+- **Joining from inside the headset** left the start panel off to one side. `Loco.place` now refreshes `game.eye`, and the panel is placed again on arrival.
+Made easier: the inviter's page shows a square to point a phone camera at (`qrcode-generator`, only loaded when needed); Join a friend in the headset opens a five-figure keypad; guests are told whose game they're in; two people with the same name become "Phone" and "Phone 2".
+
+**How to play** (`Game.how`) comes up by itself the first time on each device, and is in the start panel and the pause menu after that. In the headset, `src/core/coach.js` labels the real buttons on each controller while it's open. With bare hands, pointing at the wrist watch and pinching opens the menu (`Interact.onWatch`). Tests hide it unless the address has `&how`.
+
+Tests: `join.mjs` (joining troubles), `together.mjs` (three players finish a room, follow to the next, the inviter leaves), `how.mjs` (first-timer view and bare hands), `net.mjs`. `crowd()` in `test/lib.mjs` gives each player their own browser, about five times quicker. Never run more than two of these games at once. Not testable from here: two different home networks, or mobile data.
 
 ## Playing on a flat screen (phone, computer)
 Reworked 27 Dec after the owner played alone on an Android phone. Two faults: a key flew home when they tapped to walk with it, and dragging or pinching that happened to start on a letter picked the letter up again and again.
@@ -181,3 +201,22 @@ Vault (riveted steel, deposit boxes)
 7. lasers: drag the pegs until no two beams cross -> shutter over the safe lifts.
 8. safe: turn the dial, watch and feel for the click, three numbers -> safe opens on five moonstones.
 9. gems: test each on the lamp, scale and frost plate; only one matches the card; set it on the stand -> vault door opens, dawn.
+
+## Pirate Galleon puzzle plan (theme 7, draft)
+
+The *Sea Magpie*, at anchor in a quiet moonlit cove. Nothing rocks and nothing outside moves. The crew is ashore; Captain Morwenna Flint has promised a share of her treasure, and the rowing boat home, to anyone clever enough to find where she hid it before the tide turns. Guide: Inky, a small octopus in a jar. Rooms along -x: `galleon_hold`, `galleon_guns`, `galleon_cabin`; code `src/rooms/galleon/`; shared art `tools/art/ship.py`.
+
+Cargo hold (lanterns, barrels, moonlight down through the grating)
+1. keys: a sea chest with the stamp of its key pressed in wax; pick the right key off a board of keys -> two jugs.
+2. grog: two jugs with no marks between them, a barrel tap and a drain; put exactly the right number of pints on the cook's scale -> cannonballs drop into the rack.
+3. chute: three cannonballs roll down a board of wooden gates that flip each time a ball goes past; set the gates so each ball ends in its own bucket -> secret door in the planking.
+
+Gun deck (cannon, open gunports, moonlit sea)
+4. map: find the torn pieces hidden round the deck and fit them together on the table.
+5. chart: follow the ship's log leg by leg on the squared chart and mark where she ended up -> gives the range.
+6. cannon: load it in the order in the gunner's rhyme, set the height for the range, light it -> it blows the planks off the captain's door. A soft boom with a slow fuse, so nobody is startled.
+
+Captain's cabin (great stern windows)
+7. pearls: jump pearls over each other until one is left -> little spade.
+8. sand: a tray model of the island; each hole you dig tells how many steps away the treasure is -> compass needle.
+9. helm: with the needle in, turn the ship's wheel to the headings you get by reading the map from landmark to landmark -> treasure, sunrise, boat home.

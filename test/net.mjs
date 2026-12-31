@@ -1,7 +1,7 @@
 // Playing together: joining late, two people grabbing one thing, losing the link, hints, the clock, starting again, a full game and a wrong code.
 // node test/net.mjs [live]   (live uses the real public introduction service)
-import { serve, launch, open, broker, state } from './lib.mjs';
-const live = process.argv.includes('live'), srv = await serve(), b = await launch(), br = live ? { at: '', close() {} } : await broker(), t0 = Date.now(); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : x, Math.round((Date.now() - t0) / 1000) + 's'); };
+import { serve, crowd, open, broker, state } from './lib.mjs';
+const live = process.argv.includes('live'), srv = await serve(), b = await crowd(), br = live ? { at: '', close() {} } : await broker(), t0 = Date.now(); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : x, Math.round((Date.now() - t0) / 1000) + 's'); };
 const init = n => `localStorage.setItem('ver.settings', JSON.stringify({ music: 0, level: '${n === 'Bo' ? 'hard' : 'easy'}' })); localStorage.setItem('ver.name', '${n}')`, Q = live ? '' : `&broker=${br.at}`; const ready = "window.game && !net.loading && !document.getElementById('flat').disabled", sleep = ms => new Promise(r => setTimeout(r, ms)), until = (p, f, a, t = 30000) => p.waitForFunction(f, a, { timeout: t }).then(() => true, () => false);
 const A = await open(b, srv.url, `auto&fresh&room=temple&seed=5${Q}`, { w: 260, h: 200, init: init('Ann') }); const code = await A.evaluate(() => net.host()); ok('code has five figures', /^\d{5}$/.test(code), code);
 // something half done before anyone arrives: one pillar turned, one tile moved, one puzzle solved
@@ -22,5 +22,5 @@ const more = await Promise.all(['Cy', 'Di'].map(n => open(b, srv.url, `join=${co
 await more[1].context().close(); ok('leaving is noticed', await until(A, () => net.players.size === 2, null, 20000)); await more[0].context().close();
 // start again, from the guest
 const seed = await A.evaluate(() => game.theme.seed); await B.evaluate(() => game.restart()); ok('guest can ask to start again', await until(A, s => game.theme?.seed !== s && game.playing, seed, 40000)); const s2 = await A.evaluate(() => game.theme.seed); ok('guest follows into the new room', await until(B, s => game.theme?.seed === s && !net.loading && game.playing, s2, 40000)); await same('and it matches');
-await B.evaluate(() => net.leave()); ok('leave', await until(A, () => net.players.size === 0, null, 15000)); const F = await open(b, srv.url, `join=10001${Q}`, { w: 160, h: 120, init: init('Flo'), wait: "/Can't find/.test(document.getElementById('pnote')?.textContent)" }).catch(() => null); ok('wrong code explained', !!F);
+await B.evaluate(() => net.leave()); ok('leave', await until(A, () => net.players.size === 0, null, 15000)); const F = await open(b, srv.url, `join=10001${Q}`, { w: 160, h: 120, init: init('Flo'), wait: "/Can't find game 10001/.test(document.getElementById('lead')?.textContent)" }).catch(() => null); ok('wrong code explained', !!F);
 for (const [n, p] of [['A', A], ['B', B]]) if (p.errors.length) { bad++; console.log(n, p.errors.slice(0, 5)); } console.log(bad ? `FAILED ${bad}` : 'PASSED'); await b.close(); br.close(); await srv.close(); process.exit(bad ? 1 : 0);

@@ -54,6 +54,8 @@ const S = {
   magic: (o, t) => { for (let i = 0; i < 9; i++) tone(o, NOTE(74 + [0, 2, 4, 7, 9, 12, 14, 16, 19][i]), t + i * .05, .08, .7); hiss(o, t, .10, .9, { f: 6000, q: 1, at: .2 }); },
   slab: (o, t) => { hiss(o, t, .8, .34, { type: 'lowpass', f: 420, q: 1, to: 170, at: .03 }); hiss(o, t, .16, .28, { f: 1100, q: .8, to: 600, at: .03 }); tone(o, 74, t + .30, .7, .14, { to: 44 }); hiss(o, t + .30, .4, .05, { f: 900, q: 1 }); },
   whoosh: (o, t) => { hiss(o, t, .55, .5, { f: 380, q: .8, to: 1500, at: .08 }); hiss(o, t + .1, .25, .5, { type: 'lowpass', f: 700, to: 200 }); },
+  /** A big gun heard through cotton wool: it swells instead of cracking, so nobody jumps. */
+  boom: (o, t) => { hiss(o, t, .9, 1.6, { type: 'lowpass', f: 210, q: .8, to: 60, at: .07 }); tone(o, 78, t, .9, 1.1, { to: 34, at: .06 }); hiss(o, t + .1, .16, 1.4, { type: 'lowpass', f: 900, to: 160, at: .12 }); }, fizz: (o, t) => { hiss(o, t, .16, 1.5, { type: 'highpass', f: 3800, to: 5600, at: .12 }); },
   splash: (o, t) => { hiss(o, t, .5, .5, { type: 'lowpass', f: 1400, to: 300 }); for (let i = 0; i < 5; i++) tone(o, 500 + Math.random() * 700, t + .1 + i * .07, .08, .06, { to: 1500 }); },
 };
 export function play(name, at, vol = 1, delay = 0) { if (!ctx || ctx.state !== 'running') return; S[name](out(at, vol), ctx.currentTime + .005 + delay); }

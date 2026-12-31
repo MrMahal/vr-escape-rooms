@@ -78,7 +78,7 @@ export class Socket {
     if (along > 0 && along < REACH) { const off = t.addScaledVector(p.ray.direction, -along).length() / (Math.max(this.radius, .08) + along * .055); if (off < 1) s = Math.min(s, .08 + off * .8); } return s > 1 ? null : p.aim === this ? s * .8 - .05 : s;
   }
   score(item, p) { if (!p.isMouse) return this.reach(item, p); const w = this.world(tmp2); /* on a flat screen only pointing at it counts, or every tap made beside it would put the thing back */ const t = w.clone().sub(p.ray.origin); const along = t.dot(p.ray.direction); if (along < 0 || along > REACH || (p.ray.direction.y < 0 && along > (p.ray.origin.y - (this.game.loco.floorY ?? 0)) / -p.ray.direction.y + .15)) return null; const off = t.addScaledVector(p.ray.direction, -along).length(); return off < this.radius + along * .025 ? off : null; }
-  put(item, instant) { const other = this.item; if (other && other !== item) { other.socket = null; this.item = null; const back = item.came; if (back && back !== this && !back.item) back.put(other, instant); else other.goHome(); } this.item = item; item.socket = this; const done = () => { item.o.position.copy(this.world(V())); this.o.getWorldQuaternion(item.o.quaternion); this.attach && this.attach.attach(item.o); if (!instant) audio.play(this.sound ?? 'place', item.o); this.onPut?.(item, instant); }; if (instant) { item.fly = null; this.game.scene.attach(item.o); done(); } else { this.game.scene.attach(item.o); item.fly = { t: 0, d: .22, p: item.o.position.clone(), q: item.o.quaternion.clone(), to: { p: this.world(V()), q: this.o.getWorldQuaternion(new THREE.Quaternion()) }, done }; } }
+  put(item, instant) { const other = this.item; if (other && other !== item) { other.socket = null; this.item = null; const back = item.came; if (back && back !== this && !back.item) back.put(other, instant); else other.goHome(); } this.item = item; item.socket = this; const done = () => { item.o.position.copy(this.world(V())); this.o.getWorldQuaternion(item.o.quaternion); this.attach && this.attach.attach(item.o); if (!instant) audio.play(this.sound ?? 'place', item.o); this.onPut?.(item, instant); }; if (instant) { item.fly = null; this.game.scene.attach(item.o); done(); } else { this.game.scene.attach(item.o); item.fly = { t: 0, d: .22, p: item.o.position.clone(), q: item.o.quaternion.clone(), to: { p: this.world(V()), q: this.o.getWorldQuaternion(new THREE.Quaternion()) }, done, end: this.game.net.clock() + 220 }; } }
 }
 
 /** Dials, wheels, clock hands, valves, cranks. Point and drag around it, or tap to click it on one step. */
@@ -148,8 +148,11 @@ export class Interact {
   }
   /** Bend the beam to the spot it has found, so you can see it has taken. */
   lean(p, at) { const rig = this.game.rig; q.setFromUnitVectors(FWD, pa.copy(p.ray.origin).sub(at).normalize()); p.line.quaternion.copy(rig.getWorldQuaternion(tmpQ).invert()).multiply(q); }
+  /** Bare hands have no menu button, so the watch is one: point at it with the other hand and pinch. */
+  onWatch(p) { const w = this.game.wm; if (!w.visible || p.handed === 'left') return false; w.getWorldPosition(pa); const d = pa.distanceTo(p.ray.origin); return d < .9 && p.ray.distanceToPoint(pa) < .045 || d < .06; }
   press(p, btn) {
     audio.unlock(); if (p.held) { if (p.keep) p.btn = btn; return !p.isMouse; } if (p.grabbed && !p.isMouse) return true; p.btn = btn;
+    if (p.isHand && this.onWatch(p)) { this.game.toggleMenu(); return true; }
     if (p.panel) { p.panel.pan.press(p.panel.index); if (p.panel.index >= 0) { audio.play('click', p.dot.position, .5); p.pulse(.4, 15); } return true; }
     const t = p.hover; if (t && t.enabled) { const N = this.game.net; this.game.lastAction = performance.now(); if (t.kind === 'item') { N.act('g', t, p); t.grab(p); p.heldAt = performance.now(); p.keep = false; } else if (t.kind === 'rotary') { N.act('b', t, p); t.begin(p); } else { p.pulse(.5, 25); if (!t.mine) N.act('p', t, p); t.onPress?.(p); } return true; }
     if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;

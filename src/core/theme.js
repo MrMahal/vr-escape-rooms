@@ -7,12 +7,14 @@ export function rng(seed) { let a = seed >>> 0; const f = () => { a = (a + 0x6D2
 export const ease = t => t * t * (3 - 2 * t);
 const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), MC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane());
 
+/** A dropped download on a shaky connection is tried again before anyone is troubled with it. */
+const again = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 800 * 2 ** i)); } };
 /** One baked section of a theme. */
 const NP = new THREE.Plane();
 export class Section {
   constructor(game, name) { this.game = game; this.name = name; this.group = new THREE.Group(); this.group.visible = false; this.glow = { value: 1 }; this.tint = { value: new THREE.Vector3(1, 1, 1) }; this.key = { value: new THREE.Vector3(0, 2, 0) }; this.nodes = {}; this.flames = []; }
   async load(offset = [0, 0, 0]) {
-    const g = this.game; const [gltf, lm] = await Promise.all([g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes), g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`)]);
+    const g = this.game; const [gltf, lm] = await Promise.all([again(() => g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes)), again(() => g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`))]);
     lm.colorSpace = THREE.NoColorSpace; lm.channel = 1; lm.anisotropy = 2; this.lm = lm; const root = gltf.scene; this.group.add(root); this.group.position.fromArray(offset); const cache = new Map();
     const conv = (m, isBaked, unlit, mover) => { const k = m.uuid + isBaked + unlit + mover; if (cache.has(k)) return cache.get(k); let r; if (m.map) m.map.anisotropy = 8; for (const t of [m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; const glass = /glass(\.\d+)?$|lense/i.test(m.name); if (unlit) r = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, side: m.side }); else if (glass) { r = new THREE.MeshStandardMaterial({ color: 0x8898a0, transparent: true, opacity: .13, roughness: .05, metalness: .0, envMapIntensity: 1.6, depthWrite: false }); r.name = 'glass'; } else { const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.name = m.name; if (s.normalMap) s.normalScale.copy(m.normalScale); r = isBaked ? baked(s, lm, this, mover ? .09 : 0) : dynamic(s); if (/^flame|bulb/i.test(m.name)) r.emissive.set(0xffb060); } r.userData = { ...r.userData, src: m.name, lit: isBaked && !unlit && !glass ? 'baked' : '' }; cache.set(k, r); return r; };
     root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
@@ -87,13 +89,15 @@ export class Theme {
   /** The guide speaks. Hints (`puzzle_1`) are only sound, their words are already on show; the last hint of each puzzle has no recording. */
   speak(id) { if (/_3$/.test(id)) return audio.hush(); const T = this.constructor, say = () => audio.say(`voice/${this.id}/${id}.mp3`, this.owls[this.current]); say(); if (T.lines[id]) this.game.tell({ title: T.voice, text: T.lines[id], say, end: id === 'ending' }); }
   solve(id, instant = false) { if (this.solved.has(id)) return; const g = this.game; g.interact.landAll(); if (this.solved.has(id)) return; const quiet = g.quiet; if (!instant) { g.net.solved(id); g.quiet = false; } const p = this.puzzles.find(q => q.id === id); this.solved.add(id); if (!instant) { audio.play('success', null, .7); this.game.onSolved(p); } p.onSolve?.(instant); for (const w of this.guards ?? []) if (w.id === id) { if (instant) w.q.clear = true; else this.anim(w.sec, () => {}, () => { w.q.clear = true; }); } if (!instant) this.game.save(); this.after?.(id, instant); g.quiet = quiet; }
-  /** Tween helper. fn gets 0..1 eased. */
-  anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done }); }
+  /** Tween helper. fn gets 0..1 eased. `end` is when it's due to finish by the clock, so that in a shared game a slow screen can tell it has fallen behind. */
+  anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done, fresh: true, end: this.game.net.clock() + (delay + d) * 1000 }); }
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
   /** The guide turns its head to watch you, and blinks. */
   watchYou(o, e, dt, t) { for (const q of this.owls) q.visible = q === o; const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
-  tick(dt) { for (const a of [...this.anims]) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } } this.update?.(dt); }
+  tick(dt) { this.step(dt); this.update?.(dt); }
+  /** Move every tween on. One that has only just begun waits for the next frame, so none can finish early by the clock. */
+  step(dt) { const net = this.game.net; for (const a of [...this.anims]) { if (a.fresh) { a.fresh = false; continue; } a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) net.at(Math.min(a.end, net.clock()), a.done); } } }
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
     const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
