@@ -4,6 +4,7 @@
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). First tried on a real Quest on 26 Dec 2026.
 - **All six themes are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space), Museum Heist. Each played start to finish by the robot with a mouse and on a pretend Quest 3.
+- **Theme 7, Pirate Galleon, went live on 31 Dec** after every check passed, two players included. Six more are on the way (see "Next themes").
 - Final lighting (48 samples) is in and live for every room of all six themes.
 - Theme 5 files: art `tools/art/space*.py`, `spcart.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`.
 - Voice: `node test/lines.mjs <room> out.json`, then `tools/voice/make.py`. Hints 1 and 2 are recorded, so they must be the same words on every level. Check the count (10 story lines + 18 hints = 28 per theme) before publishing.
@@ -50,6 +51,16 @@ Asked for six more. The owner ticked almost every idea and added one of their ow
 - Hall of the River: ferry (river crossing), bricks (each is the two beneath it added, Egyptian numerals), gold (false scarab on the scales; needs the other two). Hall of the Stars: isles (bridges), stars (one-line drawing), sail (sun boat glides until stopped; needs the other two). Golden Chamber: timers (sand timers), eye (3 x 3 tiles, four turning studs), climb (coloured doors and slabs; needs the other two), then two great leaves slide open and you can step out on a terrace.
 ### Theme 11, Giant's Kitchen (id `giant`), planned puzzles, all new kinds
 - You've shrunk to the size of a thumb. Guide: Dot the ladybird. Worktop: matches (move one match to mend the sum), dominoes (a chain that matches end to end), icing (picture from the numbers at the edges). Table: dice (roll a giant die to its square with the right number up), soup (word search in alphabet soup), magnets (change one letter at a time). Windowsill: sweets (sort jars by colour), honey (honeycomb with neighbour counts), cake (slices that make exactly one whole). Ends with the window opening on a giant sunny garden.
+
+Written 31 Dec: code `src/rooms/giant.js`, `src/rooms/giant/`; art `tools/art/giant.py` (shared pieces), `giant_worktop.py`, `giant_table.py`, `giant_sill.py`, pictures `gikart.py`; guide `ladybird()` in `src/core/props.js`; tests `play-giant.mjs` (parts worktop, table, sill), `logic-giant.mjs`. Dot's voice: cori, pitch about 1.25. Signs of the puzzles are separate standing cards made in code.
+
+### Lessons from themes 7 to 11
+- A `Socket` turns away a second item when it's full unless it's made with `swap: true`. Anything where the player tries things out needs it.
+- Signs: use `say()` (theme kits) so the words are sized to fit the box; fixed font sizes ran off the edge of some signs.
+- The mansion's flat candle flames are now real flickering ones (`wicks` in `theme.js`).
+- Two-player plays (`DUO=1 node test/play-<room>.mjs ...`) need the machine to themselves: pause a bake with `kill -STOP <pid>` and start it again with `kill -CONT <pid>`.
+- Textures on a curved or long surface must repeat without a join (`wrap()` in `gikart.py`).
+- Order of work for a theme: logic with maths checks, art, rough bake, plays, `npm test -- <room>`, voice, proper bake, geometry again, index entry, build, `prune`, push, `site.mjs` and `live.mjs` on the live address.
 
 ## Playing together
 
