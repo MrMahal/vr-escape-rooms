@@ -7,4 +7,5 @@ export const ROOMS = [
   { id: 'museum', short: 'A jewel, and a stone cat', title: 'Museum Heist', sub: 'Midnight, a fake jewel, and a stone cat with a plan.', load: () => import('./museum.js') },
   { id: 'galleon', short: 'A treasure, and an octopus', title: 'Pirate Galleon', sub: 'A quiet ship, an absent crew, and an octopus who knows things.', load: () => import('./galleon.js') },
   { id: 'train', short: 'Snow, steam and a dormouse', title: 'Midnight Express', sub: 'A night train asleep in the snow, and a dormouse who would like his breakfast.', load: () => import('./train.js') },
+  { id: 'pharaoh', short: 'Puzzles, and a small blue hippo', title: "Pharaoh's Pyramid", sub: 'Bright paint, golden doors, and a pottery hippo who would like to see the sunrise.', load: () => import('./pharaoh.js') },
 ];
