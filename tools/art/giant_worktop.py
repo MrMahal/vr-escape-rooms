@@ -5,7 +5,7 @@ random.seed(83); reset(); X0, X1, W = -3.5, 3.5, W3; M = mats(); H = 7.0; FX = 9
 slab(X0, FX, FY, W, 0, M['oak']); cyl('edge', .34, FX - PX, ((FX + PX) / 2, FY, -.34), M['oak'], seg=28, rot=(0, 90, 0)); wall('y', FY - .02, PX, FX, -2.4, -.34, M['dark'], face=-1); slab(PX, X0, FY, -W, 0, M['oak'], name='slab2')
 tiled(PX, FX, M, H); slab(PX, FX, -.9, W, H, M['cream'], up=False); box('cbf', (FX - PX, .16, .62), ((FX + PX) / 2, -.98, H + .14), M['paint'], bevel=.02, grain=False)
 box('strip', (7.4, .34, .14), (-.2, 1.1, H - .072), M['white'], bevel=.02, grain=False); s = box('stripg', (7.2, .24, .03), (-.2, 1.1, H - .150), M['glow'], bevel=0, grain=False)
-lounge()
+lounge(); lid()
 # south: a wooden ruler standing on its edge
 RL = 7.6; rx = .02; box('rul', (RL, .11, .96), (rx, -W - .055, .48), M['pine'], bevel=.012); plane('rulp', RL - .03, .93, (rx, -W + .0025, .48), M['ruler'], rot=(0, 0, 180)); box('rule', (RL, .020, .030), (rx, -W - .055, .965), M['brass'], bevel=.004, grain=False)
 for x in (-3.25, 3.3): cube(x, -W - .34, 0, .42, M, 11 if x < 0 else -8)

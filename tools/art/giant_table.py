@@ -2,13 +2,13 @@
 from giant import *
 random.seed(84); reset(); X0, X1, W = -11.2, -4.2, W3; CX = -7.7; M = mats(); H = 7.8; FY = -8.6; PX = X0 - .70
 # a gingham cloth that runs on to the edge of the table and hangs over it
-slab(X0, X1, FY, W, 0, M['ging']); slab(PX, X0, FY, -W, 0, M['ging'], name='slab2')
+slab(X0, X1, FY, W, 0, M['ging']); slab(X1, X1 + .12, DW, W, 0, M['ging'], name='slab3'); slab(X1, X1 + .12, -5.2, -DW, 0, M['ging'], name='slab4'); slab(PX, X0, FY, -W, 0, M['ging'], name='slab2')
 v = []; f = []; n = 60
 for i in range(n + 1): x = PX + (X1 - PX) * i / n; w = .10 * math.sin(i * 1.05); v += [(x, FY, 0), (x, FY - .12, -.05), (x, FY - .20 + w * .4, -.6), (x, FY - .20 + w, -2.6)]
 for i in range(n):
     for j in range(3): k = i * 4 + j; f.append((k, k + 1, k + 5, k + 4))
 mesh('hang', v, f, M['ging'], smooth=70)
-tiled(PX, X1, M, H); box('shf', (X1 - PX, 1.30, .16), ((X1 + PX) / 2, W - .66, H + .06), M['pine'], bevel=.03); lounge()
+tiled(PX, X1, M, H); box('shf', (X1 - PX, 1.30, .16), ((X1 + PX) / 2, W - .66, H + .06), M['pine'], bevel=.03); lounge(); lid()
 for x in (-10.4, -5.4): extrude('brk', [(0, 0), (-1.0, 0), (-.72, -.14), (-.22, -.42), (-.12, -.95), (0, -1.0)], .16, (x, W - .012, H - .022), M['pine'], rot=(90, 0, 90), bevel=.01)
 # south: a wall of sugar cubes
 s = .43; x = X0 + .24; k = 0
@@ -43,12 +43,12 @@ PXC = -6.05; pw, ph, pd = 2.70, 3.60, .82; yb = W - .16 - pd; box('pk', (pw, pd,
 zc = ph / 2 + (.5 - (590 + 1590) / 2 / 2048) * (ph - .02); empty('soup', (PXC, yb - .006, zc))
 TX = -9.45; tw, th = 2.72, 1.96; ty = W - .24; box('tr', (tw, .035, th), (TX, ty, 1.40), M['tray'], bevel=.014, grain=False)
 for q in (-1, 1): box('tre', (.05, .11, th), (TX + q * (tw / 2 - .02), ty - .035, 1.40), M['tray'], bevel=.018, grain=False); box('trf', (tw, .11, .05), (TX, ty - .035, 1.40 + q * (th / 2 - .02)), M['tray'], bevel=.018, grain=False)
-box('trs', (2.5, .34, .40), (TX, W - .26, .20), M['pine'], bevel=.03); empty('magnets', (TX, ty - .0185, 1.40))
+box('trs', (2.5, .34, .435), (TX, W - .26, .2175), M['pine'], bevel=.03); empty('magnets', (TX, ty - .0185, 1.40))
 # south: a tin of mustard for a table, with the board for the big die on it
 MX = -7.55; can((MX, -1.86, 0), .98, .74, M['mustard'], M['red'], M, turn=0, seg=64, knob=False); empty('dice', (MX, -1.86, .7745), (0, 0, 180))
 # breakfast itself, far too big to eat
 model('croissant_2k', (-9.4, -5.1, .02), -18, 22, budget=2000); model('tea_set_01_2k', (-6.1 - .153 * 22, -4.95 + .048 * 22, -.04 + .016 * 22 * 0), 0, 22, budget=5200, drop=('cup_small_02', 'plate', 'saucer', 'sugar', 'teapot'))
-model('food_kiwi_01_2k', (-10.6, -7.0, .9), 0, 20, budget=2000, tilt=(86, 0)); model('metal_jug_2k', (-5.0, -7.4, 0), 40, 14, budget=2600)
+model('food_kiwi_01_2k', (-10.6, -7.0, .60), 0, 20, budget=2000, tilt=(86, 0)); model('metal_jug_2k', (-5.0, -7.4, 0), 40, 14, budget=2600)
 # a cork for the guide
 GX, GY = -4.95, -2.35; lathe('ck', [(0, 0), (.27, 0), (.29, .03), (.33, .86), (.31, .90), (0, .90)], (GX, GY, 0), M['cork'], seg=40); empty('guide', (GX, GY, .901), (0, 0, 60)); lathe('pep', [(.36, 0), (.38, .03), (.34, .9), (.30, 1.20)], (X0 + .62, -2.42, 0), M['white'], seg=40); lathe('pep2', [(.31, 1.18), (.33, 1.21), (.30, 1.42), (.16, 1.58), (0, 1.62)], (X0 + .62, -2.42, 0), M['steel'], seg=40)
 box('crd', (.018, 1.02, 1.22), (bx + .040, 1.92, 1.56), M['card'], bevel=.004, grain=False); empty('steps', (bx + .0495, 1.92, 1.56), (0, 0, 90)); empty('spawn', (-4.9, 0, 0))

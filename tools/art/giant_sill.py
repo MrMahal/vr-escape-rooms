@@ -2,7 +2,7 @@
 from giant import *
 random.seed(85); reset(); X0, X1, W = -18.8, -11.9, W3; CX = (X0 + X1) / 2; M = mats(); H = 7.8; FY = -8.6
 slab(X0, X1, FY, W, 0, M['sill']); cyl('edge', .30, X1 - X0, (CX, FY, -.30), M['sill'], seg=26, rot=(0, 90, 0)); wall('y', FY - .02, X0, X1, -2.4, -.30, M['plaster'], face=-1)
-tiled(X0, X1, M, H); box('shf', (X1 - X0, 1.30, .16), (CX, W - .66, H + .06), M['pine'], bevel=.03); lounge(-140, 20)
+tiled(X0, X1, M, H); box('shf', (X1 - X0, 1.30, .16), (CX, W - .66, H + .06), M['pine'], bevel=.03); lounge(-140, 20); lid()
 for x in (-17.6, -13.0): extrude('brk', [(0, 0), (-1.0, 0), (-.72, -.14), (-.22, -.42), (-.12, -.95), (0, -1.0)], .16, (x, W - .012, H - .022), M['pine'], rot=(90, 0, 90), bevel=.01)
 # south: a stack of colouring pencils
 cols = [('red', (.50, .040, .050)), ('blu', (.045, .14, .42)), ('grn', (.06, .30, .13)), ('yel', (.80, .50, .055)), ('pur', (.24, .07, .32)), ('orn', (.72, .22, .035)), ('pnk', (.80, .30, .40))]; r = .142; hexa = [(r * math.cos(rad(60 * k + 30)), r * math.sin(rad(60 * k + 30))) for k in range(6)]; PM = {k: flat('gikpen' + k, c, .30) for k, c in cols}
@@ -15,7 +15,7 @@ for i, (a, b, c, fl) in enumerate(((-18.66, -12.15, 'red', 1), (-18.60, -12.25, 
 for i, (a, b, c, fl) in enumerate(((-18.64, -12.2, 'pur', -1), (-18.62, -12.2, 'orn', 1), (-18.66, -12.2, 'pnk', -1))): pencil(a, b, -W - .16 - dy - .02, r + i * (dy + .003), c, fl)
 for x in (-18.05, -12.85): box('band', (.12, .012, 4 * dy + .06), (x, -W - .030, 2 * dy + .02), M['green'], bevel=.003, grain=False)
 # east: the back of the bread bin, with the crusts round the way through
-bw, bh, bx = 2.93, 4.9, X1 - .02; extrude('bin', [(-bw, 0), (-DW, 0), (-DW, DH), (DW, DH), (DW, 0), (bw, 0), (bw, bh - .7)] + [(bw - .7 + .7 * math.cos(a), bh - .7 + .7 * math.sin(a)) for a in [math.pi / 2 * k / 10 for k in range(1, 11)]] + [(-bw + .7 - .7 * math.sin(a), bh - .7 + .7 * math.cos(a)) for a in [math.pi / 2 * k / 10 for k in range(0, 10)]] + [(-bw, bh - .7)], .20, (bx + .10, 0, 0), M['cream'], rot=(90, 0, 90), bevel=.03)
+bw, bh, bx = 2.965, 4.9, X1 - .02; extrude('bin', [(-bw, 0), (-DW, 0), (-DW, DH), (DW, DH), (DW, 0), (bw, 0), (bw, bh - .7)] + [(bw - .7 + .7 * math.cos(a), bh - .7 + .7 * math.sin(a)) for a in [math.pi / 2 * k / 10 for k in range(1, 11)]] + [(-bw + .7 - .7 * math.sin(a), bh - .7 + .7 * math.cos(a)) for a in [math.pi / 2 * k / 10 for k in range(0, 10)]] + [(-bw, bh - .7)], .20, (bx + .10, 0, 0), M['cream'], rot=(90, 0, 90), bevel=.03)
 R = slice_of_toast(DW + .22, DH + .26); extrude('cru', [(-DW - .20, 0), (-DW, 0), (-DW, DH), (DW, DH), (DW, 0), (DW + .20, 0)] + R[2:], .13, (bx - .060, 0, 0), M['crust'], rot=(90, 0, 90), bevel=.02); run('x', bx - .03, -bw + .06, bw - .06, 4.05, .07, .022, M['red'], -1, .006); run('x', bx - .03, -bw + .06, bw - .06, .13, .07, .022, M['red'], -1, .006, [(-DW - .34, DW + .34)])
 wall('x', X1 + .16, FY + 2.0, W, 0, H, M['dark'], [(-bw + .1, bw - .1, 0, bh - .8)], face=-1)
 # west: the window wall and its two sashes; the lower one slides up behind the upper
@@ -58,8 +58,8 @@ for o in (ow, fw, hw_):
     o['kind'] = 'dyn'; o['unlit'] = 1; o['nobake'] = 1; o.visible_shadow = o.visible_diffuse = False
 # north: honeycomb in its wooden frame, and a rack for the sweets
 HX = -13.75; hw, hh = 2.30, 2.06; hz = 1.52
-for q in (-1, 1): box('hf', (.13, .16, hh), (HX + q * (hw / 2 - .065), W - .17, hz), M['pine'], bevel=.014); box('hf', (hw + (.34 if q > 0 else 0), .16, .13), (HX, W - .169, hz + q * (hh / 2 - .065)), M['pine'], bevel=.014)
-box('hb', (hw - .2, .03, hh - .2), (HX, W - .14, hz), flat('gikwax', (.52, .27, .055), .5), bevel=0, grain=False); box('hs', (hw - .1, .36, .48), (HX, W - .20, .24), M['cork'], bevel=.03, grain=False); empty('honey', (HX, W - .1565, hz))
+for q in (-1, 1): box('hf', (.13, .16, hh), (HX + q * (hw / 2 - .065), W - .17, hz), M['pine'], bevel=.014); box('hf', (hw + (.34 if q > 0 else .05), .16, .13), (HX, W - .169, hz + q * (hh / 2 - .065)), M['pine'], bevel=.014)
+box('hb', (hw - .2, .03, hh - .2), (HX, W - .14, hz), flat('gikwax', (.52, .27, .055), .5), bevel=0, grain=False); box('hs', (hw - .1, .36, .50), (HX, W - .20, .25), M['cork'], bevel=.03, grain=False); empty('honey', (HX, W - .1565, hz))
 SX = -16.95; box('rk', (3.10, .86, .10), (SX, W - .60, .71), M['pine'], bevel=.02)
 for q in (-1, 1): box('rl', (.20, .74, .66), (SX + q * 1.30, W - .60, .33), M['pine'], bevel=.02)
 box('rkb', (3.10, .06, .46), (SX, W - .20, .98), M['pine'], bevel=.014); empty('sweets', (SX, W - .60, .7605)); empty('sweetsign', (SX, W - .02, 2.36))
@@ -67,7 +67,7 @@ box('rkb', (3.10, .06, .46), (SX, W - .20, .98), M['pine'], bevel=.014); empty('
 KX = -15.35; box('kt', (3.05, 1.30, .74), (KX, -W + .78, .37), M['pink'], bevel=.10, grain=False); box('ktl', (3.12, 1.37, .16), (KX, -W + .78, .70), M['cream'], bevel=.05, grain=False); empty('cake', (KX, -W + .78, .7805), (0, 0, 180))
 for x in (KX - 1.1, KX, KX + 1.1): sphere('kd', .16, (x, -W + 1.43, .32), M['cream'], seg=20, scale=(1, .06, 1))
 # cakes beyond, and a pot plant
-model('strawberry_chocolate_cake_2k', (-14.3, -6.0, 0), 20, 14, budget=7000); model('carrot_cake_2k', (-17.1, -5.6, 0), 0, 10, budget=5000)
+model('strawberry_chocolate_cake_2k', (-14.3, -6.0, .006), 20, 14, budget=7000); model('carrot_cake_2k', (-17.1, -5.6, 0), 0, 10, budget=5000)
 pegcard(-18.05, -2.10, 62, M); GX, GY = -12.72, -2.28; lathe('ck', [(0, 0), (.27, 0), (.29, .03), (.33, .86), (.31, .90), (0, .90)], (GX, GY, 0), M['cork'], seg=40); empty('guide', (GX, GY, .901), (0, 0, 60)); empty('spawn', (-12.6, 0, 0)); empty('perch', (X0 - 2.0, -.95, .0), (0, 0, 70))
 lamp('AREA', (X0 - .9, 0, 3.6), (1, .97, .90), 330, 4.6, (0, -90, 0), 5.4); lamp('AREA', (CX, -7.6, 5.4), (1, .93, .80), 330, 6.4, (62, 0, 0), 3.0); lamp('AREA', (X0 - 2.9, 0, 9.0), (1, .97, .88), 250, 4, (0, 0, 0)); lamp('AREA', (CX, -.4, 7.4), (1, .90, .72), 90, 3, (0, 0, 0))
 finish_room('giant_sill', 2048, 224)
