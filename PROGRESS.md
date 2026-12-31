@@ -68,6 +68,7 @@ Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train
 ### Lessons from themes 7 to 12
 - **Passing remarks used to swallow presses** (found 31 Dec by a two-player game: "Phone has joined you" floated over the puzzle). `speech.thru` lets aim and presses straight through a `toast`, and working something through it clears it (`Interact.brush`). The guide's words with OK still block and wait. The robot now leaves remarks up, so it meets what a person meets; `story.mjs` checks it on a phone and in the headset.
 - `test/fits.mjs <room>` reads every sign on every level, before and after each puzzle, and finds writing that runs off the edge or into other writing. It found faults on six signs. `test/sounds.mjs` checks that every sound the code asks for exists. Both are in `npm test`.
+- `Theme.greet` turns each guide's body to where people stand the first time it's shown (birds on perches only turn half round: `userData.perch`). Before 31 Dec several sat with their backs to the room, live ones too. `test/guides.mjs [rooms]` measures it.
 - `test/geometry.mjs` takes four more numbers after the box for open-air rooms: x0,x1,z0,z1, where flicker is looked for.
 - The city outside the apartment is in the dressing room's art, so pictures made with `only=1` show black windows; the real game doesn't.
 - Black lacquer must be a dark metal (`penthouse.py`), or a piano turns into a hole in the picture.

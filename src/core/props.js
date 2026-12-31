@@ -10,7 +10,7 @@ export function owl(body = 0xb9853f, dark = 0x5a3a1c, eye = 0xffb347) {
   for (const s of [-1, 1]) { add(S, d, s * .068, .10, -.006, .016, .078, .044, 0, 0, s * .16); for (let k = 0; k < 3; k++) add(S, b, s * (.077 - k * .003), .115 - k * .028, -.004 - k * .006, .010, .030, .030 - k * .004, 0, 0, s * .2); for (let t = -1; t <= 1; t++) add(S, d, s * .028 + t * .009, .006, .030, .005, .007, .014); }
   const head = new THREE.Group(); head.position.set(0, .205, .004); g.add(head); add(S, b, 0, .012, 0, .062, .052, .056, 0, 0, 0, head); const eyes = [];
   for (const s of [-1, 1]) { add(new THREE.TorusGeometry(.0215, .0052, 10, 28), b, s * .0255, .016, .046, 1, 1, 1, 0, s * .22, 0, head); add(new THREE.CylinderGeometry(.021, .021, .010, 28), d, s * .0255, .016, .042, 1, 1, 1, Math.PI / 2, 0, s * -.22, head); eyes.push(add(S, e, s * .0262, .016, .047, .0125, .0125, .006, 0, s * .22, 0, head)); add(new THREE.ConeGeometry(.014, .045, 10), d, s * .040, .060, .0, 1, 1, .6, -.1, 0, -s * .45, head); }
-  add(new THREE.ConeGeometry(.0085, .026, 12), M(0xe2b35c), 0, .0, .060, 1, 1, 1, Math.PI * .82, 0, 0, head); g.userData = { head, eyes, e }; return g;
+  add(new THREE.ConeGeometry(.0085, .026, 12), M(0xe2b35c), 0, .0, .060, 1, 1, 1, Math.PI * .82, 0, 0, head); g.userData = { perch: true, head, eyes, e }; return g;
 }
 export const mat = (color, roughness = .5, metalness = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); m.userData.hover = { value: 0 }; return m; };
 /** Join parts that share a material, so a prop costs one or two draw calls instead of dozens. Named moving bits are left alone. */
@@ -45,7 +45,7 @@ export function macaw() {
   const head = new THREE.Group(); head.position.set(0, .212, .016); g.add(head); add(S, red, 0, .010, 0, .045, .046, .047, 0, 0, 0, head); const eyes = [];
   for (const s of [-1, 1]) { add(S, white, s * .028, .008, .022, .018, .025, .021, 0, 0, 0, head); eyes.push(add(S, eye, s * .0415, .017, .028, .0075, .0085, .0085, 0, 0, 0, head)); add(S, yel, s * .0405, .017, .0265, .0062, .0105, .0105, 0, 0, 0, head); }
   add(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * .62), white, 0, .006, .040, .0165, .026, .034, .5, 0, 0, head); add(new THREE.ConeGeometry(.0125, .040, 14), white, 0, -.018, .064, 1, 1, 1, Math.PI * .93, 0, 0, head); add(S, blk, 0, -.022, .040, .012, .012, .018, 0, 0, 0, head);
-  g.userData = { head, eyes, eyeY: .0085 }; return g;
+  g.userData = { perch: true, head, eyes, eyeY: .0085 }; return g;
 }
 /** Hettie, a toad of some standing. */
 export function toad() {

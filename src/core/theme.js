@@ -98,8 +98,14 @@ export class Theme {
   /** Tween helper. fn gets 0..1 eased. `end` is when it's due to finish by the clock, so that in a shared game a slow screen can tell it has fallen behind. */
   anim(d, fn, done, delay = 0) { this.anims.push({ t: -delay, d, fn, done, fresh: true, end: this.game.net.clock() + (delay + d) * 1000 }); }
   to(o, { p, q, r, s }, d, instant, done, delay = 0) { const p0 = o.position.clone(), q0 = o.quaternion.clone(), s0 = o.scale.clone(); const q1 = q ?? (r ? q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r))) : null); const f = k => { if (p) o.position.lerpVectors(p0, p, k); if (q1) o.quaternion.slerpQuaternions(q0, q1, k); if (s) o.scale.lerpVectors(s0, s, k); }; if (instant) { f(1); done?.(); } else this.anim(d, f, done, delay); }
+  /** A guide's body faces the part of the room where people stand. One on a perch only ever turns half round, so its feet stay on the bar. */
+  greet(o) {
+    const k = this.owls.indexOf(o), M = (this.maps?.[k]?.zones ? this.maps : [this.studyMap, this.workshopMap, this.towerMap])[k]; if (!M) return; o.userData.greeted = true; const v = o.getWorldPosition(new THREE.Vector3()), f = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())); let sx = 0, sz = 0;
+    for (const q of M.zones) for (let x = q[0]; x <= q[1]; x += .2) for (let z = q[2]; z <= q[3]; z += .2) { const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz); if (d < .4 || d > 4.5 || M.blocks.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3])) continue; sx += dx / d; sz += dz / d; }
+    let a = Math.atan2(sx, sz) - Math.atan2(f.x, f.z); a -= Math.round(a / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(a) < .7) return; if (o.userData.perch) a = Math.abs(a) > Math.PI / 2 ? Math.PI : 0; o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(o.up, a));
+  }
   /** The guide turns its head to watch you, and blinks. */
-  watchYou(o, e, dt, t) { for (const q of this.owls) q.visible = q === o; const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
+  watchYou(o, e, dt, t) { if (!o.userData.greeted) this.greet(o); for (const q of this.owls) q.visible = q === o; const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
   tick(dt) { this.step(dt); this.update?.(dt); }
   /** Move every tween on. One that has only just begun waits for the next frame, so none can finish early by the clock. */
