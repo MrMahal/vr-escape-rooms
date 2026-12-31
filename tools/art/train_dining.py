@@ -12,7 +12,7 @@ for x in (-2.2, 0, 2.2): dome(x, 0, M, .17, 30)
 box('crw', (X1 - X0, .10, .03), (0, 0, SP + RS - .012), M['maple'], bevel=.008)
 plane('runner', 7.7, 1.42, (-.35, 0, .010), picture('trainrug', f'{G}/train_rug.png', .95), rot=(-90, 0, 0), uv=(0, 0, 4, 1))
 for i, (x, s) in enumerate([(x, s) for s in (1, -1) for x in WX]): empty(f'pane{i}', (x, s * (WD + .055), (WZ[0] + WZ[1]) / 2), (0, 0, 0 if s > 0 else 180))
-backdrop('nightview', 26, -11.2, 20.8, 0, 360, (-9, 0, 0), picture('train_vista_night', f'{G}/train_vista_night.jpg', 1), n=80)
+backdrop('nightview', 26, -14.6, 17.4, 0, 360, (-9, 0, 0), picture('train_vista_night', f'{G}/train_vista_night.jpg', 1), n=80)
 # east end: a dresser with silver and glasses, a clock, two framed views. No door that looks like a way out
 box('bd', (.46, 1.70, .92), (X1 - .25, 0, .46), M['dark'], bevel=.012, grain=False); box('bdt', (.52, 1.80, .04), (X1 - .27, 0, .94), M['maple'], bevel=.012, grain=False)
 for i in range(3): y = (i - 1) * .55; box('bdd', (.02, .50, .70), (X1 - .485, y, .46), M['cherry'], bevel=.010, grain=False); box('bdi', (.02, .38, .56), (X1 - .492, y, .46), M['maple'], bevel=.008, grain=False); sphere('bdk', .013, (X1 - .515, y + .20, .50), M['brass'], seg=12)

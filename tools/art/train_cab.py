@@ -2,18 +2,28 @@
 from train import *
 random.seed(83); reset(); M = mats(); M['shade'] = M['glow']; r = random.Random(8)
 X0, X1 = -18.8, -11.9; DW, DH = .58, 2.06; WZ = (1.10, 1.92); WN, WS = [(-16.95, 1.30)], [(-16.95, 1.30)]
-eng = tex('metal_plate', 1.6, tint=(.055, .165, .115), key='trainengine', nor=.6); shell(X0, X1, M, eng, eng, M['steelp'], (WN, WS), WZ, eng, rail=.98)
-end(X1, -1, M, eng, (DW, DH)); 
+eng = flat('cabgreen', (.040, .175, .120), .30); cab = flat('cabcream', (.74, .67, .50), .34); shell(X0, X1, M, eng, cab, M['plank'], (WN, WS), WZ, cab, rail=.98)
+end(X1, -1, M, cab, (DW, DH)); box('tread', (1.30, 3.4, .010), (-17.55, 0, .005), M['steelp'], bevel=.003, grain=False)
+def seam(x, s, z0, z1, m):
+    """Where two painted plates meet: a flat strip with a row of rivets."""
+    box('sm', (.055, .012, z1 - z0), (x, s * (WD - .005), (z0 + z1) / 2), m, bevel=.003, grain=False); n = round((z1 - z0) / .085)
+    for i in range(n): sphere('smr', .0075, (x, s * (WD - .012), z0 + (i + .5) * (z1 - z0) / n), m, seg=7, scale=(1, .6, 1))
+for s in (-1, 1):
+    for x in (-13.05, -15.02, -16.0 if False else -17.95): seam(x, s, .16, .94, eng)
+    run('y', s * WD, X0, X1, .20, .05, .012, eng, -s, bevel=.003); [sphere('hr', .0075, (X0 + .06 + i * .12, s * (WD - .013), .20), eng, seg=7, scale=(1, .6, 1)) for i in range(57)]
+for y in (-2.0, -1.28, 1.28, 2.0): box('smw', (.012, .055, .90), (X0 + .006, y, .55), eng, bevel=.003, grain=False); [sphere('smr', .0075, (X0 + .013, y, .16 + i * .09), eng, seg=7, scale=(.6, 1, 1)) for i in range(9)]
+box('lowg', (.008, 2 * WD, .98), (X0 + .003, 0, .49), eng, bevel=0, grain=False); box('lowt', (.03, 2 * WD, .05), (X0 + .014, 0, .98), M['dark'], bevel=.008, grain=False)
+for s in (-1, 1): box('lowe', (.008, WD - DW - .10, .98), (X1 - .003, s * (WD + DW + .10) / 2, .49), eng, bevel=0, grain=False); box('lowt', (.03, WD - DW - .10, .05), (X1 - .014, s * (WD + DW + .10) / 2, .98), M['dark'], bevel=.008, grain=False)
 for x in (-12.0, -14.10, -15.95, -18.70):
     rib(x, WD, SP, RS, .10, .05, M['black'], 20, foot=.02)
     for s in (-1, 1): [sphere('rv', .012, (x, s * (WD - .052), .16 + i * .20), M['brass'], seg=8, scale=(1, .6, 1)) for i in range(10)]
 # west wall with two look-out windows either side of the boiler
-FZ = (1.22, 1.98); FY = [(1.42, 2.12), (-2.12, -1.42)]; endwall('front', X0, WD, SP, RS, eng, 1, holes=[[(a, FZ[0]), (b, FZ[0]), (b, FZ[1]), (a, FZ[1])][::-1] for a, b in FY], n=28)
+FZ = (1.22, 1.98); FY = [(1.42, 2.12), (-2.12, -1.42)]; endwall('front', X0, WD, SP, RS, cab, 1, holes=[[(a, FZ[0]), (b, FZ[0]), (b, FZ[1]), (a, FZ[1])][::-1] for a, b in FY], n=28)
 for a, b in FY:
     yc, w, zc, h = (a + b) / 2, b - a, (FZ[0] + FZ[1]) / 2, FZ[1] - FZ[0]
     for q in (-1, 1): box('fw', (.17, .03, h), (X0 - .06, yc + q * (w / 2 + .010), zc), M['black'], bevel=.004, grain=False); box('fwb', (.03, .055, h + .11), (X0 + .012, yc + q * (w / 2 + .025), zc), M['brass'], bevel=.008, grain=False); box('fwh', (.17, w + .05, .03), (X0 - .06, yc, zc + q * (h / 2 + .010)), M['black'], bevel=.004, grain=False); box('fwbh', (.03, w + .11, .055), (X0 + .012, yc, zc + q * (h / 2 + .025)), M['brass'], bevel=.008, grain=False)
 for i, (x, y, rz) in enumerate(((-16.95, WD + .055, 0), (-16.95, -WD - .055, 180), (X0 - .07, 1.77, 90), (X0 - .07, -1.77, 90))): empty(f'pane{i}', (x, y, (WZ[0] + WZ[1]) / 2 if i < 2 else (FZ[0] + FZ[1]) / 2), (0, 0, rz))
-backdrop('nightview', 26, -11.2, 20.8, 0, 360, (-9, 0, 0), picture('train_vista_night', f'{G}/train_vista_night.jpg', 1), n=80); backdrop('dawnview', 25.8, -11.1, 20.7, 0, 360, (-9, 0, 0), picture('train_vista_dawn', f'{G}/train_vista_dawn.jpg', 1), n=80)
+backdrop('nightview', 26, -14.6, 17.4, 0, 360, (-9, 0, 0), picture('train_vista_night', f'{G}/train_vista_night.jpg', 1), n=80); backdrop('dawnview', 25.8, -14.5, 17.3, 0, 360, (-9, 0, 0), picture('train_vista_dawn', f'{G}/train_vista_dawn.jpg', 1), n=80)
 # ---- the boiler end
 BX = X0 + .02; back = lathe('bh', [(0, .30), (.90, .30), (1.02, .26), (1.10, .16), (1.12, 0)], (BX, 0, 1.36), M['black'], seg=56, rot=(0, 90, 0)); box('bhl', (.30, 1.50, .92), (BX + .13, 0, .46), M['black'], bevel=.03, grain=False)
 lathe('bhr', [(1.10, -.01), (1.16, -.01), (1.16, .10), (1.10, .10)], (BX, 0, 1.36), M['copper'], seg=56, rot=(0, 90, 0)); F = BX + .31
@@ -60,8 +70,8 @@ empty('flag', (SX + .10, SY - .10, 3.02), (0, 0, 45)); box('sc', (.26, .26, .05)
 NX, NY = -19.6, -4.4; box('mp', (.30, .10, 2.7), (NX, NY, GZ + 1.35), flat('postwhite', (.70, .74, .82), .6), bevel=.008, grain=False, rot=(0, 0, 40)); empty('marker', (NX + .055 * math.sin(rad(40)) * 1.0, NY + .055 * math.cos(rad(40)) * 1.0, GZ), (0, 0, 220))
 empty('spawn', (-12.55, 0, 0), (0, 0, 90))
 # light: a caged lamp over the footplate and one over the coal, firelight once it's lit is added in the game
-for x, y in ((-13.3, 0), (-16.1, 0)): z = SP + RS; lathe('cl', [(.10, 0), (.10, -.03), (.05, -.05), (0, -.05)], (x, y, z), M['brass'], seg=20); sphere('clg', .066, (x, y, z - .115), M['glow'], seg=18); [tube('clc', [(x + .06 * math.cos(a), y + .06 * math.sin(a), z - .04), (x + .09 * math.cos(a), y + .09 * math.sin(a), z - .12), (x, y, z - .21)], .004, M['brass'], seg=1) for a in [k * math.pi / 3 for k in range(6)]]; lamp('POINT', (x, y, z - .28), (1, .80, .54), 52, .08)
+for x, y in ((-13.3, 0), (-16.1, 0)): z = SP + RS; lathe('cl', [(.10, 0), (.10, -.03), (.05, -.05), (0, -.05)], (x, y, z), M['brass'], seg=20); sphere('clg', .066, (x, y, z - .115), M['glow'], seg=18); [tube('clc', [(x + .06 * math.cos(a), y + .06 * math.sin(a), z - .04), (x + .09 * math.cos(a), y + .09 * math.sin(a), z - .12), (x, y, z - .21)], .004, M['brass'], seg=1) for a in [k * math.pi / 3 for k in range(6)]]; lamp('POINT', (x, y, z - .28), (1, .80, .54), 62, .08)
 for s, p, c in ((1, 28, (.50, .64, 1)), (-1, 12, (.60, .66, .92))): lamp('AREA', (-16.95, s * (WD + .42), 1.5), c, p, 1.1, (90 * s, 0, 0), .75)
 lamp('AREA', (X0 - .5, 0, 1.6), (.5, .62, 1), 20, 4.0, (0, -90, 0), .8); lamp('SUN', (0, 0, 12), (.55, .68, 1), .9, angle=.2).rotation_euler = Vector((-.25, -.75, -.62)).to_track_quat('-Z', 'Y').to_euler()
-lamp('POINT', (CX, 1.35, 1.95), (1, .80, .54), 9, .15); lamp('POINT', (LX, -1.35, 2.0), (1, .80, .54), 9, .15); lamp('POINT', (BXX, 1.3, 1.9), (1, .80, .54), 9, .15); lamp('POINT', (-17.6, 0, 1.75), (1, .74, .46), 13, .2); lamp('AREA', (-15.3, 0, 2.55), (1, .84, .62), 26, 5.4, (0, 0, 0), 2.0)
+lamp('POINT', (CX, 1.35, 1.95), (1, .80, .54), 9, .15); lamp('POINT', (LX, -1.35, 2.0), (1, .80, .54), 9, .15); lamp('POINT', (BXX, 1.3, 1.9), (1, .80, .54), 9, .15); lamp('POINT', (-17.6, 0, 1.75), (1, .74, .46), 13, .2); lamp('AREA', (-15.3, 0, 2.55), (1, .84, .62), 34, 5.4, (0, 0, 0), 2.0)
 finish_room('train_cab', 2048, 224)

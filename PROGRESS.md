@@ -65,11 +65,12 @@ The owner asked whether adding another player really works and is easy. It mostl
 - **Old copies of the page.** Every build carries a stamp (`__BUILD__`). If two players have different ones, the older page refreshes itself once and carries on joining.
 - **One failed download** used to end the attempt. Now it tries again three times.
 - **Joining from inside the headset** left the start panel off to one side. `Loco.place` now refreshes `game.eye`, and the panel is placed again on arrival.
+- **A slow phone missed a friend's taps.** A phone that draws a few frames a second was still showing something sliding when the next move arrived, and threw that move away. Movements now run on the clock rather than on frames (`Theme.anim`, `Net.clock`), and a screen that has fallen behind finishes what it's showing before it does the friend's next move (`Net.catchUp`). `test/lag.mjs palace|wizard` plays a quick player against a phone that can barely keep up.
 Made easier: the inviter's page shows a square to point a phone camera at (`qrcode-generator`, only loaded when needed); Join a friend in the headset opens a five-figure keypad; guests are told whose game they're in; two people with the same name become "Phone" and "Phone 2".
 
 **How to play** (`Game.how`) comes up by itself the first time on each device, and is in the start panel and the pause menu after that. In the headset, `src/core/coach.js` labels the real buttons on each controller while it's open. With bare hands, pointing at the wrist watch and pinching opens the menu (`Interact.onWatch`). Tests hide it unless the address has `&how`.
 
-Tests: `join.mjs` (joining troubles), `together.mjs` (three players finish a room, follow to the next, the inviter leaves), `how.mjs` (first-timer view and bare hands), `net.mjs`. `crowd()` in `test/lib.mjs` gives each player their own browser, about five times quicker. Never run more than two of these games at once. Not testable from here: two different home networks, or mobile data.
+Tests: `join.mjs` (joining troubles), `together.mjs` (three players finish a room, follow to the next, the inviter leaves), `how.mjs` (first-timer view and bare hands), `net.mjs`. `crowd()` in `test/lib.mjs` gives each player their own browser, about five times quicker. Never run more than two of these games at once. Full round passed 31 Dec: joining, three together, slow phone, two in VR (temple, palace, museum), and all six themes alone on mixed levels, plus menus, leaving, saving, comfort and handling. Not testable from here: two different home networks, or mobile data.
 
 ## Playing on a flat screen (phone, computer)
 Reworked 27 Dec after the owner played alone on an Android phone. Two faults: a key flew home when they tapped to walk with it, and dragging or pinching that happened to start on a letter picked the letter up again and again.
@@ -220,3 +221,23 @@ Captain's cabin (great stern windows)
 7. pearls: jump pearls over each other until one is left -> little spade.
 8. sand: a tray model of the island; each hole you dig tells how many steps away the treasure is -> compass needle.
 9. helm: with the needle in, turn the ship's wheel to the headings you get by reading the map from landmark to landmark -> treasure, sunrise, boat home.
+
+## Midnight Express puzzle plan (theme 8, draft)
+
+The Midnight Express has stopped at a little mountain halt in the snow. The crew are warming up in the station house, and there's nobody aboard but Barnaby, a dormouse porter who lives in the sugar bowl. Get the engine warm and the signals set, sound the right whistle, and she can go home for breakfast. The train never moves and nothing slides past the windows; it ends with dawn, a green signal and a whistle. Rooms along -x: `train_dining`, `train_mail`, `train_cab`; code `src/rooms/train/`; shared art `tools/art/train.py`, pictures `tools/art/trainart.py`.
+
+Dining car
+1. frost: carry the hot teapot from the stove to the frosted windows; each clears to a sign and a number. The cabinet's wheels ask for the signs in order -> six tickets.
+2. tickets: one ticket is false. Check them against the rules and the route board, put the false one in the brass press -> sugar tongs.
+3. sugar: stack lumps on the tray so that its two shadows match the two cards -> the marquetry panel slides aside.
+
+Mail van
+4. telegraph: a lamp and a sounder tap out the name of a halt; read it off the chart, tap it on the map -> wagons for the railway.
+5. shunt: a model railway with three sidings; put the wagons in the order on the card -> a folded ticket.
+6. punch: the ticket was folded and then punched; mark where the holes are when it's opened out -> the letter rack slides aside.
+
+Engine cab
+7. coal: the stoker's game against Barnaby: take lumps from the heaps, whoever takes the last one wins -> the fire is lit.
+8. levers: five signal levers that lock each other; pull them all -> signal lamps.
+9. whistle: the rule book turns what you can see from the cab (flag, engine number, lamps, steam, snow) into short and long pulls -> dawn, green light, home.
+

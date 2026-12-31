@@ -1,5 +1,5 @@
 // A quick player and a friend on a phone that can barely keep up: every move has to land there too, even ones made the instant something stops moving.
-// node test/lag.mjs [palace|wizard|mansion]
+// node test/lag.mjs [palace|wizard]
 import { serve, crowd, open, broker } from './lib.mjs';
 const want = process.argv[2], srv = await serve(), b = await crowd(), br = await broker(), t0 = Date.now(); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : x, Math.round((Date.now() - t0) / 1000) + 's'); };
 const init = n => `localStorage.setItem('ver.settings', JSON.stringify({ music: 0, level: 'easy' })); localStorage.setItem('ver.name', '${n}')`, Q = `&broker=${br.at}`, sleep = ms => new Promise(r => setTimeout(r, ms)), until = (p, f, a, t = 30000) => p.waitForFunction(f, a, { timeout: t }).then(() => true, () => false);

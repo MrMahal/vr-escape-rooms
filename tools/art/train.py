@@ -10,7 +10,7 @@ def mats():
     """Finishes shared by the three carriages."""
     return dict(cherry=tex('lacquered_cherry_wood', 1.3, tint=(.33, .125, .062), key='traincherry', nor=.4), dark=tex('fine_grained_wood', 1.3, tint=(.155, .066, .038), key='traindark', nor=.4), maple=tex('fine_grained_wood', 1.1, tint=(.62, .42, .22), key='trainmaple', nor=.35), floor=tex('herringbone_parquet', 1.7, tint=(.36, .22, .13), key='trainfloor', nor=.6), plank=tex('wooden_planks', 1.5, tint=(.40, .27, .16), key='trainplank', nor=.9),
         green=tex('velour_velvet', .7, tint=(.045, .20, .14), key='trainvelvet', nor=.6), cream=flat('traincream', (.80, .73, .58), .5), mail=tex('wooden_planks', 1.4, tint=(.085, .20, .15), key='trainmail', nor=.7), mailc=tex('wooden_planks', 1.4, tint=(.66, .60, .46), key='trainmailc', nor=.7), steelp=tex('metal_plate', 1.3, tint=(.20, .215, .225), key='trainplate', nor=.8), linen=flat('linen', (.84, .81, .74), .8),
-        brass=flat('brass', (.80, .52, .18), .22, 1.0), iron=flat('iron', (.045, .047, .052), .42, .8), black=flat('enamelblack', (.012, .013, .016), .24), engine=flat('enginegreen', (.020, .105, .070), .22), red=flat('trainred', (.42, .045, .03), .32), copper=flat('copper', (.80, .36, .20), .26, 1.0), snow=flat('snow', (.80, .86, .95), .85), glow=flat('lampglow', (1, .82, .54), .3, 0, (1, .66, .32), 3.0), sack=tex('hessian_230', .55, tint=(.56, .47, .33), key='trainsack', nor=.9), paper=flat('paper', (.78, .68, .48), .85), coal=flat('coalblack', (.022, .022, .025), .30, .1), glass=flat('paneglass', (.8, .9, 1), .05))
+        brass=flat('brass', (.80, .52, .18), .22, 1.0), iron=flat('iron', (.045, .047, .052), .42, .8), black=flat('enamelblack', (.012, .013, .016), .24), engine=flat('enginegreen', (.020, .105, .070), .22), red=flat('trainred', (.42, .045, .03), .32), copper=flat('copper', (.80, .36, .20), .26, 1.0), snow=flat('snow', (.80, .86, .95), .85), glow=flat('lampglow', (1, .82, .54), .3, 0, (1, .66, .32), 3.0), sack=tex('hessian_230', .55, tint=(.56, .47, .33), key='trainsack', nor=.9), paper=flat('paper', (.72, .62, .44), .85), kraft=flat('kraft', (.42, .27, .14), .85), coal=flat('coalblack', (.022, .022, .025), .30, .1), glass=flat('paneglass', (.8, .9, 1), .05))
 
 
 def shell(x0, x1, M, low, high, floor, wins=((), ()), wz=(.95, 1.86), roof=None, ribs=(), rail=.86):
@@ -120,6 +120,6 @@ def pigeon(name, y0, y1, z0, z1, nx, nz, M, at, d=.30, seed=1, kind='static', fi
 
 def parcel(at, size, M, rot=0, seed=1):
     """A brown paper parcel tied with string."""
-    w, d, h = size; P = [box('pc', size, (0, 0, h / 2), M['paper'], bevel=.008, grain=False), box('ps', (w + .004, .008, h + .004), (0, 0, h / 2), M['red'], bevel=0, grain=False), box('ps', (.008, d + .004, h + .004), (w * .08, 0, h / 2), M['red'], bevel=0, grain=False)]
+    w, d, h = size; P = [box('pc', size, (0, 0, h / 2), M['kraft'], bevel=.008, grain=False), box('ps', (w + .004, .008, h + .004), (0, 0, h / 2), M['red'], bevel=0, grain=False), box('ps', (.008, d + .004, h + .004), (w * .08, 0, h / 2), M['red'], bevel=0, grain=False)]
     for q in (-1, 1): P.append(tube('pb', [(w * .08, 0, h + .004), (w * .08 + q * .03, .02, h + .022), (w * .08 + q * .045, 0, h + .010), (w * .08, 0, h + .004)], .0035, M['red'], seg=1))
     o = join('parcel', P, 'static'); o.location = at; o.rotation_euler = (0, 0, rad(rot)); return o
