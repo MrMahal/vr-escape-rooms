@@ -4,7 +4,7 @@
 
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). First tried on a real Quest on 26 Dec 2026.
 - **All six themes are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space), Museum Heist. Each played start to finish by the robot with a mouse and on a pretend Quest 3.
-- **Theme 7, Pirate Galleon, went live on 31 Dec** after every check passed, two players included. Six more are on the way (see "Next themes").
+- **Theme 7, Pirate Galleon, went live on 31 Dec** after every check passed, two players included. **Theme 8, Midnight Express, and theme 10, Pharaoh's Pyramid, went live on 31 Dec** the same way. Still to come: Giant's Kitchen, Luxury Apartment, Samurai Castle (see "Next themes").
 - Final lighting (48 samples) is in and live for every room of all six themes.
 - Theme 5 files: art `tools/art/space*.py`, `spcart.py`; code `src/rooms/space.js` and `src/rooms/space/`; tests `play-space.mjs`, `logic-space.mjs`.
 - Voice: `node test/lines.mjs <room> out.json`, then `tools/voice/make.py`. Hints 1 and 2 are recorded, so they must be the same words on every level. Check the count (10 story lines + 18 hints = 28 per theme) before publishing.
@@ -45,7 +45,7 @@ Asked for six more. The owner ticked almost every idea and added one of their ow
 - **Queued:** Sky Airship, Wild West Bank, Viking Ice Hall, Lost City of Atlantis, Santa's Workshop, Sweet Factory, Victorian Detective, Dinosaur Island Lab, Magician's Theatre, Time Machine. Not picked: Deep Sea Submarine.
 - Same rules as the first six: three sections, secret doors, new kinds of puzzle, no scares, one finished and tested before the next. **Ship, train and airship must stand still**: no rocking, and nothing sliding past the windows, or people will feel sick (ship at anchor, train stopped in the snow).
 
-### Theme 10, Pharaoh's Pyramid (id `pharaoh`), written 31 Dec, not live until tested
+### Theme 10, Pharaoh's Pyramid (id `pharaoh`), live since 31 Dec
 - Guide: Hetty, a little blue-glazed pottery hippo (`hippo()` in props.js). Story: the pyramid was shut with the sun on the outside; the top door opens on a sunrise over the Nile.
 - Art: `tools/art/phart.py` (paintings), `pharaoh.py` (shared pieces), `pharaoh_river.py`, `pharaoh_stars.py`, `pharaoh_king.py`. Code: `src/rooms/pharaoh.js`, `src/rooms/pharaoh/`. Tests: `play-pharaoh.mjs`, `logic-pharaoh.mjs`.
 - Hall of the River: ferry (river crossing), bricks (each is the two beneath it added, Egyptian numerals), gold (false scarab on the scales; needs the other two). Hall of the Stars: isles (bridges), stars (one-line drawing), sail (sun boat glides until stopped; needs the other two). Golden Chamber: timers (sand timers), eye (3 x 3 tiles, four turning studs), climb (coloured doors and slabs; needs the other two), then two great leaves slide open and you can step out on a terrace.
@@ -66,6 +66,11 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Only changed lines are recorded again.
 
 ### Lessons from themes 7 to 12
+- **Passing remarks used to swallow presses** (found 31 Dec by a two-player game: "Phone has joined you" floated over the puzzle). `speech.thru` lets aim and presses straight through a `toast`, and working something through it clears it (`Interact.brush`). The guide's words with OK still block and wait. The robot now leaves remarks up, so it meets what a person meets; `story.mjs` checks it on a phone and in the headset.
+- `test/fits.mjs <room>` reads every sign on every level, before and after each puzzle, and finds writing that runs off the edge or into other writing. It found faults on six signs. `test/sounds.mjs` checks that every sound the code asks for exists. Both are in `npm test`.
+- `test/geometry.mjs` takes four more numbers after the box for open-air rooms: x0,x1,z0,z1, where flicker is looked for.
+- The city outside the apartment is in the dressing room's art, so pictures made with `only=1` show black windows; the real game doesn't.
+- Black lacquer must be a dark metal (`penthouse.py`), or a piano turns into a hole in the picture.
 - The first two hints of a puzzle are recorded, so their words must be the same on every level. `logic-<room>.mjs` checks it.
 - The robot player fails if it hasn't solved anything, because a wrong room name used to pass without playing. The third argument of a play script is the part, the fourth is the picture prefix.
 - See-through leaves and blossom that light themselves need `alphaTest` carried over in `theme.js` (done), or they show as white cards.

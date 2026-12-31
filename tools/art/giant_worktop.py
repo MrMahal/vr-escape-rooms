@@ -45,7 +45,7 @@ BX = 1.78; box('bsf', (1.74, .30, .52), (BX, W - .20, .26), M['cork'], bevel=.03
 TX = -.52; box('dish', (2.62, 1.26, .07), (TX, -W + .74, .035), M['white'], bevel=.03, grain=False); box('but', (2.34, .98, .72), (TX, -W + .74, .07 + .36), M['butter'], bevel=.035, grain=False); empty('dominoes', (TX, -W + .74, .7905), (0, 0, 180))
 box('wrp', (.16, .985, .725), (TX + 1.10, -W + .74, .434), M['steel'], bevel=.036, grain=False)
 # a cotton reel for the guide, and a thimble
-GX, GY = 2.72, -1.72; reel(GX, GY, M, M['red']); empty('guide', (GX, GY, .921), (0, 0, 60)); reel(-2.72, -2.42, M, M['blue'], h=.92, r=.32)
+GX, GY = 2.72, -1.72; reel(GX, GY, M, M['red']); empty('guide', (GX, GY, .921), (0, 0, 240)); reel(-2.72, -2.42, M, M['blue'], h=.92, r=.32)
 lathe('thm', [(.30, 0), (.32, .02), (.30, .05), (.265, .50), (.20, .60), (0, .64)], (2.74, -2.52, 0), M['steel'], seg=36)
 # far things, for the size of it all
 model('pot_enamel_01_2k', (-1.6, -5.6, 0), 14, 17, budget=7000); model('food_apple_01_2k', (2.55, -4.75, 0), 40, 20, budget=3000); model('food_lime_01_2k', (4.5, -4.3, .0), 0, 20, budget=2500); model('lemon_2k', (5.4, -5.9, .62), 30, 20, budget=2200, tilt=(82, 0)); model('bananas_2k', (7.4, -4.6, .62), 118, 19, budget=6000, drop=('bananas_a', 'bananas_b', 'bananas_c', 'bananas_d'))

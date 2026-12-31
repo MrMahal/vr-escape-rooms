@@ -48,9 +48,9 @@ export class Panel extends THREE.Group {
       else if (r.buttons) { const bh = r.tall ? 114 : 80; const n = r.buttons.length, gap = 14, bw = (W - 100 - gap * (n - 1)) / n; r.buttons.forEach((b, i) => { const x = 50 + i * (bw + gap), k = this.rects.length; this.rects.push([x, y + 4, bw, bh, b]); const hot = old === k; g.fillStyle = b.on ? this.accent : hot ? 'rgba(232,196,120,.34)' : 'rgba(232,196,120,.12)'; rr(g, x, y + 4, bw, bh, 16); g.fill(); g.lineWidth = hot ? 4 : 2; g.strokeStyle = this.accent; rr(g, x, y + 4, bw, bh, 16); g.stroke(); let fs = 36; g.font = `600 ${fs}px Cinzel`; while (g.measureText(b.label).width > bw - 20 && fs > 16) g.font = `600 ${--fs}px Cinzel`; g.fillStyle = b.on ? '#1a100a' : '#fff0cf'; g.textAlign = 'center'; g.fillText(b.label, x + bw / 2, y + 4 + (b.sub ? 40 : bh / 2) + fs * .34); if (b.sub) { let q = 32; g.font = `${q}px Fell`; while (g.measureText(b.sub).width > bw - 24 && q > 16) g.font = `${--q}px Fell`; g.fillStyle = b.on ? '#3a2412' : '#e2cfa4'; g.fillText(b.sub, x + bw / 2, y + 4 + 90); } }); y += bh + 16; }
     }
   }
-  /** ray in world space -> { dist, index } */
-  hit(ray) {
-    if (!this.visible || !this.mesh) return null; this.updateWorldMatrix(true, true); const inv = this.matrixWorld.clone().invert(); const o = ray.origin.clone().applyMatrix4(inv), d = ray.direction.clone().transformDirection(inv); if (Math.abs(d.z) < 1e-4) return null; const t = -o.z / d.z; if (t < 0) return null; const x = o.x + d.x * t, y = o.y + d.y * t; if (Math.abs(x) > this.w / 2 || Math.abs(y) > this.ph / 2) return null;
+  /** ray in world space -> { dist, index }. A panel marked `thru` is only something to read: you point and press straight through it. */
+  hit(ray, any) {
+    if (!this.visible || !this.mesh || (this.thru && !any)) return null; this.updateWorldMatrix(true, true); const inv = this.matrixWorld.clone().invert(); const o = ray.origin.clone().applyMatrix4(inv), d = ray.direction.clone().transformDirection(inv); if (Math.abs(d.z) < 1e-4) return null; const t = -o.z / d.z; if (t < 0) return null; const x = o.x + d.x * t, y = o.y + d.y * t; if (Math.abs(x) > this.w / 2 || Math.abs(y) > this.ph / 2) return null;
     const px = (x / this.w + .5) * this.px, py = (.5 - y / this.ph) * this.H; const i = this.rects.findIndex(r => px > r[0] && px < r[0] + r[2] && py > r[1] && py < r[1] + r[3]); return { dist: t * this.matrixWorld.getMaxScaleOnAxis(), index: i };
   }
   hover(i) { if (i !== this.hot) { this.hot = i; this.tex?.redraw(); } }

@@ -68,6 +68,6 @@ KX = -15.35; box('kt', (3.05, 1.30, .74), (KX, -W + .78, .37), M['pink'], bevel=
 for x in (KX - 1.1, KX, KX + 1.1): sphere('kd', .16, (x, -W + 1.43, .32), M['cream'], seg=20, scale=(1, .06, 1))
 # cakes beyond, and a pot plant
 model('strawberry_chocolate_cake_2k', (-14.3, -6.0, .006), 20, 14, budget=7000); model('carrot_cake_2k', (-17.1, -5.6, 0), 0, 10, budget=5000)
-pegcard(-18.05, -2.10, 62, M); GX, GY = -12.72, -2.28; lathe('ck', [(0, 0), (.27, 0), (.29, .03), (.33, .86), (.31, .90), (0, .90)], (GX, GY, 0), M['cork'], seg=40); empty('guide', (GX, GY, .901), (0, 0, 60)); empty('spawn', (-12.6, 0, 0)); empty('perch', (X0 - 2.0, -.95, .0), (0, 0, 70))
+pegcard(-18.05, -2.10, 62, M); GX, GY = -12.72, -2.28; lathe('ck', [(0, 0), (.27, 0), (.29, .03), (.33, .86), (.31, .90), (0, .90)], (GX, GY, 0), M['cork'], seg=40); empty('guide', (GX, GY, .901), (0, 0, 240)); empty('spawn', (-12.6, 0, 0)); empty('perch', (X0 - 2.0, -.95, .0), (0, 0, 70))
 lamp('AREA', (X0 - .9, 0, 3.6), (1, .97, .90), 330, 4.6, (0, -90, 0), 5.4); lamp('AREA', (CX, -7.6, 5.4), (1, .93, .80), 330, 6.4, (62, 0, 0), 3.0); lamp('AREA', (X0 - 2.9, 0, 9.0), (1, .97, .88), 250, 4, (0, 0, 0)); lamp('AREA', (CX, -.4, 7.4), (1, .90, .72), 90, 3, (0, 0, 0))
 finish_room('giant_sill', 2048, 224)

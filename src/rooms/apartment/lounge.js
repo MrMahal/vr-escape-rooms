@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as audio from '../../core/audio.js';
 import { Thing, Item, Socket } from '../../core/interact.js';
 import { motes, flameMesh } from '../../core/materials.js';
-import { V, E, placer, force, sparks, tap, lit, cin, fell, canvasTex, line, wrapFit, mat, hoverable, fuse, cyl, box, mergeGeometries, NUM, ORD, GOLD, NAVY, CREAM, INK, RED, GREEN, range, big, and, navy, creamy, sign, steps } from './kit.js';
+import { V, E, placer, force, sparks, tap, lit, cin, fell, canvasTex, wrapFit, mat, hoverable, fuse, cyl, box, mergeGeometries, NUM, ORD, GOLD, NAVY, CREAM, INK, RED, GREEN, range, big, and, navy, creamy, sign, steps } from './kit.js';
 import { makeCity, lineOf, view as seenFrom, cityOk, makePhotos, older, KN, hops, knightPath, makeKnight } from './logic.js';
 import { photoArt } from './photo.js';
 const TONE = ['#2f8f96', '#c2583a', '#d8a83e', '#efe6d0'], THING = ['plant', 'tower outside', 'cups on the shelf'];
@@ -15,8 +15,8 @@ function tower(v, cs) {
 }
 /** The rules of the city, with a little street drawn from the side. */
 function cityRules(c, w, h) {
-  navy(c, w, h); cin(c, "COCO'S CITY", w / 2, h * .135, h * .088, GOLD, w * .8); fell(c, 'Every row and every column has one tower of each height.', w / 2, h * .235, h * .068, CREAM, w * .86); const y0 = h * .755, u = h * .072, x0 = w * .36; const T = [2, 1, 4, 3]; T.forEach((v, i) => { const x = x0 + i * u * 1.75, see = i === 0 || i === 2; c.fillStyle = see ? TONE[v - 1] : 'rgba(255,255,255,.16)'; c.fillRect(x, y0 - v * u, u * 1.35, v * u); if (see) { c.fillStyle = '#ffe9a8'; for (let r = 0; r < v; r++) for (const k of [.22, .80]) c.fillRect(x + u * k, y0 - (r + .8) * u, u * .32, u * .5); } });
-  c.fillStyle = GOLD; c.fillRect(w * .30, y0, w * .50, h * .007); const ex = w * .20, ey = y0 - u * .85; c.beginPath(); c.arc(ex, ey, u * .95, 0, 7); c.fillStyle = CREAM; c.fill(); cin(c, '2', ex, ey + u * .52, u * 1.45, INK); c.strokeStyle = GOLD; c.lineWidth = h * .008; c.setLineDash([h * .022, h * .016]); c.beginPath(); c.moveTo(ex + u * 1.1, ey); c.lineTo(x0 - u * .25, ey); c.stroke(); c.setLineDash([]); c.fillStyle = CREAM; c.textAlign = 'center'; line(c, 'From here you can see 2 towers. Tall ones hide short ones.', w / 2, h * .850, h * .066, w * .92, '{}px Fell'); cin(c, 'TAP A SQUARE TO BUILD', w / 2, h * .945, h * .052, '#ffe2a0', w * .8);
+  navy(c, w, h); cin(c, "COCO'S CITY", w / 2, h * .135, h * .088, GOLD, w * .8); fell(c, 'Every row and every column has one tower of each height.', w / 2, h * .235, h * .068, CREAM, w * .86); const y0 = h * .665, u = h * .068, x0 = w * .36; const T = [2, 1, 4, 3]; T.forEach((v, i) => { const x = x0 + i * u * 1.75, see = i === 0 || i === 2; c.fillStyle = see ? TONE[v - 1] : 'rgba(255,255,255,.16)'; c.fillRect(x, y0 - v * u, u * 1.35, v * u); if (see) { c.fillStyle = '#ffe9a8'; for (let r = 0; r < v; r++) for (const k of [.22, .80]) c.fillRect(x + u * k, y0 - (r + .8) * u, u * .32, u * .5); } });
+  c.fillStyle = GOLD; c.fillRect(w * .30, y0, w * .50, h * .007); const ex = w * .20, ey = y0 - u * .85; c.beginPath(); c.arc(ex, ey, u * .95, 0, 7); c.fillStyle = CREAM; c.fill(); cin(c, '2', ex, ey + u * .52, u * 1.45, INK); c.strokeStyle = GOLD; c.lineWidth = h * .008; c.setLineDash([h * .022, h * .016]); c.beginPath(); c.moveTo(ex + u * 1.1, ey); c.lineTo(x0 - u * .25, ey); c.stroke(); c.setLineDash([]); fell(c, 'From here you can see 2 towers. Tall ones hide short ones.', w / 2, h * .752, h * .066, CREAM, w * .80, h * .074); cin(c, 'TAP A SQUARE TO BUILD', w / 2, h * .912, h * .052, '#ffe2a0', w * .8);
 }
 /** A chess knight with a gold collar, 12 cm tall. */
 function horse() {
