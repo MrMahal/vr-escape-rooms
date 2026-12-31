@@ -6,7 +6,7 @@ import { canvasTex, wrap, wrapFit, line, paper } from '../../core/ui.js';
 import { hoverable, card, twoSided, decal } from '../../core/props.js';
 import { motes, shaft } from '../../core/materials.js';
 import { ANIMALS, animal, maya } from './glyphs.js';
-import { V, E, placer, cut, force, list } from './kit.js';
+import { V, E, placer, cut, inlay, force, list } from './kit.js';
 
 /** Little squares of coloured stone, laid to a picture. */
 function sunMosaic() {
@@ -22,7 +22,7 @@ export function buildCourt(T, S, view) {
   const g = T.game, R = T.rand, st = T.court = {}, at = placer(S, view);
   T.maps[0] = { spawn: { x: 2.0, z: -.30, yaw: Math.PI / 2 }, zones: [[-3.15, 3.05, -2.65, 2.65], [-4.6, -3.1, -.28, .28]], blocks: [[-1.95, -.95, 2.05, 2.9], [-.5, .5, 2.05, 2.9], [.95, 1.95, 2.05, 2.9], [-3.2, -2.05, -2.8, -1.8], [1.65, 2.45, -2.85, -1.75], [2.0, 3.15, 1.3, 2.15], [-3.25, -2.05, 1.1, 1.95], [2.1, 3.1, -1.35, -.5], [1.22, 2.02, .24, .86], [-2.3, -1.6, -1.3, -.65], [2.78, 3.5, -1.2, .95], [1.45, 2.15, 1.3, 2.0], [-1.25, -.65, -1.8, -1.2], [1.1, 1.6, -1.65, -1.25]] }; T.maps[0].zones[1].open = () => T.gates[0];
   view.add(motes(110, new THREE.Box3(V(-3.2, .1, -2.8), V(3.2, 4, 2.8)), { size: 5, color: 0xffe2a8, opacity: .5 })); const sb = shaft(1.9, 1.5, 4.6, 0xffdf9c, .030); sb.position.set(.95, 4.7, .5); sb.lookAt(V(-.95, 0, -.75)); view.add(sb);
-  at(decal(1.7, .24, (c, w, h) => cut(c, 'MAKE THE SUN WHOLE', w / 2, h * .68, 84, w * .94), 1400), 'frieze').position.set(-3.5 + .273, 2.42, 0); view.children.at(-1).quaternion.copy(E(0, Math.PI / 2, 0));
+  at(decal(1.7, .24, (c, w, h) => inlay(c, w, h, 'MAKE THE SUN WHOLE'), 1400), 'frieze').position.set(-3.5 + .273, 2.42, 0); view.children.at(-1).quaternion.copy(E(0, Math.PI / 2, 0));
 
   // ---- 1. the walking beasts
   const walk = st.walk = R.shuffle(ANIMALS).slice(0, 3); st.plate = T.easy() ? [2, 1, 0] : R.shuffle([0, 1, 2]); if (!T.easy() && String(st.plate) === '2,1,0') st.plate = [1, 2, 0];

@@ -32,10 +32,10 @@ def dome(name, at, r, a0, a1, e0, e1, mat, n=48, m=16, shift=0.0):
 def lounge(a0=-150, a1=35): return dome('lounge', (-7.5, 0, 1.6), 34, a0, a1, -58, 72, picture('giklounge', f'{G}/gik_lounge.jpg', 1), shift=.25)
 
 
-def lid():
+def lid(far=False):
     """The kitchen ceiling, high overhead, and the wall over the shelf."""
     m = flat('gikfarwall', (.62, .54, .42), 1)
-    for o in (slab(-19.45, 30, -36, 17, 19.9, flat('gikceil', (.70, .66, .52), 1), up=False, name='ceil'), wall('y', W3 + .02, -19.45, 30, 7.9, 19.95, m, face=-1, name='ceilwall')): o['kind'] = 'dyn'; o['unlit'] = 1; o['nobake'] = 1; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    for o in (slab(-19.45, 30, -36, 17, 19.9, flat('gikceil', (.70, .66, .52), 1), up=False, name='ceil'), wall('y', W3 + .02, -19.45, 30, 7.9, 19.95, m, face=-1, name='ceilwall'), *([wall('x', -19.42, -36, 17, 7.9, 19.95, m, face=1, name='ceilend')] if far else [])): o['kind'] = 'dyn'; o['unlit'] = 1; o['nobake'] = 1; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
 
 
 def tiled(x0, x1, M, top=7.8, holes=()):

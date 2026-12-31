@@ -4,8 +4,10 @@ export const FONTS = [['Cinzel', 'Cinzel.ttf', '600 900'], ['Fell', 'Lora.woff2'
 export const loadFonts = () => Promise.all(FONTS.map(([n, f, weight = 'normal']) => new FontFace(n, `url(fonts/${f})`, { weight }).load().then(x => document.fonts.add(x)).catch(() => {})));
 
 /** Canvas texture helper: draw(ctx, w, h). Call .redraw() after state changes. `k` makes it that many times finer without changing what draw() sees. */
+/** The reading font is a fine old book face. A hair more ink keeps it dark from across a room. */
+function inkier(g) { const f = g.fillText; g.fillText = function (t, x, y, ...m) { const s = /(\d+(?:\.\d+)?)px "?Fell/.exec(this.font); if (s) { const [a, b, j] = [this.strokeStyle, this.lineWidth, this.lineJoin]; this.strokeStyle = this.fillStyle; this.lineWidth = +s[1] * .030; this.lineJoin = 'round'; this.strokeText(t, x, y, ...m); this.strokeStyle = a; this.lineWidth = b; this.lineJoin = j; } f.call(this, t, x, y, ...m); }; }
 export function canvasTex(w, h, draw, { mip = true, k = 1 } = {}) {
-  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter;
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); inkier(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter;
   t.redraw = () => { g.save(); g.scale(c.width / w, c.height / h); g.clearRect(0, 0, w, h); draw(g, w, h); g.restore(); t.needsUpdate = true; }; t.redraw(); return t;
 }
 export function wrap(g, text, x, y, max, lh) { let n = 0; for (const para of String(text).split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { g.fillText(line, x, y + n++ * lh); line = w; } else line = t; } g.fillText(line, x, y + n++ * lh); } return n; }

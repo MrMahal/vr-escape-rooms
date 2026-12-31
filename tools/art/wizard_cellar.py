@@ -54,7 +54,14 @@ r = random.Random(6)
 for i in range(13): bottle((SX - 1.36 + i * .225 + r.uniform(-.03, .03), -W + .14 + r.uniform(-.03, .03), 1.9225), r.uniform(.13, .19), gl[r.randrange(5)], cork, r.randrange(4))
 barrel((-1.75, -W + .42, 0), .30, .82, wood, iron); barrel((-2.62, -W + .52, 0), .0001 + .27, .74, wood, iron) if 0 else None; barrel((2.05, -W + .40, 0), .29, .80, wood, iron)
 cluster('br', (-1.75, -W + .42, .795), wax, 5, 3)
-for i in range(4): box('crate', (.52, .42, .03), (.10, -W + .32, .10 + i * .10), dark, bevel=.004) if i in (0, 3) else None
+KX, KY = .10, -W + .34  # an open crate of rolled-up spells
+box('crate', (.50, .40, .02), (KX, KY, .03), wood, bevel=.003)
+for sx in (-1, 1):
+    for sy in (-1, 1): box('crate', (.035, .035, .34), (KX + sx * .2275, KY + sy * .1775, .17), dark, bevel=.003)
+for k in range(3):
+    for sy in (-1, 1): box('crate', (.52, .016, .086), (KX, KY + sy * .203, .055 + k * .108), wood, bevel=.003)
+    for sx in (-1, 1): box('crate', (.016, .39, .086), (KX + sx * .252, KY, .055 + k * .108), wood, bevel=.003)
+for k, (px, py, ln, tx, ty) in enumerate([(-.15, .06, .46, 6, -5), (-.05, -.07, .52, -7, 4), (.05, .08, .43, 5, 6), (.14, -.05, .50, -4, -7), (.02, .0, .40, 9, 0)]): lathe('scr', [(0, 0), (.030, 0), (.030, ln), (.022, ln), (.020, ln - .02), (0, ln - .02)], (KX + px, KY + py, .042), wax, seg=14, rot=(tx, ty, 0))
 model('wine_barrel_01', (.95, -W + .42, 0), 20, .62, budget=3500) if os.path.exists(f'{ASSETS}/models/wine_barrel_01') else None
 books_obj('bstk', [(-.45 + .02 * k, -W + .30, .012 + k * .047, 90, 90, .045, .25 + .02 * (k % 2), .19, (k * 7) % 63, 2 + k % 5) for k in range(0)], book) if 0 else None
 # cauldron on its hearth

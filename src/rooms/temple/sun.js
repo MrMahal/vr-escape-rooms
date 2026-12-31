@@ -5,7 +5,7 @@ import { Thing, Item, Rotary, Socket } from '../../core/interact.js';
 import { canvasTex } from '../../core/ui.js';
 import { mat, hoverable, cyl, decal } from '../../core/props.js';
 import { motes, shaft, shared } from '../../core/materials.js';
-import { V, E, placer, cut, force } from './kit.js';
+import { V, E, placer, cut, inlay, force } from './kit.js';
 
 /** Moving water, cheap enough for a headset. */
 function water(color = 0x2f8f94, op = .82, scale = 9, flow = 1) {
@@ -30,7 +30,7 @@ const SHAPES = {
 export function buildSun(T, S, view) {
   const g = T.game, R = T.rand, st = T.sun = {}, at = placer(S, view); T.maps[1] = { spawn: { x: -4.85, z: 0, yaw: Math.PI / 2 }, zones: [[-10.85, -4.55, -2.85, 2.85], [-12.35, -10.8, -.28, .28]], blocks: [[-9.2, -6.4, -1.42, .92], [-8.75, -6.85, -3.3, -2.05], [-8.3, -7.3, .5, 2.4], [-5.75, -5.05, 1.55, 2.25], [-10.25, -9.55, -2.1, -1.4], [-10.25, -9.55, 1.4, 2.1], [-5.2, -4.4, -2.4, -1.6], [-11, -10.45, .75, 1.4], [-11, -10.5, -1.45, -.85]] }; T.maps[1].zones[1].open = () => T.gates[1];
   view.add(motes(110, new THREE.Box3(V(-11, .2, -3), V(-4.4, 4.2, 3)), { size: 5, color: 0xffe2a8, opacity: .45 })); const sb = shaft(1.45, 1.25, 4.4, 0xffe0a0, .026); sb.position.set(-7.75, 4.8, 0); sb.lookAt(V(-8.1, 0, -.35)); view.add(sb);
-  at(decal(2.0, .26, (c, w, h) => cut(c, 'I OPEN WHEN THE SUN LOOKS ME IN THE EYE', w / 2, h * .66, 80, w * .96), 1600), 'eye').position.set(-11.2 + .273, 2.42, 0); view.children.at(-1).quaternion.copy(E(0, Math.PI / 2, 0));
+  at(decal(1.72, .27, (c, w, h) => inlay(c, w, h, 'I OPEN WHEN THE SUN', 'LOOKS ME IN THE EYE'), 1600), 'eye').position.set(-11.2 + .273, 2.42, 0); view.children.at(-1).quaternion.copy(E(0, Math.PI / 2, 0));
 
   // ---- 4. water: turn the channel stones
   const G = S.pos('grid'), P0 = i => V(G.x - .435 + .29 * (i % 4), G.y + .010, G.z - .29 + .29 * Math.floor(i / 4)); const OPEN = { ch_s: [0, 2], ch_c: [0, 1], ch_t: [0, 1, 2] }; for (const n of Object.keys(OPEN)) S.get(n).visible = false;

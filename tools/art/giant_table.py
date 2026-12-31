@@ -8,7 +8,7 @@ for i in range(n + 1): x = PX + (X1 - PX) * i / n; w = .10 * math.sin(i * 1.05);
 for i in range(n):
     for j in range(3): k = i * 4 + j; f.append((k, k + 1, k + 5, k + 4))
 mesh('hang', v, f, M['ging'], smooth=70)
-tiled(PX, X1, M, H); box('shf', (X1 - PX, 1.30, .16), ((X1 + PX) / 2, W - .66, H + .06), M['pine'], bevel=.03); lounge(); lid()
+tiled(PX, X1, M, H); box('shf', (X1 - PX, 1.30, .16), ((X1 + PX) / 2, W - .66, H + .06), M['pine'], bevel=.03); lounge(); lid(True)
 for x in (-10.4, -5.4): extrude('brk', [(0, 0), (-1.0, 0), (-.72, -.14), (-.22, -.42), (-.12, -.95), (0, -1.0)], .16, (x, W - .012, H - .022), M['pine'], rot=(90, 0, 90), bevel=.01)
 # south: a wall of sugar cubes
 s = .43; x = X0 + .24; k = 0
