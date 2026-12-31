@@ -10,7 +10,7 @@ s = plane('sky', 9, 9, (-.4, 0, H + 3.4), picture('shipup', f'{G}/ship_up.png', 
 # west bulkhead with the way through hidden in its planking
 bulkhead(X0, W, H, 1, M['up'], [(-DW, DW, 0, DH)]); bulkhead(X1, W, H, -1, M['up'])
 D = [wall('x', X0 - .004, -DW, DW, 0, DH, M['up'], kind='move', face=1), box('hdb', (.05, 2 * DW + .06, DH + .02), (X0 - .034, 0, DH / 2 + .01), M['dark'], 'move', bevel=0, grain=False)]
-o = join('hiddendoor', D, 'move', (X0 - .03, 0, 0)); o['open_loc'] = (-.05, 0, DH - .02)
+o = join('hiddendoor', D, 'move', (X0 - .03, 0, 0)); o['open_loc'] = (0, 0, -30)      # out of sight while the light behind it is worked out, or the moon would mark it blue and give it away
 slab(PX, X0, -DW, DW, 0, M['deck']); slab(PX, X0 - .16, -DW, DW, DH, M['over'], up=False); wall('y', DW, PX, X0, 0, DH, M['up'], face=-1); wall('y', -DW, PX, X0, 0, DH, M['up'], face=1)
 for z in (.42, 1.55): [box('bw', (.05, W - DW - .22, .14), (X0 + .025, s * (DW + (W - DW) / 2 - .02), z), M['beam'], bevel=.012) for s in (-1, 1)]     # wales either side; the hidden part has none, if you look
 for s in (-1, 1): box('bp', (.14, .16, H - .2), (X0 + .07, s * (DW + .22), (H - .2) / 2), M['beam'], bevel=.016, grain=False)
@@ -56,5 +56,5 @@ empty('spawn', (1.55, .10, 0), (0, 0, 90))
 # light: moon down the hatch, warm lanterns, a breath of sea light so the corners aren't black
 lamp('AREA', (-.4, 0, H + 1.5), (.52, .66, 1), 210, 1.7, (0, 0, 0), 1.6); m = lamp('SUN', (0, 0, 9), (.60, .72, 1), 2.4, angle=1.5); m.rotation_euler = Vector((-.30, -.22, -1)).to_track_quat('-Z', 'Y').to_euler()
 for x, y, z in LN[:2] + LN[3:]: lamp('POINT', (x, y, z - .06), (1, .66, .34), 46, .10)
-lamp('POINT', (GX1 - .10, GY - .06, 1.16), (1, .64, .32), 14, .06); lamp('POINT', (-3.0, -2.10, 1.18), (1, .64, .32), 14, .06); lamp('AREA', (0, 0, 2.3), (1, .78, .55), 26, 3.0, (0, 0, 0)); lamp('POINT', (CX, -1.7, 2.1), (1, .74, .46), 17, .2); lamp('POINT', (KX, -1.8, 2.1), (1, .74, .46), 13, .2); lamp('POINT', (X0 - .4, 0, 1.6), (1, .7, .42), 4, .1)
+lamp('POINT', (GX1 - .10, GY - .06, 1.16), (1, .64, .32), 14, .06); lamp('POINT', (-3.0, -2.10, 1.18), (1, .64, .32), 14, .06); lamp('AREA', (0, 0, 2.3), (1, .78, .55), 26, 3.0, (0, 0, 0)); lamp('POINT', (CX, -1.7, 2.1), (1, .74, .46), 17, .2); lamp('POINT', (KX, -1.7, 2.1), (1, .74, .46), 17, .2); lamp('POINT', (KX - .1, -1.15, 1.05), (1, .74, .46), 11, .2); lamp('POINT', (X0 - .4, 0, 1.6), (1, .7, .42), 4, .1)
 finish_room('galleon_hold', 2048, 224)

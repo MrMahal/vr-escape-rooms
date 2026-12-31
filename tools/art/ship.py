@@ -5,6 +5,10 @@ from palace import backdrop
 import shipart; shipart.make(); G = f'{ASSETS}/gen'
 
 
+_lamp = lamp
+def lamp(kind, at, color, power, *a, **q): return _lamp(kind, at, color, power * 1.45, *a, **q)     # everything a bit brighter than it was first drawn
+
+
 def mats():
     """Finishes shared by the three decks."""
     M = dict(hull=tex('weathered_brown_planks', 1.75, tint=(.35, .245, .165), key='shiphull', nor=1.0), deck=tex('raw_plank_wall', 1.85, tint=(.43, .29, .18), key='shipdeck', nor=.9), over=tex('wooden_planks', 1.7, tint=(.27, .17, .105), key='shipover', nor=.9), up=tex('weathered_planks', 1.6, tint=(.135, .225, .225), key='shipbulk', nor=1.0), redh=tex('weathered_brown_planks', 1.75, tint=(.36, .085, .055), key='shipredhull', nor=1.0), redb=tex('weathered_planks', 1.6, tint=(.34, .085, .055), key='shipredbulk', nor=1.0),
@@ -46,7 +50,9 @@ def rib(x, s, W, H, mat, w=.17, d=.12):
     for y, z in P: v += [(x - w / 2, s * (y - d), z), (x + w / 2, s * (y - d), z), (x + w / 2, s * (y + .02), z), (x - w / 2, s * (y + .02), z)]
     for i in range(len(P) - 1): a, b = i * 4, i * 4 + 4; f += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1), (a + 3, a, b, b + 3)]
     if s > 0: f = [tuple(reversed(q)) for q in f]
-    o = mesh('rib', v, f, mat); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and abs(e.verts[0].co.x - e.verts[1].co.x) < 1e-4 and abs(e.verts[0].co.y) < W - d + .01], offset=.014, segments=1, affect='EDGES'); bm.to_mesh(o.data); bm.free(); box_uv(o); return o
+    o = mesh('rib', v, f, mat); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and abs(e.verts[0].co.x - e.verts[1].co.x) < 1e-4 and abs(e.verts[0].co.y) < W - d + .01], offset=.014, segments=1, affect='EDGES'); bm.to_mesh(o.data); bm.free()
+    if sum(p.normal.y * p.area for p in o.data.polygons) * s > 0: o.data.flip_normals()      # they face into the ship
+    box_uv(o); return o
 
 
 def beam(x, W, H, mat, w=.22, d=.20): box('beam', (w, 2 * (W - .24), d), (x, 0, H - d / 2), mat, bevel=.018, grain=False)
