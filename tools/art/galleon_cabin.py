@@ -67,7 +67,7 @@ PX, PY = -13.02, -W + 1.02; model('round_wooden_table_01', (PX, PY, 0), 20, 1.0,
 DX, DY = -17.05, W - .78; box('dt', (1.50, .80, .05), (DX, DY, .78), wood, bevel=.014); box('dtl', (1.30, .60, .012), (DX, DY - .02, .81), green, bevel=.004)
 for q in (-1, 1):
     box('dp', (.40, .70, .74), (DX + q * .50, DY, .385), wood, bevel=.012, grain=False); [box('dd', (.34, .02, .19), (DX + q * .50, DY - .357, .17 + k * .225), wood, bevel=.008, grain=False) for k in range(3)]; [sphere('dk', .014, (DX + q * .50, DY - .375, .17 + k * .225), gilt, seg=10) for k in range(3)]
-model('seadogs_compass', (DX + .46, DY + .10, .806), 30, 1.15, budget=3500); model('brass_candleholders', (DX - .52, DY + .20, .803), 0, 1.0, budget=2500, drop=('candleholder_01',)) if os.path.exists(f'{ASSETS}/models/brass_candleholders') else None; model('book_encyclopedia_set_01', (DX + .50, DY + .26, .806), 0, .8, budget=2500) if False else None; empty('guide', (DX + .30, DY + .20, .806), (0, 0, 20))
+model('seadogs_compass', (DX + .46, DY + .10, .806), 30, 1.15, budget=3500); model('brass_candleholders', (DX - .52, DY + .20, .803), 0, .62, budget=9000, drop=('candleholder_01',)) if os.path.exists(f'{ASSETS}/models/brass_candleholders') else None; model('book_encyclopedia_set_01', (DX + .50, DY + .26, .806), 0, .8, budget=2500) if False else None; empty('guide', (DX + .30, DY + .20, .806), (0, 0, 20))
 model('ArmChair_01', (DX + .05, DY - .98, 0), 170, .95, budget=5000) if False else None
 
 # ---- bunk, sea chest, a model of the ship, cutlasses

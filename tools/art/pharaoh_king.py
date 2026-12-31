@@ -57,7 +57,7 @@ EX = -16.55; box('eb', (1.44, .10, 1.44), (EX, W - .05, 1.52), plain, bevel=.018
 KX = -17.05; block(KX - .34, KX + .40, -.94, .94, .62, M, body=M['lapis']); empty('climb', (KX, 0, .6205), (0, 0, 90))
 for x, y in ((X1 - .34, W - .34), (X1 - .34, -W + .34), (X0 + .34, W - .34), (X0 + .34, -W + .34)): column(x, y, 0, H - .22, .20, M)
 for i, (x, y) in enumerate(((X0 + .62, 2.05), (X0 + .62, -2.05), (-12.20, -1.20))): firebowl(i, x, y, M)
-GX, GY = -12.62, 1.62; plinth(GX, GY, .92, .40, plain, gold); empty('guide', (GX, GY, .921), (0, 0, 130)); empty('steps', (X1 - .035, -1.72, 1.40), (0, 0, -90)); empty('spawn', (-12.5, 0, 0))
+GX, GY = -12.62, 1.62; plinth(GX, GY, .92, .40, plain, gold); empty('guide', (GX, GY, .921), (0, 0, 130)); empty('steps', (X1 - .035, -1.74, 1.68), (0, 0, -90)); empty('spawn', (-12.5, 0, 0))
 # treasure
 model('treasure_chest', (-13.05, -W + .36, 0), 0, .95, budget=5500); model('brass_vase_01', (-13.62, -W + .30, 0), 0, 1.2, budget=4500); model('brass_vase_03', (-17.35, -W + .30, 0), 0, 2.2, budget=2600); model('brass_pot_01', (-17.66, -W + .34, 0), 0, 1.3, budget=3500)
 for x in (-13.0, -15.35, -17.7): lamp('POINT', (x, 0, H - .60), (1, .76, .46), 18, .2)

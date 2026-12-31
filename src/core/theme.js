@@ -20,8 +20,14 @@ export class Section {
     root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
     for (const o of all) { const ex = this.extras(o); if (o.name && !this.nodes[o.name]) this.nodes[o.name] = o; if (o.isMesh) { const b = !!ex.lm && !!o.geometry.attributes.uv1; o.material = conv(o.material, b, !!ex.unlit, ex.kind === 'move'); if (b && ex.kind === 'static') { o.matrixAutoUpdate = false; } if (o.material.name === 'glass') o.renderOrder = 3; } }
     this.fuse(all);
-    this.group.updateMatrixWorld(true); const fl = Object.entries(this.nodes).filter(([n]) => n.startsWith('flame_')).map(([, o], i) => ({ at: o.getWorldPosition(new THREE.Vector3()), size: this.extras(o).size ?? .05, seed: i * .37 })); if (fl.length) this.group.add(candles(fl));
+    this.group.updateMatrixWorld(true); const fl = Object.entries(this.nodes).filter(([n]) => n.startsWith('flame_')).map(([, o], i) => ({ at: o.getWorldPosition(new THREE.Vector3()), size: this.extras(o).size ?? .05, seed: i * .37 })); fl.push(...this.wicks(all, fl.length)); if (fl.length) this.group.add(candles(fl));
     this.game.scene.add(this.group); return this;
+  }
+  /** Bought-in candlesticks come with a flat picture of a flame on a black square. Take those away and say where our own flames should go. */
+  wicks(all, k = 0) {
+    const out = [], v = new THREE.Vector3(); for (const o of all) { if (!o.isMesh || !/flame$/i.test(o.material.name ?? '') || o.name.startsWith('flame_')) continue; const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, T = []; for (let i = 0; i < n; i += 3) { const b = new THREE.Box3(); for (let j = 0; j < 3; j++) b.expandByPoint(v.fromBufferAttribute(p, ix ? ix.getX(i + j) : i + j).applyMatrix4(o.matrixWorld)); T.push(b); }
+      const L = []; for (const b of T) { const near = L.filter(q => q.intersectsBox(b.clone().expandByScalar(.001))); const m = b.clone(); for (const q of near) { m.union(q); L.splice(L.indexOf(q), 1); } L.push(m); } o.visible = false; for (const b of L) { const h = b.max.y - b.min.y; out.push({ at: b.getCenter(new THREE.Vector3()), size: h * .62, seed: (k + out.length) * .37 }); } }
+    return out;
   }
   /** Plain-coloured pieces with no texture can share one draw: colour, roughness and metal go into the vertices. */
   fuse(all) {

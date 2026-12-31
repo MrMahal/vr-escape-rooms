@@ -139,7 +139,7 @@ def lamp6(at, M, h=.34, hang=0, name=None):
     lathe('lb', [(0, 0), (r * 1.12, 0), (r * 1.12, h * .05), (r * .92, h * .10), (0, h * .10)], at, M['brass'], seg=6, smooth=10); lathe('lt', [(r * 1.12, h * .66), (r * 1.16, h * .70), (r * .62, h * .86), (r * .34, h * .90), (r * .34, h * .96), (0, h)], at, M['brass'], seg=6, smooth=10); lathe('lg', [(r * .90, h * .10), (r * .90, h * .67)], at, M['glass'], seg=6, smooth=10)
     for a in pal: cyl('lp', h * .017, h * .60, (x + r * 1.0 * math.cos(a), y + r * 1.0 * math.sin(a), z + h * .38), M['brass'], seg=6)
     lathe('lr', [(h * .085 + h * .014 * math.cos(t), h * .014 * math.sin(t)) for t in [k * math.pi / 3 for k in range(7)]], (x, y, z + h * 1.06), M['brass'], seg=16, rot=(90, 0, 30))
-    if hang: cyl('lc', .006, hang - z - h * 1.12, (x, y, (hang + z + h * 1.12) / 2), M['iron'], seg=6); lathe('lh', [(.0, 0), (.03, 0), (.02, -.02), (0, -.03)], (x, y, hang), M['iron'], seg=10)
+    if hang: cyl('lc', .006, hang - z - h * 1.12, (x, y, (hang + z + h * 1.12) / 2), M['iron'], seg=6); lathe('lh', [(.0, 0), (.03, 0), (.02, -.02), (0, -.03)], (x, y, hang - .002), M['iron'], seg=10)
 
 
 def cask(at, M, r=.30, h=.80, rot=(0, 0, 0)):
