@@ -13,6 +13,11 @@ def fit(D, t, n, s, w):
 def fuzz(w, h, k, seed=1, lo=0., hi=1.):
     """Soft blotches, k across."""
     r = np.random.default_rng(seed); a = Image.fromarray((r.random((max(2, k * h // w), k)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC); return lo + (hi - lo) * np.asarray(a, 'float32') / 255
+def wrap(a, k=.18):
+    """Blend a picture's far edges into its near ones, so it repeats without a join."""
+    for ax in (0, 1):
+        a = np.moveaxis(a, ax, 0); n = a.shape[0]; m = int(n * k); t = np.linspace(0, 1, m)[(slice(None),) + (None,) * (a.ndim - 1)]; b = a[:n - m].copy(); b[:m] = a[:m] * t + a[n - m:] * (1 - t); a = np.moveaxis(b, 0, ax)
+    return a
 def grain(im, amt=.06, seed=1):
     a = np.asarray(im.convert('RGB'), 'float32'); h, w = a.shape[:2]; n = fuzz(w, h, 7, seed) * .5 + fuzz(w, h, 31, seed + 1) * .3 + fuzz(w, h, 160, seed + 2) * .2; return Image.fromarray(np.clip(a * (1 + amt * 2 * (n[..., None] - .5)), 0, 255).astype('uint8'))
 
@@ -90,14 +95,14 @@ def tins():
         grain(im, .03, 40 + i).save(f'{G}/gik_tin{i}.png')
     W, H = 2048, 512; im = Image.new('RGB', (W, H), (236, 184, 40)); D = ImageDraw.Draw(im); D.rectangle([0, 0, W, 54], fill=(150, 26, 30)); D.rectangle([0, H - 54, W, H], fill=(150, 26, 30))
     for q in range(4): x = W * (q + .5) / 4; D.rounded_rectangle([x - 225, 110, x + 225, H - 110], 40, fill=(250, 240, 210), outline=(150, 26, 30), width=8); D.text((x, H / 2 - 30), 'MUSTARD', font=fit(D, 'MUSTARD', 'Cinzel.ttf', 90, 390), fill=(150, 26, 30), anchor='mm'); D.text((x, H / 2 + 62), 'mild as a lamb', font=font('IMFeENit28P.ttf', 54), fill=(70, 40, 20), anchor='mm')
-    im.save(f'{G}/gik_mustard.png')
+    im.save(f'{G}/gik_mustard.png'); W, H = 1536, 522; im = Image.new('RGB', (W, H), (250, 240, 214)); D = ImageDraw.Draw(im); D.rounded_rectangle([26, 26, W - 26, H - 26], 40, outline=(176, 34, 40), width=9); D.text((W / 2, H / 2), 'BREAD', font=font('Cinzel.ttf', 330), fill=(176, 34, 40), anchor='mm'); im.save(f'{G}/gik_bread.png')
 
 def toast():
     W = 1024; n = fuzz(W, W, 6, 1) * .45 + fuzz(W, W, 24, 2) * .3 + fuzz(W, W, 90, 3) * .25; a = np.array((236, 190, 116)) * (1 - n[..., None] * .5) + np.array((168, 98, 36)) * (n[..., None] * .5); im = Image.fromarray(a.astype('uint8')); D = ImageDraw.Draw(im); r = random.Random(3)
     for i in range(1500): x, y, s = r.uniform(0, W), r.uniform(0, W), abs(r.gauss(0, 5)) + 2; D.ellipse([x - s, y - s * .8, x + s, y + s * .8], fill=(lambda q: (176 + q, 116 + q, 52 + q // 2))(r.randint(-20, 16))); D.arc([x - s, y - s * .8, x + s, y + s * .8], 20, 170, fill=(246, 212, 150), width=2)
-    im.filter(ImageFilter.GaussianBlur(1)).save(f'{G}/gik_toast.png')
-    n = fuzz(W, W, 9, 7) * .5 + fuzz(W, W, 60, 8) * .3 + fuzz(W, W, 260, 9) * .2; a = np.array((176, 98, 42)) * (.80 + .38 * n[..., None]); im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); D = ImageDraw.Draw(im); [D.ellipse([x - s, y - s, x + s, y + s], fill=(116, 58, 22)) for x, y, s in ((r.uniform(0, W), r.uniform(0, W), r.uniform(1, 3.4)) for _ in range(900))]; im.save(f'{G}/gik_ginger.png')
-    n = fuzz(W, W, 5, 17) * .6 + fuzz(W, W, 200, 18) * .4; a = np.array((232, 186, 112)) * (.90 + .16 * n[..., None]); im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); im.save(f'{G}/gik_biscuit.png')
+    Image.fromarray(wrap(np.asarray(im.filter(ImageFilter.GaussianBlur(1)), 'float32')).astype('uint8')).resize((1024, 1024)).save(f'{G}/gik_toast.png')
+    n = fuzz(W, W, 9, 7) * .5 + fuzz(W, W, 60, 8) * .3 + fuzz(W, W, 260, 9) * .2; a = np.array((176, 98, 42)) * (.80 + .38 * n[..., None]); im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); D = ImageDraw.Draw(im); [D.ellipse([x - s, y - s, x + s, y + s], fill=(116, 58, 22)) for x, y, s in ((r.uniform(0, W), r.uniform(0, W), r.uniform(1, 3.4)) for _ in range(900))]; Image.fromarray(wrap(np.asarray(im, 'float32')).astype('uint8')).resize((1024, 1024)).save(f'{G}/gik_ginger.png')
+    n = fuzz(W, W, 5, 17) * .6 + fuzz(W, W, 200, 18) * .4; a = np.array((232, 186, 112)) * (.90 + .16 * n[..., None]); Image.fromarray(wrap(np.clip(a, 0, 255)).astype('uint8')).resize((1024, 1024)).save(f'{G}/gik_biscuit.png')
 
 def views():
     """The room beyond and the garden outside, both wrapped right round. Soft, because they're a very long way off when you're this small."""
