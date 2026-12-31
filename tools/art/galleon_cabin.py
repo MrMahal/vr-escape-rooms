@@ -32,14 +32,14 @@ for s in (-1, 1):      # the pair of doors, opening outwards
 # the stern gallery outside
 slab(X0 - 1.25, X0, -1.9, 1.9, -.01, M['deck'])
 for i in range(17): y = -1.8 + i * .225; baluster(X0 - 1.15, y, 0, .86, M['red'])
-for s in (-1, 1): [baluster(X0 - .95 + k * .24, s * 1.86, 0, .86, M['red']) for k in range(4)]; box('gr2', (1.20, .10, .06), (X0 - .60, s * 1.86, .885), gilt, bevel=.014)
-box('gr1', (.10, 3.84, .06), (X0 - 1.15, 0, .885), gilt, bevel=.014); lamp6((X0 - 1.15, 1.86, .92), M, .40); lamp6((X0 - 1.15, -1.86, .92), M, .40)
+for s in (-1, 1): [baluster(X0 - .95 + k * .24, s * 1.86, 0, .86, M['red']) for k in range(4)]; box('gr2', (1.16, .10, .06), (X0 - .62, s * 1.86, .885), gilt, bevel=.014)
+box('gr1', (.10, 3.84, .06), (X0 - 1.15, 0, .885), gilt, bevel=.014); lamp6((X0 - 1.15, 1.86, .912), M, .40); lamp6((X0 - 1.15, -1.86, .912), M, .40)
 backdrop('nightview', 26, -11.5, 18.4, 0, 360, (-9, 0, 0), picture('ship_vista_night', f'{G}/ship_vista_night.jpg', 1), n=80); backdrop('dawnview', 25.4, -11.24, 18.0, 0, 360, (-9, 0, 0), picture('ship_vista_dawn', f'{G}/ship_vista_dawn.jpg', 1), n=80)
 
 # ---- the helm: a wheel on its stand with the compass tipped up behind it, set so you look over it and out of the windows
 HX = -15.55; box('hb', (.66, .90, .07), (HX, 0, .035), M['beam'], bevel=.016)
 for q in (-1, 1): extrude('hs', [(-.27, .06), (.27, .06), (.13, .28), (.10, .90), (.13, 1.02), (-.13, 1.02), (-.10, .90), (-.13, .28)], .07, (HX - .05, q * .20, 0), wood, rot=(90, 0, 0), bevel=.008)
-cyl('hax', .038, .46, (HX + .07, 0, .93), M['brass'], seg=18, rot=(0, 90, 0)); box('htop', (.38, .74, .05), (HX - .05, 0, 1.045), wood, bevel=.012); shipwheel('wheel', (HX + .30, 0, .93), -90, M, .42)
+box('hbr', (.12, .41, .16), (HX - .05, 0, .93), M['beam'], bevel=.010); cyl('hax', .038, .46, (HX + .07, 0, .93), M['brass'], seg=18, rot=(0, 90, 0)); box('htop', (.38, .74, .05), (HX - .05, 0, 1.045), wood, bevel=.012); shipwheel('wheel', (HX + .30, 0, .93), -90, M, .42)
 CX, CZ = HX - .10, 1.56; lathe('bin', [(0, -.13), (.05, -.13), (.105, -.105), (.150, -.05), (.166, -.004), (.166, .006), (.180, .008), (.180, .022), (.158, .022), (.156, .0), (0, .0)], (CX, 0, CZ), M['brass'], seg=44, rot=(0, 60, 0)); lathe('bst', [(0, 0), (.15, 0), (.15, .025), (.07, .05), (.042, .10), (.036, .34), (.055, .38), (0, .38)], (CX - .06, 0, 1.07), M['brass'], seg=30)
 empty('compass', (CX + .010, 0, CZ + .006), (0, 0, 90))
 for q in (-1, 1): cyl('bnp', .017, .82, (CX - .10, q * .33, 1.47), M['brass'], seg=14); sphere('bnk', .028, (CX - .10, q * .33, 1.07 + .82), M['brass'], seg=14)
@@ -67,7 +67,7 @@ PX, PY = -13.02, -W + 1.02; model('round_wooden_table_01', (PX, PY, 0), 20, 1.0,
 DX, DY = -17.05, W - .78; box('dt', (1.50, .80, .05), (DX, DY, .78), wood, bevel=.014); box('dtl', (1.30, .60, .012), (DX, DY - .02, .81), green, bevel=.004)
 for q in (-1, 1):
     box('dp', (.40, .70, .74), (DX + q * .50, DY, .385), wood, bevel=.012, grain=False); [box('dd', (.34, .02, .19), (DX + q * .50, DY - .357, .17 + k * .225), wood, bevel=.008, grain=False) for k in range(3)]; [sphere('dk', .014, (DX + q * .50, DY - .375, .17 + k * .225), gilt, seg=10) for k in range(3)]
-model('seadogs_compass', (DX + .46, DY + .10, .806), 30, 1.15, budget=3500); model('brass_candleholders', (DX - .58, DY + .20, .806), 0, 1.0, budget=2500) if os.path.exists(f'{ASSETS}/models/brass_candleholders') else None; model('book_encyclopedia_set_01', (DX + .50, DY + .26, .806), 0, .8, budget=2500) if False else None; empty('guide', (DX + .30, DY + .20, .806), (0, 0, 20))
+model('seadogs_compass', (DX + .46, DY + .10, .806), 30, 1.15, budget=3500); model('brass_candleholders', (DX - .52, DY + .20, .803), 0, 1.0, budget=2500, drop=('candleholder_01',)) if os.path.exists(f'{ASSETS}/models/brass_candleholders') else None; model('book_encyclopedia_set_01', (DX + .50, DY + .26, .806), 0, .8, budget=2500) if False else None; empty('guide', (DX + .30, DY + .20, .806), (0, 0, 20))
 model('ArmChair_01', (DX + .05, DY - .98, 0), 170, .95, budget=5000) if False else None
 
 # ---- bunk, sea chest, a model of the ship, cutlasses
@@ -77,7 +77,7 @@ model('GothicCommode_01', (-14.35, -W + .40, 0), 180, .80, budget=5000); bpy.con
 for q in (-1, 1): model('wooden_handle_saber', (-12.75 + q * .02, -W + .16, 1.50), 0, .85, budget=1800, tilt=(0, q * 48), prefix=f'sab{q}')
 o = plane('rug', 2.7, 1.9, (-14.15, 0, .012), picture('shiprug', f'{G}/rug.png', .9), 'static', rot=(-90, 0, 90)); chest('capchest', (-18.35 if False else -15.72, W - .42, 0), 180, M, .78, .46, .30, .19)
 LN = ((-13.0, -.75, 2.02), (-15.0, 1.25, 2.02), (-16.6, -1.1, 2.05), (-17.6, 1.0, 2.05))
-for x, y, z in LN: lamp6((x, y, z), M, .34, H - .20)
+for x, y, z in LN: lamp6((x, y, z), M, .34, H)
 empty('spawn', (-12.55, 0, 0), (0, 0, 90))
 # light
 for s in (-1, 1): lamp('AREA', (X0 - .5, s * 1.6, 1.7), (.50, .66, 1), 70, 1.8, (0, -90, 0), 1.3)
