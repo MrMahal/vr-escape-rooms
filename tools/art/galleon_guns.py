@@ -16,8 +16,8 @@ for x, f, h in ((X1, -1, 2.12), (X0, 1, DH)):
 slab(PX, X0, -DW, DW, 0, M['deck']); slab(PX, X0, -DW, DW, DH, M['over'], up=False); wall('y', DW, PX, X0, 0, DH, M['up'], face=-1); wall('y', -DW, PX, X0, 0, DH, M['up'], face=1)
 n = 6; w = 2 * DW / n
 for i in range(n): o = box(f'plank{i}', (.045, w - .006, DH - .02), (X0 - .05, -DW + w * (i + .5), DH / 2 + .005), M['dark'], 'move', bevel=.005, grain=False); set_origin(o, (X0 - .05, -DW + w * (i + .5), DH / 2)); o['open_loc'] = (-.2, 0, -4)
-for i, (z, a) in enumerate(((.55, 5), (1.12, -7), (1.66, 4))): o = join(f'cross{i}', [box('cr', (.035, 2 * DW + .34, .17), (0, 0, 0), M['spar'], 'move', bevel=.006)] + [sphere('nl', .014, (.020, q * (DW + .10) + e, b), M['iron'], 'move', 8) for q in (-1, 1) for e, b in ((0, .04), (.05, -.04))], 'move'); set_origin(o, (0, 0, 0)); o.location = (X0 + .155, 0, z); o.rotation_euler = (rad(a), 0, 0); o['open_loc'] = (-.2, 0, -4)
-box('csg', (.03, .74, .24), (X0 + .12, 0, DH + .33), M['dark'], bevel=.008); empty('capsign', (X0 + .138, 0, DH + .33), (0, 0, 90))
+for i, (z, a) in enumerate(((.55, 5), (1.12, -7), (1.66, 4))): o = join(f'cross{i}', [box('cr', (.035, 2 * DW + .34, .17), (0, 0, 0), M['spar'], 'move', bevel=.006)] + [sphere('nl', .014, (.020, q * (DW + .10) + e, b), M['iron'], 'move', 8) for q in (-1, 1) for e, b in ((0, .04), (.05, -.04))], 'move'); set_origin(o, (0, 0, 0)); o.location = (X0 + .136, 0, z); o.rotation_euler = (rad(a), 0, 0); o['open_loc'] = (-.2, 0, -4)
+box('csg', (.03, .74, .24), (X0 + .017, 0, DH + .33), M['dark'], bevel=.008); empty('capsign', (X0 + .035, 0, DH + .33), (0, 0, 90))
 
 # ---- the gun you load: in the middle of the deck, aimed at the nailed-up door
 GX = -8.62; gun('bertha', (GX, 0, 0), 180, M, 'dyn'); empty('muzzle', (GX - 1.02, 0, .82), (0, 0, 90)); empty('vent', (GX + .39, 0, .985))
@@ -52,7 +52,7 @@ model('wooden_stool_01', (-6.72, .78, 0), 30, 1.0, budget=2000)
 # ---- where the torn pieces hide
 hammock((-4.62, .82, 1.92), (-4.62, 2.74, 1.86), .52, M); empty('spot0', (-4.62, 1.72, 1.18), (0, 0, 90))
 b = model('wooden_bucket_01', (-10.62, -1.42, 0), 30, .92, budget=2400); empty('spot1', (-10.62, -1.42, .20))
-model('wine_barrel_01', (-4.68, -2.42, 0), 15, .96, budget=3200); empty('spot2', (-4.70, -2.36, .845)); model('brass_goblets', (-4.62, -2.52, .84), 40, .42, budget=2400)
+model('wine_barrel_01', (-4.68, -2.42, 0), 15, .96, budget=3200); empty('spot2', (-4.70, -2.36, .808)); model('brass_goblets', (-4.62, -2.52, .803), 40, .42, budget=2400)
 coil((-7.02, -1.62, 0), .23, M, 5, 3, .019, (-7.4, -1.8)); empty('spot3', (-7.02, -1.62, .075))
 empty('spot4', (-5.5, -1.60, .985)); empty('spot5', (-10.48, .72, 2.04)); lamp6((-10.48, .95, 1.88), M, .30, H - .20)
 model('wooden_crate_01', (-10.72, 1.02, 0), 84, 1.0, budget=2600); empty('spot6', (-10.70, 1.04, .42)); boot((-4.52, -1.62, 0), 200, M); boot((-4.70, -1.55, 0), 170, M); empty('spot7', (-4.70, -1.55, .36))
