@@ -30,6 +30,7 @@ box('lt', (.12, 2 * OW + .02, .12), (X0 + .055, 0, OH + .06), black, bevel=.008,
 dx = X0 - .20
 for q in (-1, 1): [wall('y', q * OW, a, b, 0, OH, wood, face=-q) for a, b in ((PX, dx - .045), (dx + .045, X0))]
 slab(PX, X0, -OW, OW, OH, wood, up=False); slab(PX, X0, -OW, OW, 0, M['floor'], name='slab4'); [box('tr', (.012, 2 * OW - .01, .010), (dx + s_ * .038, 0, .004), gold, bevel=0, grain=False) for s_ in (-1, 1)]
+for q in (-1, 1): a, b = sorted((q * OW, q * (2 * OW + .04))); slab(PX, X0, a, b, .001, M['black']); slab(PX, X0, a, b, OH - .001, M['black'], up=False); wall('y', q * (2 * OW + .04), PX, X0, 0, OH, M['black'], face=-q); wall('x', X0 - .004, a, b, 0, OH, M['black'], face=-1)  # the pockets the screens slide into are dark inside
 for i, q in enumerate((-1, 1)):
     D = []
     for k in range(2):
@@ -45,7 +46,7 @@ def rail(a, b):
 rx = BX + .10; ry = BY - .10; rail((rx, -ry), (rx, ry)); [rail((rx, q * ry), (PX, q * ry)) for q in (-1, 1)]
 for q in (-1, 1): box('rp', (.12, .12, 1.12), (rx, q * ry, .56), red, bevel=.010, grain=False); lathe('rk', [(0, 0), (.066, 0), (.066, .05), (.045, .065), (.072, .11), (.060, .16), (.020, .205), (0, .22)], (rx, q * ry, 1.12), gold, seg=20)
 eave('x', PX, -4.2, 4.2, 2.62, M, -1, out=1.45, rise=.60, back=.1); eave('x', BX - .15, -9, 9, -2.1, M, -1, out=2.6, rise=1.15, back=.4, under=False); wall('x', BX - .02, -9, 9, -1.4, -.12, M['plaster'], face=-1)
-vine([(BX + .1, 3.5, 3.0), (BX - .05, 2.7, 2.72), (BX - .25, 1.9, 2.62), (BX - .30, 1.35, 2.42)], .045, M['bark'], 4, .03, .8); vine([(BX - .05, 2.7, 2.72), (BX - .55, 2.3, 2.35), (BX - .75, 2.0, 2.05)], .028, M['bark'], 5, .03, .8)
+vine([(PX - .02, 4.10, 3.42), (PX - .80, 3.95, 3.22), (BX + .1, 3.5, 3.0), (BX - .05, 2.7, 2.72), (BX - .25, 1.9, 2.62), (BX - .30, 1.35, 2.42)], .045, M['bark'], 4, .03, .8); vine([(BX - .05, 2.7, 2.72), (BX - .55, 2.3, 2.35), (BX - .75, 2.0, 2.05)], .028, M['bark'], 5, .03, .8)
 rb = random.Random(4); C = []
 for _ in range(120): t = rb.random(); a = Vector((BX + .05, 3.2, 2.9)).lerp(Vector((BX - .32, 1.25, 2.38)), t) if rb.random() < .62 else Vector((BX - .05, 2.7, 2.72)).lerp(Vector((BX - .80, 1.95, 2.0)), t); C.append(tuple(a + Vector((rb.gauss(0, .13), rb.gauss(0, .14), rb.gauss(0, .12)))))
 cards('blossom', C, M, 6, (.22, .34), lambda p, r: 0 if r.random() < .45 else 1)

@@ -32,7 +32,7 @@ blob([(gx + .012, (DW + .10) * math.cos(math.pi * k / 24), DH + .09 + .13 * math
 sphere('hrt', .20, (gx + .01, 0, 3.12), M['icepink'], seg=26, scale=(.30, 1, 1)); ring_ = [(gx + .02, .30 * math.cos(2 * math.pi * k / 26), 3.12 + .30 * math.sin(2 * math.pi * k / 26)) for k in range(27)]; blob(ring_, .034, M['icing'])
 for k in range(8): cube(gx + .16, (-1 if k % 2 else 1) * (HW + .02 - (k // 2) * .0), .0 + (k // 2) * .235, .23, M, (k * 37) % 9 - 4)
 # the way through, and its door
-passage(PX, gx - .60 + .0, M, M['ginger']); dx = gx - .16; D = [box('sd', (.12, 2 * DW - .010, DH - .008), (dx, 0, DH / 2), M['biscuit'], 'move', bevel=.02, grain=False)]; fx = dx + .06
+passage(PX, gx - .60 + .0, M, M['ginger']); slab(gx - .601, X0, -DW, DW, 0, M['oak'], name='slab3'); dx = gx - .16; D = [box('sd', (.12, 2 * DW - .010, DH - .008), (dx, 0, DH / 2), M['biscuit'], 'move', bevel=.02, grain=False)]; fx = dx + .06
 for y0, y1, z0, z1 in ((-.46, .46, .20, .86), (-.46, .46, 1.02, 1.88)):
     P = [(fx, y0, z0), (fx, (y0 + y1) / 2, z0), (fx, y1, z0), (fx, y1, (z0 + z1) / 2), (fx, y1, z1), (fx, (y0 + y1) / 2, z1), (fx, y0, z1), (fx, y0, (z0 + z1) / 2), (fx, y0, z0)]; D.append(blob(P, .026, M['icing'], 'dp', 'move', 8))
 D += [sphere('dk', .075, (fx + .03, -.52, 1.0), M['red'], 'move', seg=18), sphere('dh', .13, (fx, 0, 1.45), M['icepink'], 'move', seg=22, scale=(.3, 1, 1))]; o = join('gate1', D, 'move', (dx, 0, 0)); o['open_loc'] = (0, 0, -DH - .02)

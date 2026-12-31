@@ -17,6 +17,7 @@ gate(X1, -1, EW, EH, M, 0)
 gate(X0, 1, DW, DH, M); PX = X0 - .70
 for q in (-1, 1): wall('y', q * DW, PX, X0, 0, DH, plain, [(X0 - .46, X0 - .20, 0, DH)], face=-q)
 slab(PX, X0, -DW, DW, DH, plain, up=False); slab(PX, X0, -DW, DW, 0, M['floor']); dx = X0 - .33; R = 1.16; zc = 1.03
+for q in (-1, 1): a, b = sorted((q * DW, q * (DW + 1.9))); slab(X0 - .476, X0 - .184, a, b, -.001, M['dark']); slab(X0 - .476, X0 - .184, a, b, DH + .001, M['dark'], up=False)
 for q in (-1, 1): box('slot', (.012, 1.9, DH), (X0 - .47, q * (DW + .95), DH / 2), M['dark'], bevel=0, grain=False); box('slot', (.012, 1.9, DH), (X0 - .19, q * (DW + .95), DH / 2), M['dark'], bevel=0, grain=False)
 D = [cyl('sun', R, .16, (dx, 0, zc), plain, 'move', seg=72, rot=(0, 90, 0), bevel=.012), lathe('sunf', [(0, 0), (R * .40, 0), (R * .43, .012), (R * .43, .0), ], (dx + .081, 0, zc), gold, 'move', 56, (0, 90, 0))]
 for k in range(24): a = k * math.pi / 12; m = (gold, M['red'], gold, M['lapis'])[k % 4]; L = .56 if k % 2 == 0 else .42; D.append(extrude('ray', [(-.050, 0), (.050, 0), (0, L)], .014, (dx + .086, R * .50 * -math.sin(a), zc + R * .50 * math.cos(a)), m, 'move', rot=(90, 0, 90), bevel=.003)); D[-1].rotation_mode = 'QUATERNION'; D[-1].rotation_quaternion = (Matrix.Rotation(a, 4, 'X') @ Matrix.Rotation(rad(90), 4, 'Z') @ Matrix.Rotation(rad(90), 4, 'X')).to_quaternion()

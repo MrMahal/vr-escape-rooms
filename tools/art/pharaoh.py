@@ -53,13 +53,13 @@ def wings(axis, pos, a, z, span, M, face, kind='static', disc=None):
                 t = (k + .5) / n; u = q * (r * 1.05 + (s - r * 1.05) * t * (1 - .10 * row)); h = s * (.10 * math.sin(math.pi * t * .9) + dz); ln = s * L * (1 - .35 * t) * (.75 + .25 * math.sin(math.pi * t)); w = (s - r) / n * .90
                 P.append(box('wf', SZ(axis, .010, w, ln), T(.006 + .005 * row, u, h - ln / 2), m, kind, bevel=.002, rot=rx((-q if face > 0 else q) * (-6 - 20 * t) * (1 if axis == 'x' else -1)), grain=False))
         for k in range(8):
-            t = (k + .5) / 8; P.append(box('wt', SZ(axis, .018, (s - r) / 8 * 1.06, s * .045), T(.012, q * (r * .95 + (s - r * .95) * t), s * (.115 + .10 * math.sin(math.pi * t * .9))), M['red'], kind, bevel=.004, grain=False))
+            t = (k + .5) / 8; P.append(box('wt', SZ(axis, .021, (s - r) / 8 * 1.06, s * .045), T(.012, q * (r * .95 + (s - r * .95) * t), s * (.115 + .10 * math.sin(math.pi * t * .9))), M['red'], kind, bevel=.004, grain=False))
     return P
 
 
 def gate(x, face, w, h, M, wing=1):
     """A doorway in an x wall: carved jambs, a lintel with the winged sun, a cornice over it."""
-    for q in (-1, 1): box('gj', (.16, .30, h), (x + face * .08, q * (w + .15), h / 2), M['signs'], bevel=0, grain=False); box('gje', (.165, .022, h), (x + face * .0825, q * (w + .011), h / 2), M['gold'], bevel=.003, grain=False)
+    for q in (-1, 1): box('gj', (.16, .295, h), (x + face * .08, q * (w + .1525), h / 2), M['signs'], bevel=0, grain=False); box('gje', (.165, .022, h), (x + face * .0825, q * (w + .011), h / 2), M['gold'], bevel=.003, grain=False)
     box('gl', (.20, 2 * w + .64, .36), (x + face * .10, 0, h + .18), M['plain'], bevel=.008); cornice('x', x + face * .05, -w - .34, w + .34, h + .36, M, face)
     if wing: wings('x', x + face * .20, 0, h + .19, 2 * w + .52, M, face, disc=.115)
 

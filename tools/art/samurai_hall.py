@@ -47,10 +47,10 @@ for k in range(20): a = rad(18 * k); [sphere('dn', .017, (UX + r * math.cos(a), 
 empty('cushions', (UX, UY, .5055))
 # things along the walls
 box('kc', (1.05, .42, .62), (2.60, W - .28, .31), black, bevel=.012, grain=False); [box('kg', (.10, .012, .10), (2.60 + i * .455, W - .494, z), gold, bevel=.003, grain=False) for i in (-1, 1) for z in (.06, .56)]
-box('st', (.40, .34, .92), (-.52, -2.62, .46), black, bevel=.012, grain=False)
+box('st', (.40, .34, .92), (-.52, -2.62, .46), M['red'], bevel=.012, grain=False); box('stg', (.42, .36, .022), (-.52, -2.62, .885), gold, bevel=.004, grain=False)
 for k, (x, y) in enumerate(((3.08, 2.42), (3.08, -2.42))): andon(x, y, M, .86, .28, 12, 0)
-for x, y in ((0, 0), (0, 1.5), (0, -1.5)): chochin(x, y, H - .13, M, .17, .42, 'shade', .22, 19)
+for x, y in ((0, 0), (0, 1.5), (0, -1.5)): chochin(x, y, H - .13, M, .17, .42, 'shade', .22, 26)
 empty('guide', (-.52, -2.62, .9205), (0, 0, 200)); empty('steps', (X0 + .0525, -1.52, 1.72), (0, 0, 90)); empty('spawn', (2.5, 0, 0))
-lamp('AREA', (-1.5, W - .30, 1.75), (1, .84, .60), 15, 2.2, (-78, 0, 0), 1.1); lamp('AREA', (.99, W - 1.0, 2.86), (1, .82, .56), 13, 2.0, (-30, 0, 0), .15); lamp('AREA', (0, -W + 1.05, 2.86), (1, .80, .50), 26, 5.6, (32, 0, 0), .15); lamp('AREA', (.70, -1.4, 2.8), (1, .82, .56), 9, 1.2, (20, 0, 0), .4)
-for q in (-1, 1): lamp('SPOT', (-1.4, q * 1.4, 2.7), (1, .84, .62), 60, .08).data.spot_size = rad(62); aim(bpy.context.scene.collection.objects[-1], (-2.86, q * 2.30, 1.1))
+lamp('AREA', (-1.5, W - .30, 1.75), (1, .84, .60), 20, 2.2, (-78, 0, 0), 1.1); lamp('AREA', (.99, W - 1.0, 2.86), (1, .82, .56), 17, 2.0, (-30, 0, 0), .15); lamp('AREA', (0, -W + 1.05, 2.86), (1, .80, .50), 33, 5.6, (32, 0, 0), .15); lamp('AREA', (.70, -1.4, 2.8), (1, .82, .56), 9, 1.2, (20, 0, 0), .4)
+for q in (-1, 1): lamp('SPOT', (-1.4, q * 1.4, 2.7), (1, .84, .62), 76, .08).data.spot_size = rad(62); aim(bpy.context.scene.collection.objects[-1], (-2.86, q * 2.30, 1.1))
 finish_room('samurai_hall', 2048, 192)

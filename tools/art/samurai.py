@@ -12,7 +12,7 @@ def leafy(name, path):
 
 
 def mats():
-    M = dict(wood=tex('fine_grained_wood', 1.4, tint=(.155, .082, .046), key='samwood', nor=.5), cedar=tex('fine_grained_wood', 1.4, tint=(.56, .345, .185), key='samcedar', nor=.45), floor=tex('dark_wooden_planks', 2.0, tint=(.27, .150, .082), key='samfloor', nor=.6), plaster=tex('white_plaster_02', 2.2, tint=(.90, .872, .81), key='samplaster', nor=.3), boards=tex('dark_planks', 1.8, tint=(.20, .108, .060), key='samboards', nor=.7), rock=tex('mossy_rock', 1.5, tint=(.36, .37, .34), key='samrock', nor=1.0), wallstone=tex('castle_wall_slates', 2.2, tint=(.42, .405, .385), key='samwallstone', nor=1.0), bark=tex('bark_willow', .9, tint=(.20, .125, .105), key='sambark', nor=1.0),
+    M = dict(wood=tex('fine_grained_wood', 1.4, tint=(.235, .126, .072), key='samwood', nor=.5), cedar=tex('fine_grained_wood', 1.4, tint=(.56, .345, .185), key='samcedar', nor=.45), floor=tex('dark_wooden_planks', 2.0, tint=(.36, .205, .115), key='samfloor', nor=.6), plaster=tex('white_plaster_02', 2.2, tint=(.90, .872, .81), key='samplaster', nor=.3), boards=tex('dark_planks', 1.8, tint=(.36, .200, .114), key='samboards', nor=.7), rock=tex('mossy_rock', 1.5, tint=(.36, .37, .34), key='samrock', nor=1.0), wallstone=tex('castle_wall_slates', 2.2, tint=(.42, .405, .385), key='samwallstone', nor=1.0), bark=tex('bark_willow', .9, tint=(.20, .125, .105), key='sambark', nor=1.0),
         gold=flat('samgold', (.95, .66, .24), .26, 1.0), red=flat('samred', (.44, .028, .020), .20), black=flat('samblack', (.020, .015, .014), .18), paper=flat('sampaper', (1, .90, .72), .9, 0, (1, .80, .52), .95), shade=flat('samshade', (1, .84, .60), .8, 0, (1, .70, .36), 1.9), rose=flat('samrose', (.95, .30, .20), .8, 0, (1, .22, .10), 1.3), linen=flat('samlinen', (.84, .79, .67), .95), edge=flat('samedge', (.028, .050, .034), .9), navy=flat('samnavy', (.030, .060, .175), .8), iron=flat('samiron', (.052, .050, .054), .45, .6), tile=flat('samtile', (.105, .115, .135), .42), bamboo=flat('sambamboo', (.36, .42, .135), .5), bamboo2=flat('sambamboo2', (.62, .47, .24), .55), water=flat('samwater', (.018, .060, .070), .05), stone=tex('stone_wall_04', 1.3, tint=(.40, .395, .375), key='samstone', nor=.7), brass=flat('sambrass', (.70, .48, .22), .34, 1.0), cord=flat('samcord', (.50, .055, .040), .8))
     for k, n, t in (('mat', 'tatami.png', .98), ('rake', 'rake.png', 1.6), ('sand', 'sand.png', 1.4), ('moss', 'moss.png', 1.5), ('wave', 'wave.png', 1.0), ('hemp', 'hemp.png', 1.0), ('leaf', 'leaf.png', 2.0), ('screen', 'gold.jpg', 0), ('scroll', 'scroll.png', 0), ('flag0', 'flag0.png', 0), ('flag1', 'flag1.png', 0), ('flag2', 'flag2.png', 0)): M[k] = picture('sam' + k, f'{G}/sam_{n}', .55 if k in ('leaf', 'screen') else .9); M[k]['tile'] = t
     M['blossom'] = leafy('samblossom', f'{G}/sam_blossom.png'); return M
@@ -60,8 +60,8 @@ def tatami(R, M, z=.0, over=.006):
     for x0, x1, y0, y1 in R:
         w, h = x1 - x0, y1 - y0; box('tm', (w - over, h - over, .030), ((x0 + x1) / 2, (y0 + y1) / 2, z + .015), M['mat'], bevel=.004, grain=False)
         for q in (-1, 1):
-            if w > h: box('te', (w - over - .002, .034, .0310), ((x0 + x1) / 2, (y0 + y1) / 2 + q * (h / 2 - .017 - over / 2), z + .0162), M['edge'], bevel=.003, grain=False)
-            else: box('te', (.034, h - over - .002, .0310), ((x0 + x1) / 2 + q * (w / 2 - .017 - over / 2), (y0 + y1) / 2, z + .0162), M['edge'], bevel=.003, grain=False)
+            if w > h: box('te', (w - over - .002, .034, .0310), ((x0 + x1) / 2, (y0 + y1) / 2 + q * (h / 2 - .0158 - over / 2), z + .0162), M['edge'], bevel=.003, grain=False)
+            else: box('te', (.034, h - over - .002, .0310), ((x0 + x1) / 2 + q * (w / 2 - .0158 - over / 2), (y0 + y1) / 2, z + .0162), M['edge'], bevel=.003, grain=False)
 
 
 def andon(x, y, M, h=.82, w=.27, power=14, z=0, glow='shade'):

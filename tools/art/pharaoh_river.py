@@ -5,7 +5,7 @@ room(X0, X1, H, M, west=(DW, DH), east=(.60, 2.06)); river(X0, X1, 1.66, 2.78, M
 for ax, p, a0, a1, f, g in (('y', W, X0, X1, -1, ()), ('y', -W, X0, X1, 1, ()), ('x', X1, -W, W, -1, [(-.92, .92)]), ('x', X0, -W, W, 1, [(-.94, .94)])): run(ax, p, a0, a1, .98, .10, .034, plain, f, .008, g)
 for x in (-1.75, 0, 1.75): box('bm', (.34, 2 * W - .02, .22), (x, 0, H - .108), M['signs'], bevel=0, grain=False); [box('bme', (.012, 2 * W - .02, .024), (x + q * .174, 0, H - .205), gold, bevel=.002, grain=False) for q in (-1, 1)]
 # the way you came in is shut; the way on sinks into the floor
-gate(X1, -1, .60, 2.06, M); box('shut', (.10, 1.20, 2.06), (X1 + .10, 0, 1.03), M['wall'], bevel=.004); [wall('y', q * .60, X1, X1 + .10, 0, 2.06, plain, face=-q) for q in (-1, 1)]
+gate(X1, -1, .60, 2.06, M); box('shut', (.10, 1.20, 2.06), (X1 + .10, 0, 1.03), M['wall'], bevel=.004); [wall('y', q * .60, X1, X1 + .10, 0, 2.06, plain, face=-q) for q in (-1, 1)]; slab(X1, X1 + .10, -.60, .60, 0, M['floor']); slab(X1, X1 + .10, -.60, .60, 2.06, plain, up=False)
 gate(X0, 1, DW, DH, M); PX = X0 - .70
 for q in (-1, 1): wall('y', q * DW, PX, X0, 0, DH, plain, face=-q)
 slab(PX, X0, -DW, DW, DH, plain, up=False); slab(PX, X0, -DW, DW, 0, M['floor']); dx = X0 - .10; fx = dx + .06
