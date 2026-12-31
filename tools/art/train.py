@@ -62,11 +62,11 @@ def rack(x0, x1, s, M, z=2.02, d=.34):
 
 def settle(x, s, face, M, L=.98, y0=None):
     """A buttoned velvet dining seat with its back across the carriage. face is +1 if you sit looking east."""
-    y = s * (WD - .03 - L / 2); P = [box('st', (.50, L, .12), (x + face * .05, y, .40), M['green'], bevel=.045, grain=False), box('sb', (.52, L - .02, .30), (x + face * .03, y, .19), M['dark'], bevel=.01, grain=False), box('sk', (.13, L, .72), (x - face * .20, y, .80), M['green'], bevel=.05, rot=(0, -face * 5, 0), grain=False)]
-    for q in (-1, 1): extrude('se', [(-.31, .02), (.28, .02), (.28, .50), (.14, .60), (-.12, .66), (-.16, 1.20), (-.24, 1.26), (-.34, 1.22)], .035, (x, y + q * (L / 2 + .016), 0), M['cherry'], rot=(90, 0, 0 if face > 0 else 180), bevel=.008)
-    box('sr', (.085, L + .06, .05), (x - face * .245, y, 1.215), M['cherry'], bevel=.018)
+    y = s * (WD - .03 - L / 2); P = [box('st', (.50, L, .12), (x + face * .05, y, .40), M['green'], bevel=.045, grain=False), box('sb', (.52, L - .02, .30), (x + face * .03, y, .19), M['dark'], bevel=.01, grain=False), box('sk', (.13, L, .56), (x - face * .20, y, .72), M['green'], bevel=.05, rot=(0, -face * 5, 0), grain=False)]
+    for q in (-1, 1): extrude('se', [(-.31, .02), (.28, .02), (.28, .50), (.14, .60), (-.12, .66), (-.16, 1.03), (-.24, 1.09), (-.34, 1.05)], .035, (x, y + q * (L / 2 + .016), 0), M['cherry'], rot=(90, 0, 0 if face > 0 else 180), bevel=.008)
+    box('sr', (.085, L + .06, .05), (x - face * .240, y, 1.045), M['cherry'], bevel=.018)
     for i in range(3):
-        for j in range(2 + i % 2): sphere('bt', .011, (x - face * (.128 - .006 * i), y + (j - (1 + i % 2) / 2) * .30, .62 + i * .17), M['green'], seg=8)
+        for j in range(2 + i % 2): sphere('bt', .011, (x - face * (.128 - .006 * i), y + (j - (1 + i % 2) / 2) * .30, .60 + i * .13), M['green'], seg=8)
 
 
 def table(x, s, M, L=.92, w=.62, lampat=.80, cloth=True, z=.76):

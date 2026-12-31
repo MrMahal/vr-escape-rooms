@@ -14,7 +14,7 @@ for s in (-1, 1):
 for y in (-2.0, -1.28, 1.28, 2.0): box('smw', (.012, .055, .90), (X0 + .006, y, .55), eng, bevel=.003, grain=False); [sphere('smr', .0075, (X0 + .013, y, .16 + i * .09), eng, seg=7, scale=(.6, 1, 1)) for i in range(9)]
 box('lowg', (.008, 2 * WD, .98), (X0 + .003, 0, .49), eng, bevel=0, grain=False); box('lowt', (.03, 2 * WD, .05), (X0 + .014, 0, .98), M['dark'], bevel=.008, grain=False)
 for s in (-1, 1): box('lowe', (.008, WD - DW - .10, .98), (X1 - .003, s * (WD + DW + .10) / 2, .49), eng, bevel=0, grain=False); box('lowt', (.03, WD - DW - .10, .05), (X1 - .014, s * (WD + DW + .10) / 2, .98), M['dark'], bevel=.008, grain=False)
-for x in (-12.0, -14.10, -15.95, -18.70):
+for x in (-12.0, -14.44, -15.95, -18.70):
     rib(x, WD, SP, RS, .10, .05, M['black'], 20, foot=.02)
     for s in (-1, 1): [sphere('rv', .012, (x, s * (WD - .052), .16 + i * .20), M['brass'], seg=8, scale=(1, .6, 1)) for i in range(10)]
 # west wall with two look-out windows either side of the boiler
@@ -59,6 +59,9 @@ tub = (CX + 1.0 - .02, CY - .62); empty('mousebin', (CX + .62, CY - .10, .83), (
 LX, LY = -13.40, -WD + .52; box('lf', (1.80, .46, .16), (LX, LY, .08), M['iron'], bevel=.012, grain=False); box('lft', (1.72, .38, .03), (LX, LY, .175), M['brass'], bevel=.004, grain=False); [box('lsl', (.045, .30, .012), (LX + (i - 2) * .32, LY + .02, .192), M['black'], bevel=0, grain=False) for i in range(5)]
 for i in range(5): empty(f'lever{i}', (LX + (i - 2) * .32, LY, .16), (0, 0, 180))
 board('leverboard', LX, -1, 1.72, .66, 1.72)
+# ---- a workbench by the south wall with the fireman's things, and a shelf over it
+wx, wy = -15.18, -WD + .30; box('wbt', (1.26, .52, .05), (wx, wy, .84), M['dark'], bevel=.008, grain=False); [box('wbl', (.06, .06, .82), (wx + a * .56, wy + b * .20, .41), M['iron'], bevel=.006, grain=False) for a in (-1, 1) for b in (-1, 1)]; box('wbs', (1.16, .42, .03), (wx, wy, .26), M['dark'], bevel=.006); box('wsh', (1.16, .22, .03), (wx, -WD + .11, 1.40), M['dark'], bevel=.006); [box('wsb', (.03, .16, .16), (wx + q * .46, -WD + .09, 1.31), M['iron'], bevel=.004, grain=False) for q in (-1, 1)]
+model('metal_toolbox', (wx - .26, wy + .02, .865), 8, 1.0, budget=3000); model('small_oil_can_01', (wx + .30, wy + .02, .865), 40, 1.0, budget=2500); model('Lantern_01', (wx + .34, -WD + .12, 1.415), 20, 1.0, budget=2500); model('metal_jug', (wx - .08, -WD + .12, 1.415), -30, 1.0, budget=2000); parcel((wx - .30, wy, .275), (.40, .28, .22), M, 7); sack((wx + .28, wy, .275), M, .34, .15, 7) if 'sack' in globals() and False else None
 # ---- rule book for the whistle, on a sloping stand by the north window, and the pulls so far
 BXX, BY = -15.02, WD - .34; o = box('rb', (.96, .035, .80), (BXX, BY, 1.36), M['dark'], bevel=.010, grain=False, rot=(-22, 0, 0)); a = rad(22); empty('book', (BXX, BY - .020 * math.cos(a), 1.36 + .020 * math.sin(a) - .0), (-22, 0, 0)); [box('rbl', (.05, .05, 1.10), (BXX + q * .36, BY + .10, .55), M['iron'], bevel=.006, grain=False) for q in (-1, 1)]; box('rbs', (.96, .10, .03), (BXX, BY - .10 - .10, .965), M['dark'], bevel=.006)
 box('pl', (.03, .92, .24), (-17.35, 0, 2.18 if False else 2.36), M['dark'], bevel=.008, grain=False); empty('pulls', (-17.33, 0, 2.36), (0, 0, 90))
