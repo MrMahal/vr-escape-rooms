@@ -17,7 +17,7 @@ hs = [6.3, 6.0, 6.5, 5.8, 6.35, 6.1, 6.5, 5.9]; HW = 1.18; ys = [W - .02, 2.40, 
 for i in range(3): book(X0 - .62, X0 + (.02 * (i % 2)), ys[i + 1] + .008, ys[i], hs[i], i, M)
 ys = [-HW - .10, -1.90, -2.62, -3.42, -4.28, -5.05]
 for i in range(5): book(X0 - .62, X0 + .02 * (i % 2), ys[i + 1] + .008, ys[i], hs[3 + i], 3 + i, M)
-box('bkend', (.62, .06, 6.7), (X0 - .33, -5.12, 3.35), M['dark'], bevel=.01); wall('x', X0 - .655, -5.15, W, 0, H, M['dark'], [(-DW, DW, 0, DH)], face=1)
+box('bkend', (.62, .06, 6.7), (X0 - .33, -5.12, 3.35), M['dark'], bevel=.01); wall('x', X0 - .635, -5.15, W, 0, H, M['dark'], [(-DW, DW, 0, DH)], face=1)
 # the house: walls of gingerbread, piped icing, a biscuit roof
 gx = X0 + .10; eave, peak = 2.70, 4.35; F = [(-HW, 0), (-DW, 0), (-DW, DH), (DW, DH), (DW, 0), (HW, 0), (HW, eave), (0, peak), (-HW, eave)]
 extrude('gb', F, .60, (gx - .30, 0, 0), M['ginger'], rot=(90, 0, 90), bevel=.02)
@@ -40,7 +40,7 @@ D += [sphere('dk', .075, (fx + .03, -.52, 1.0), M['red'], 'move', seg=18), spher
 SX = -1.42; box('slt', (3.36, .07, 1.30), (SX, W - .20, 1.44), M['slate'], bevel=.012, grain=False, rot=(0, 0, 0)); empty('strands', (SX, W - .236, 1.44))
 for x in (SX - 1.45, SX + 1.45): box('foot', (.26, .40, .80), (x, W - .235, .40), M['pine'], bevel=.02)
 box('shlf', (3.36, .36, .05), (SX, W - .20, .775), M['pine'], bevel=.012)
-BX = 1.78; box('bsf', (1.74, .30, .52), (BX, W - .20, .26), M['cork'], bevel=.03, grain=False); empty('icing', (BX, W - .235, 1.42)); extrude('bsc', [(.92 * (1 + .028 * math.cos(44 * a)) * c, .90 * (1 + .028 * math.cos(44 * a)) * s) for k in range(176) for a in [2 * math.pi * k / 176] for m in [max(abs(math.cos(a)), abs(math.sin(a)))] for c, s in [(math.cos(a) / m, math.sin(a) / m)]], .10, (BX, W - .19, 1.42), M['biscuit'], rot=(90, 0, 0), bevel=.016)
+BX = 1.78; box('bsf', (1.74, .30, .52), (BX, W - .20, .26), M['cork'], bevel=.03, grain=False); empty('icing', (BX, W - .2575, 1.42)); extrude('bsc', [(.92 * (1 + .028 * math.cos(44 * a)) * c, .90 * (1 + .028 * math.cos(44 * a)) * s) for k in range(176) for a in [2 * math.pi * k / 176] for m in [max(abs(math.cos(a)), abs(math.sin(a)))] for c, s in [(math.cos(a) / m, math.sin(a) / m)]], .10, (BX, W - .19, 1.42), M['biscuit'], rot=(90, 0, 0), bevel=.016)
 # south: a pat of butter in its dish, big enough for a table
 TX = -.52; box('dish', (2.62, 1.26, .07), (TX, -W + .74, .035), M['white'], bevel=.03, grain=False); box('but', (2.34, .98, .72), (TX, -W + .74, .07 + .36), M['butter'], bevel=.035, grain=False); empty('dominoes', (TX, -W + .74, .7905), (0, 0, 180))
 box('wrp', (.16, .985, .725), (TX + 1.10, -W + .74, .434), M['steel'], bevel=.036, grain=False)

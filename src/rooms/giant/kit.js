@@ -23,3 +23,5 @@ export function many(geo, m, n) { const o = new THREE.InstancedMesh(geo, m, n), 
 export const ease = (a, b, dt, k = 9) => Math.abs(b - a) < 1e-4 ? b : a + (b - a) * Math.min(1, dt * k);
 /** Pips as on a die or a domino, in a square s across around x, y. */
 export function pips(c, n, x, y, s, col, r = .105) { c.fillStyle = col; const g = s * .27, P = { 0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n]; for (const [a, b] of P) { c.beginPath(); c.arc(x + a * g, y + b * g, s * r, 0, 7); c.fill(); } }
+/** Two cocktail sticks that hold a card up off the table, `drop` metres long. Goes behind the card. */
+export function sticks(o, w, h, drop) { const m = mat(0xe2b877, .6); for (const s of [-1, 1]) { const c = cyl(.013, drop + h * .7, m, .013, 14); c.position.set(s * w * .36, -h / 2 - drop / 2 + h * .35, -.026); o.add(c); } return o; }

@@ -54,6 +54,12 @@ Asked for six more. The owner ticked almost every idea and added one of their ow
 
 Written 31 Dec: code `src/rooms/giant.js`, `src/rooms/giant/`; art `tools/art/giant.py` (shared pieces), `giant_worktop.py`, `giant_table.py`, `giant_sill.py`, pictures `gikart.py`; guide `ladybird()` in `src/core/props.js`; tests `play-giant.mjs` (parts worktop, table, sill), `logic-giant.mjs`. Dot's voice: cori, pitch about 1.25. Signs of the puzzles are separate standing cards made in code.
 
+### Theme 12, Samurai Castle (id `samurai`), planned puzzles, all new kinds
+- White Heron Castle at blossom time. Lady Hotaru takes tea at the top of the tower, but only with guests who can find their own way up. Guide: Suzu, a paper crane who used to be a letter. Rooms along -x: `samurai_hall`, `samurai_garden`, `samurai_tower`; code `src/rooms/samurai/`. Ends with the screens sliding open on blossom and a snowy mountain at dusk, and paper lanterns drifting up.
+- Hall of armour: cranes (heads over a painted screen and legs under it: how many cranes and tortoises? an old Japanese sum), bowls (follow the pearl under three lacquer bowls), cushions (turn over the top of the pile until it runs big to small; needs the other two) -> the alcove wall slides away.
+- Garden room: tatami (lay mats so they fill the tea room and four corners never meet), koi (red and white carp swap ends of the pond, one pool at a time), stones (push the boulders onto their marks in the raked sand; needs the other two) -> the moon gate opens.
+- Tower: crests (three rows of family crests, find the missing one in each), soroban (add up on the abacus), amida (put rungs between the cords so each lantern climbs to its own colour; needs the other two) -> lanterns rise.
+
 ### Lessons from themes 7 to 11
 - A `Socket` turns away a second item when it's full unless it's made with `swap: true`. Anything where the player tries things out needs it.
 - Signs: use `say()` (theme kits) so the words are sized to fit the box; fixed font sizes ran off the edge of some signs.

@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%;background:#0b0705;color:#f0e2c4;font:19px/1.45 Fell,Georgia,serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 20%,#2a180d 0,#0b0705 70%)}
-#card{width:min(720px,100%);text-align:center}
+#card{width:min(980px,100%);text-align:center}
 h1{font:600 clamp(30px,7vw,54px)/1.1 Cinzel,serif;color:#e8c478;margin:0 0 8px}
 p{margin:8px 0 18px}
 .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
@@ -23,12 +23,12 @@ button[aria-pressed=true],.go{background:#e8c478;color:#1a100a}
 button:disabled{opacity:.45;cursor:default}
 .room.saved small{color:#f3c96b}.room[aria-pressed=true].saved small{color:#5a2f06;font-weight:700}#paused{border:2px solid #b98b47;border-radius:14px;padding:12px 16px;margin:14px 0}#paused p{margin:0 0 10px}
 .room small{display:block;font:16px/1.3 Fell,serif;margin-top:6px}
-@media (max-width:520px){.rooms{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.room{padding:12px 8px!important;font-size:17px!important}.room small{font-size:15px}}
+@media (max-width:520px){.rooms{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.room{padding:12px 8px!important;font-size:17px!important}.room small{font-size:15px;margin-top:3px}#go .acts{flex-wrap:nowrap}#go button{padding:12px 10px;font-size:18px}}
 .party{margin:22px auto 0;padding-top:16px;border-top:1px solid #5a3f22;max-width:560px}.party p{margin:6px 0 12px}#code{font:600 46px/1.1 Cinzel,serif;color:#fff1cf;letter-spacing:.12em;margin:4px 0}
 .party input{font:600 24px Cinzel,serif;color:#f6e6c2;background:#1a100a;border:2px solid #b98b47;border-radius:14px;padding:10px 14px;min-height:56px;width:150px;text-align:center}#name{font-size:19px;width:190px}#qr{width:172px;margin:0 auto 10px;padding:12px;background:#fff6e2;border-radius:14px}#qr svg{display:block;width:100%;height:auto}#pin .acts{margin-bottom:12px}#pwho.here{color:#f3c96b;font-weight:700}label{font-size:17px;color:#cdb68a;display:inline-flex;align-items:center;gap:10px}[hidden]{display:none!important}
 .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #bar{height:8px;border-radius:4px;background:#2a1a10;overflow:hidden;margin:18px 0 6px}#bar i{display:block;height:100%;width:0;background:#e8c478}
-#note{font-size:17px;color:#cdb68a;min-height:1.5em}
+#note{font-size:17px;color:#cdb68a;min-height:1.5em;margin:8px 0 0}#go{position:sticky;bottom:-24px;margin:0 -16px;padding:18px 16px 10px;background:linear-gradient(#0b070500,#0b0705 16px)}#go .acts{max-width:560px;margin:0 auto}#bar{max-width:560px;margin:0 auto 10px!important}
 #hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 #hud button{pointer-events:auto;font-size:15px;padding:8px 14px;min-height:44px;background:#1a100ad9}
 #clock{font:600 22px Cinzel,serif;color:#f7e3b4;text-shadow:0 1px 4px #000}#clock.low{color:#ff9a6a}
@@ -46,9 +46,9 @@ button:disabled{opacity:.45;cursor:default}
 <p id="lead">Pick a room and find the way out, alone or with friends.</p>
 <div id="paused" hidden><p id="pausedt"></p><button id="savenow">Save game</button></div>
 <div class="rooms" id="rooms"></div>
-<div id="bar" hidden><i></i></div>
+<div id="go"><div id="bar" hidden><i></i></div>
 <div class="acts"><button id="vr" class="go" disabled>Enter VR</button><button id="flat" disabled>Play on this screen</button></div>
-<p id="note" role="status"></p>
+<p id="note" role="status"></p></div>
 <section class="party" aria-label="Play together">
 <div class="acts" id="pstart"><button id="invite">Invite a friend</button><button id="joinb">Join a friend</button></div>
 <form class="acts" id="joinf" hidden><label>Their code <input id="jcode" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"></label><button id="jgo" class="go">Join</button></form>
