@@ -30,20 +30,25 @@ def goldleaf(w, h, seed=0, s=170):
 
 
 def crane(d, x, y, s, flip=1, col=(246, 243, 234), up=True):
-    """A flying crane in a few brush strokes."""
-    P = lambda pts: [(x + flip * px * s, y + py * s) for px, py in pts]
-    d.polygon(P([(-.10, 0), (.05, -.10), (.34, -.13), (.42, -.06), (.36, .05), (.08, .09)]), fill=col)                              # body
-    d.line(P([(.38, -.08), (.62, -.22), (.86, -.27)]), fill=(30, 30, 34), width=max(2, int(.050 * s)), joint='curve'); d.ellipse([*P([(.84, -.31)])[0], *(P([(.84, -.31)])[0][0] + .09 * s, P([(.84, -.31)])[0][1] + .08 * s)], fill=(190, 40, 34)) if flip > 0 else d.ellipse([P([(.93, 0)])[0][0], y - .31 * s, P([(.84, 0)])[0][0], y - .23 * s], fill=(190, 40, 34))
-    d.line(P([(.92, -.27), (1.08, -.25)]), fill=(120, 110, 70), width=max(2, int(.022 * s)))
-    for k in range(8): t = k / 7; a = P([(.06 + .20 * t, -.06), (-.34 + .62 * t, -.78 - .10 * math.sin(t * 3)), (-.26 + .66 * t, -.74 - .10 * math.sin(t * 3))]); d.polygon(a, fill=col if k > 2 else (34, 34, 40))
-    for k in range(6): t = k / 5; a = P([(.10 + .16 * t, .02), (.02 + .44 * t, .62 - .16 * t), (.10 + .44 * t, .60 - .16 * t)]); d.polygon(a, fill=tuple(int(c * .90) for c in col) if k > 1 else (34, 34, 40))
-    for q in (0, .035): d.line(P([(-.06, .03 + q), (-.62, .10 + q)]), fill=(70, 62, 60), width=max(2, int(.018 * s)))
+    """A flying crane: neck stretched out in front, legs trailing, both wings up."""
+    T = lambda px, py: (x + flip * px * s, y + py * s); P = lambda pts: [T(*q) for q in pts]; dark = (34, 34, 42)
+    q2 = lambda a, c, b, n=16: [((1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]) for t in [i / n for i in range(n + 1)]]
+    def wing(root, c1, tip, c2, back, shade):
+        lead, trail = q2(root, c1, tip), q2(tip, c2, back); d.polygon(P(lead + trail), fill=shade); m = len(trail) - 1
+        for k in range(m):       # long feathers along the trailing edge, black towards the tip
+            a, b = trail[k], trail[k + 1]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1; nx, ny = dy / L, -dx / L; mid = (back[0] - .2, back[1] - .2); g = 1 if (nx * (a[0] - root[0]) + ny * (a[1] - root[1])) > 0 else -1; f = .16 * (1 - .4 * k / m); c = dark if k < m * .55 else shade
+            d.polygon(P([a, b, (b[0] + g * nx * f - .035, b[1] + g * ny * f + .02), (a[0] + g * nx * f * 1.05 - .035, a[1] + g * ny * f * 1.05 + .02)]), fill=c)
+    wing((.24, -.08), (.30, -.62), (.78, -.86), (.36, -.44), (.10, -.04), tuple(int(c * .88) for c in col))
+    for q in (0, .030): d.line(P([(-.16, .02 + q), (-.72, .10 + q)]), fill=(66, 58, 58), width=max(2, int(.020 * s)))
+    d.polygon(P(q2((-.26, .00), (.02, -.20), (.34, -.09)) + q2((.34, -.09), (.12, .17), (-.26, .00))), fill=col); d.line(P(q2((.30, -.08), (.50, -.05), (.66, -.17), 10) + q2((.66, -.17), (.78, -.25), (.92, -.24), 8)), fill=dark, width=max(3, int(.055 * s)), joint='curve')
+    hx, hy = T(.93, -.25); r = .046 * s; d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=col); d.pieslice([hx - r, hy - r, hx + r, hy + r], 180, 360, fill=(196, 44, 36)); d.polygon(P([(.96, -.27), (1.14, -.235), (.96, -.225)]), fill=(128, 116, 74))
+    wing((.20, -.07), (-.02, -.62), (-.34, -.98), (-.30, -.42), (-.12, -.01), col)
 
 
 def pine(d, x, y, s, seed=0):
     """An old pine in the painted-screen manner: a twisting trunk and flat green clouds of needles."""
     r = random.Random(seed); px, py, w = x, y, .13 * s; pts = [(px, py)]; pads = []
-    for i in range(7): px += s * r.uniform(-.24, .30) * (1 if i % 2 else -1) * .8; py -= s * .17; pts.append((px, py)); pads.append((px, py)) if i > 1 else None
+    for i in range(7): px += s * r.uniform(.05, .20) * (1 if i % 2 else -1); py -= s * .17; pts.append((px, py)); pads.append((px, py)) if i > 1 else None
     for i in range(len(pts) - 1): k = max(3, int(w * (1 - i / 8))); d.line([pts[i], pts[i + 1]], fill=(70, 44, 27), width=k); d.ellipse([pts[i + 1][0] - k / 2, pts[i + 1][1] - k / 2, pts[i + 1][0] + k / 2, pts[i + 1][1] + k / 2], fill=(70, 44, 27))
     for px, py in pads[:]:
         q = r.choice((-1, 1)); ex, ey = px + q * s * r.uniform(.30, .52), py - s * r.uniform(-.02, .10); d.line([(px, py), (ex, ey)], fill=(70, 44, 27), width=max(3, int(w * .38))); pads.append((ex, ey))
@@ -107,8 +112,27 @@ def sky(w=4096, h=2048):
     b = im.filter(ImageFilter.GaussianBlur(9)); q = np.asarray(im, 'f4') / 255; low = np.clip((-8 - yy) / 6, 0, 1)[..., None]; q = q + np.asarray(b, 'f4') / 255 * low * .35; rgb(q).save(f'{G}/sam_sky.jpg', quality=94)
 
 
+def blossom():
+    """Four sprays of cherry blossom with nothing behind them: sunlit, plain, in shade, and one of bamboo leaves."""
+    K = 1024; q = K // 2; im = Image.new('RGBA', (K * 2, K * 2), (238, 170, 186, 0)); r = random.Random(17); tones = (((255, 236, 232), (255, 214, 218), (246, 168, 184)), ((250, 214, 222), (242, 186, 200), (222, 138, 162)), ((206, 150, 176), (186, 124, 158), (150, 88, 128)))
+    for k, (light, mid, deep) in enumerate(tones):
+        t = Image.new('RGBA', (K, K), mid + (0,)); d = ImageDraw.Draw(t)
+        for i in range(5): a = r.uniform(0, 6.28); d.line([(q, q), (q + 390 * math.cos(a), q + 390 * math.sin(a))], fill=(84, 52, 48, 255), width=13)
+        P = [(q + 395 * math.sqrt(r.random()) * math.cos(a), q + 395 * math.sqrt(r.random()) * math.sin(a), r.uniform(62, 92)) for a in [r.uniform(0, 6.28) for _ in range(64)]]
+        for i, (x, y, s) in enumerate(P):
+            c = tuple(int(lerp(deep[j], light[j], min(1, .25 + i / len(P) * .9))) for j in range(3)); a0 = r.uniform(0, 6.28); sq = r.uniform(.62, 1)
+            for j in range(5):
+                a = a0 + j * 2 * math.pi / 5; pt = [(0, 0), (.30, -.24), (.62, -.36), (.92, -.24), (.86, 0), (.92, .24), (.62, .36), (.30, .24)]; e = tuple(int(v * (.93 + .07 * (j % 2))) for v in c)
+                Q = [(x + s * (u * math.cos(a) - v * math.sin(a)), y + s * sq * (u * math.sin(a) + v * math.cos(a))) for u, v in pt]; d.polygon(Q, fill=e + (255,)); d.line([(x, y), ((Q[0][0] + Q[4][0]) / 2, (Q[0][1] + Q[4][1]) / 2)], fill=deep + (255,), width=5)
+            d.ellipse([x - s * .13, y - s * .13, x + s * .13, y + s * .13], fill=(196, 92, 116, 255)); [d.ellipse([x + s * .30 * math.cos(a0 + g) - 4, y + s * .30 * math.sin(a0 + g) * sq - 4, x + s * .30 * math.cos(a0 + g) + 4, y + s * .30 * math.sin(a0 + g) * sq + 4], fill=(250, 214, 120, 255)) for g in (.6, 1.9, 3.1, 4.4, 5.6)]
+        im.paste(t, ((k % 2) * K, (k // 2) * K))
+    t = Image.new('RGBA', (K, K), (70, 112, 52, 0)); d = ImageDraw.Draw(t); d.line([(q, K), (q, 90)], fill=(116, 138, 66, 255), width=12)
+    for i in range(34): y = 120 + 24 * i; a = -math.pi / 2 + (-1) ** i * r.uniform(.5, 1.5) + r.uniform(-.2, .2); L = r.uniform(230, 400); w = r.uniform(26, 38); c = r.choice(((50, 82, 46), (68, 104, 54), (94, 126, 66), (38, 64, 42))); dx, dy = math.cos(a), math.sin(a); P = [(q, y), (q + dx * L * .35 - dy * w, y + dy * L * .35 + dx * w), (q + dx * L, y + dy * L + L * .12), (q + dx * L * .35 + dy * w, y + dy * L * .35 - dx * w)]; d.polygon(P, fill=c + (255,))
+    im.paste(t, (K, K)); a = np.asarray(im).copy(); im = Image.fromarray(a).resize((1024, 1024), Image.LANCZOS); b = np.asarray(im).copy(); solid = b[..., 3] > 110; fill = np.asarray(im.convert('RGBa').filter(ImageFilter.GaussianBlur(14)).convert('RGBA')); b[~solid, :3] = np.where(fill[~solid, 3:4] > 2, fill[~solid, :3], b[~solid, :3]); b[..., 3] = np.where(solid, 255, 0); Image.fromarray(b).save(f'{G}/sam_blossom.png')
+
+
 def make():
-    if os.path.exists(f'{G}/sam_done3'): return
+    if os.path.exists(f'{G}/sam_done6'): return
     # straw matting: fine rushes in bands, repeats both ways
     w = 1024; y = np.arange(w)[:, None] * np.ones((1, w)); x = np.arange(w)[None, :] * np.ones((w, 1)); a = np.zeros((w, w, 3), 'f4'); a[:] = (.70, .635, .385); row = (y // 8).astype(int); r = np.random.default_rng(2).random((w // 8, w // 128)); shade = r[row % (w // 8), ((x + (row % 2) * 32) // 128).astype(int) % (w // 128)]; a *= (.86 + .22 * shade)[..., None]; a *= (.80 + .24 * np.sin((y % 8 + .5) / 8 * math.pi))[..., None]; a *= (1 - .17 * np.exp(-(((x + (row % 2) * 16) % 32 - 16) / 2.6) ** 2))[..., None]; a *= (.95 + .10 * cloudy(w, w, (200, 60), 6, True))[..., None]; rgb(a).save(f'{G}/sam_tatami.png')
     # raked sand: straight furrows
@@ -122,13 +146,13 @@ def make():
     def mist(cx, cy, L, col):
         for k in range(7): x0 = cx + (k - 3) * L * .23 + rr.uniform(-30, 30); q = L * .11 * (1 - abs(k - 3) * .16); d.rounded_rectangle([x0 - L * .22, cy - q + (k % 2) * q * .7, x0 + L * .22, cy + q * .6 + (k % 2) * q * .7], q, fill=col)
     hill = [(0, h)] + [(x, h - 210 - 120 * math.sin(x / 640 + .6) - 50 * math.sin(x / 210)) for x in range(0, W + 40, 40)] + [(W, h)]; d.polygon(hill, fill=(66, 104, 82)); hill = [(0, h)] + [(x, h - 110 - 70 * math.sin(x / 420 + 2) - 26 * math.sin(x / 130)) for x in range(0, W + 40, 40)] + [(W, h)]; d.polygon(hill, fill=(38, 74, 66)); wv = seigaiha(W, 150, 48, ((222, 228, 232), (44, 84, 128), (222, 228, 232), (44, 84, 128)), (44, 84, 128)); im.paste(wv, (0, h - 92))
-    d = ImageDraw.Draw(im); sun = (3010, 420, 190); d.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(196, 58, 40)); [pine(d, x, h - 170, s, k) for k, (x, s) in enumerate(((420, 900), (1500, 760), (2560, 620), (3720, 960)))]; [mist(x, y_, L, (232, 190, 96)) for x, y_, L in ((900, 1090, 760), (2200, 1010, 900), (3300, 1130, 700), (1250, 260, 700), (2500, 250, 520), (3900, 300, 520))]; [crane(d, x, y_, s, f) for x, y_, s, f in ((880, 560, 250, 1), (1260, 760, 190, 1), (2010, 500, 270, 1), (2440, 720, 170, -1), (3330, 700, 230, -1), (150, 330, 170, 1))]
+    d = ImageDraw.Draw(im); sun = (3010, 420, 190); d.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(196, 58, 40)); [mist(x, y_, L, (232, 190, 96)) for x, y_, L in ((900, 1090, 760), (2200, 1010, 900), (3300, 1130, 700), (1250, 260, 700), (2500, 250, 520), (3900, 300, 520))]; [pine(d, x, h - 170, s, k) for k, (x, s) in enumerate(((420, 900), (1500, 760), (2560, 620), (3720, 960)))]; [crane(d, x, y_, s, f) for x, y_, s, f in ((880, 560, 250, 1), (1260, 760, 190, 1), (2010, 500, 270, 1), (2440, 720, 170, -1), (3330, 700, 230, -1), (150, 330, 170, 1))]
     q = np.asarray(im, 'f4') / 255; q *= (.92 + .16 * cloudy(W, h, (160, 40, 9), 14))[..., None]; rgb(q).save(f'{G}/sam_gold.jpg', quality=93); im = rgb(goldleaf(1024, 1024, 21, 128)); im.save(f'{G}/sam_leaf.png')
     # banners and hanging scrolls
     for k, (back, ink, p) in enumerate((((112, 22, 24), (238, 218, 170), 5), ((26, 44, 92), (236, 230, 214), 6), ((32, 30, 34), (226, 182, 92), 8))): im = Image.new('RGB', (512, 2048), back); d = ImageDraw.Draw(im); mon(d, 256, 420, 190, ink, back, p); [d.rectangle([0, y0, 512, y0 + 26], fill=ink) for y0 in (60, 1900)]; [d.rectangle([0, y0, 512, y0 + 90], fill=ink) for y0 in (820, 980)]; q = np.asarray(im, 'f4') / 255 * (.90 + .16 * cloudy(512, 2048, (70, 9), 30 + k))[..., None]; rgb(q).save(f'{G}/sam_flag{k}.png')
     im = Image.new('RGB', (900, 1800), (238, 229, 206)); d = ImageDraw.Draw(im); L = np.asarray(im, 'f4') / 255 * (.94 + .10 * cloudy(900, 1800, (200, 40, 8), 40))[..., None]; im = rgb(L); d = ImageDraw.Draw(im); d.ellipse([500, 190, 760, 450], fill=(190, 62, 44))
     for k in range(5): x0 = 120 + 95 * k; d.line([(x0, 1800), (x0 + 50 - 14 * k, 1150 - 60 * k), (x0 + 130 - 30 * k, 520 + 50 * k)], fill=(60 + 12 * k, 66 + 12 * k, 62 + 12 * k), width=30 - 4 * k, joint='curve'); [d.polygon([(x0 + 90 - 20 * k, 640 + 70 * k + 120 * j), (x0 + 90 + (-1) ** j * 170, 600 + 70 * k + 120 * j + 80), (x0 + 90 + (-1) ** j * 70, 650 + 70 * k + 120 * j)], fill=(56 + 14 * k, 62 + 14 * k, 58 + 14 * k)) for j in range(5)]
-    im.filter(ImageFilter.GaussianBlur(1)).save(f'{G}/sam_scroll.png'); sky(); open(f'{G}/sam_done3', 'w').write('ok')
+    im.filter(ImageFilter.GaussianBlur(1)).save(f'{G}/sam_scroll.png'); sky(); blossom(); open(f'{G}/sam_done6', 'w').write('ok')
 
 
 if __name__ == '__main__': make()

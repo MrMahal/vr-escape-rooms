@@ -42,14 +42,14 @@ def blocks(name, axis, pos, a0, a1, z, h, d, mat, face, seed=1, wmin=.45, wmax=.
         if not any(s0 < c < s1 for s0, s1 in skip):
             s = (w - gap, dd, h) if axis == 'y' else (dd, w - gap, h); p = (c, pos + face * dd / 2, z + h / 2) if axis == 'y' else (pos + face * dd / 2, c, z + h / 2); box(name, s, p, mat, bevel=bevel, grain=False)
         a += w
-def vine(pts, r0, mat, seed=1, wob=.05):
+def vine(pts, r0, mat, seed=1, wob=.05, taper=.65):
     """A woody creeper following a rough line."""
     rd = random.Random(seed); cu = bpy.data.curves.new('vine', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1; cu.bevel_resolution = 2; cu.resolution_u = 5; s = cu.splines.new('NURBS'); P = []
     for a, b in zip(pts, pts[1:]):
         n = max(2, int((Vector(b) - Vector(a)).length / .22))
         for i in range(n): t = i / n; P.append(Vector(a).lerp(Vector(b), t) + Vector([rd.uniform(-wob, wob) for _ in range(3)]))
     P.append(Vector(pts[-1])); s.points.add(len(P) - 1); s.use_endpoint_u = True; s.order_u = 3
-    for i, (p, q) in enumerate(zip(s.points, P)): p.co = (*q, 1); p.radius = r0 * (1 - .65 * i / len(P)) * rd.uniform(.85, 1.15)
+    for i, (p, q) in enumerate(zip(s.points, P)): p.co = (*q, 1); p.radius = r0 * (1 - taper * i / len(P)) * rd.uniform(.85, 1.15)
     t = obj('vine_c', cu); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t); o = obj('vine', me); return _finish(o, mat, 'static', 0, 'box', 60)
 def brazier(name, x, y, stone, iron, coal, h=.82):
     """Stone foot, bronze bowl, coals. The game adds the fire."""
