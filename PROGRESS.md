@@ -241,3 +241,21 @@ Engine cab
 8. levers: five signal levers that lock each other; pull them all -> signal lamps.
 9. whistle: the rule book turns what you can see from the cab (flag, engine number, lamps, steam, snow) into short and long pulls -> dawn, green light, home.
 
+## Luxury Apartment puzzle plan (theme 9, draft)
+
+A penthouse on the fortieth floor on New Year's Eve. Coco Vandermeer collects games and never sends an ordinary invitation: her guests have to find their own way from the front room to the roof terrace before the fireworks. Guide: Winston, a sausage dog in a bow tie on a velvet cushion, who has been told not to help and can't resist. Rooms along -x: `apartment_lounge`, `apartment_kitchen`, `apartment_dressing`; code `src/rooms/apartment/` (`logic.js` is written and checked). The view of the city is still, and there's a wall or glass between the player and every drop, so nobody feels the height. Fireworks are far away and soft.
+
+Lounge (great windows over the city, a grand piano, a wall of pictures)
+1. city: a model city on the glass table. Every row and column has one tower of each height, and the number at the edge says how many towers you'd see from there -> a drawer with the photographs.
+2. photos: hang the photographs in the order they were taken. The plant grows, the tower outside goes up and the cups on the shelf add up, but no photo shows everything -> the chess knight.
+3. knight: every hop of the knight has to land on a pawn; clear the board -> the fireplace turns round.
+
+Kitchen (marble island, copper pans, a wall of wine)
+4. chocolate: cut the slab into oblongs, each with one number and that many squares -> a treat for Winston, and the dumb waiter wakes up.
+5. waiter: three buttons go up or down so many floors; bring the dumb waiter from below to the right floor -> the patch leads.
+6. wires: join the matching plugs on the patch board without crossing cables -> the wine wall swings open.
+
+Dressing room (mirrors, a wall of shoe boxes, the way out to the roof)
+7. shoes: open boxes two at a time and find the pairs -> crystal drops.
+8. mobile: hang the drops so every bar hangs level (weight times distance) -> the terrace shutters rise.
+9. countdown: rockets on the terrace with fuses of different lengths; light each at the right number so they all go up together at nought -> midnight, fireworks, party.

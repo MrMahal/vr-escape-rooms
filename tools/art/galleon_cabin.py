@@ -2,7 +2,7 @@
 from ship import *
 random.seed(73); reset(); M = mats(); r = random.Random(9)
 X0, X1, W, H = -18.9, -11.9, 3.1, 2.85; DW, DH = .60, 2.08
-M['hull'] = tex('weathered_brown_planks', 1.75, tint=(.52, .47, .36), key='shipcream', nor=.8); M['over'] = tex('wooden_planks', 1.7, tint=(.56, .50, .40), key='shipceil', nor=.8); green = tex('wooden_panels', 1.0, tint=(.05, .17, .15), key='shipgreen', nor=.6) if False else flat('shipgreen', (.035, .135, .118), .5); wood = tex('lacquered_cherry_wood', .9, tint=(.33, .145, .075), key='shipmahog', nor=.5); gilt = flat('gilt', (.80, .55, .20), .32, 1.0); velvet = tex('velour_velvet', .5, tint=(.42, .035, .045), key='shipvelvet', nor=.8); sheet = tex('rough_linen', .5, tint=(.62, .57, .47), key='shiplinen', nor=.7)
+M['hull'] = tex('weathered_brown_planks', 1.75, tint=(.62, .48, .31), key='shipcream', nor=.8); M['over'] = tex('wooden_planks', 1.7, tint=(.56, .50, .40), key='shipceil', nor=.8); green = tex('wooden_panels', 1.0, tint=(.05, .17, .15), key='shipgreen', nor=.6) if False else flat('shipgreen', (.035, .135, .118), .5); wood = tex('lacquered_cherry_wood', .9, tint=(.33, .145, .075), key='shipmahog', nor=.5); gilt = flat('gilt', (.80, .50, .15), .22, 1.0); velvet = tex('velour_velvet', .5, tint=(.42, .035, .045), key='shipvelvet', nor=.8); sheet = tex('rough_linen', .5, tint=(.62, .57, .47), key='shiplinen', nor=.7)
 AX0, AX1, AZ0, AZ1 = -17.42, -16.18, .62, 1.52                                # secret cupboard behind the portrait
 decked(X0, X1, W, H, M, ribs=(-12.02, -13.55, -15.10, -18.0), ports=((), [(AX0, AX1, AZ0, AZ1)]), low=wood, beams=(-12.02, -13.55, -15.10, -16.60, -18.0), knees=False)
 for x in (-13.55, -15.10, -18.0): [knee(x, s, W, H, M['beam']) for s in (-1, 1)]
@@ -61,7 +61,7 @@ for q in (-1, 1): box('sts', (1.10, .05, .15), (SX, SY2 + q * .465, .82), wood, 
 slab(SX - .5, SX + .5, SY2 - .44, SY2 + .44, .845, tex('coast_sand_01', .7, tint=(.80, .66, .43), key='traysand', nor=.8)); empty('sand', (SX, SY2, .847), (0, 0, 0))
 
 # ---- pearl board on a round table, south side
-PX, PY = -13.02, -W + 1.02; model('round_wooden_table_01', (PX, PY, 0), 20, 1.0, budget=2500); bpy.context.view_layer.update(); th = max((o.matrix_world @ Vector(c)).z for o in bpy.data.objects if o.type == 'MESH' and 'round_wooden' in o.name for c in o.bound_box); print('table top', th); empty('pearls', (PX, PY, th), (0, 0, 180)); model('WoodenChair_01', (-12.55, -W + .55, 0), 40, 1.0, budget=2500)
+PX, PY = -13.02, -W + 1.02; model('round_wooden_table_01', (PX, PY, 0), 20, 1.0, budget=2500); bpy.context.view_layer.update(); th = max((o.matrix_world @ Vector(c)).z for o in bpy.data.objects if o.type == 'MESH' and 'round_wooden' in o.name for c in o.bound_box); print('table top', th); empty('pearls', (PX, PY, th), (0, 0, 180)); model('WoodenChair_01', (-12.27, -W + .50, 0), 48, 1.0, budget=2500)
 
 # ---- captain's desk by the north window, with her map
 DX, DY = -17.05, W - .78; box('dt', (1.50, .80, .05), (DX, DY, .78), wood, bevel=.014); box('dtl', (1.30, .60, .012), (DX, DY - .02, .81), green, bevel=.004)

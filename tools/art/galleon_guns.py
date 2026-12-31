@@ -34,13 +34,13 @@ for i, (x, s) in enumerate(((-5.5, -1), (-9.9, -1), (-9.9, 1))):
 SX, SW = -8.80, .92; box('sh', (SW, .34, .045), (SX, W - .20, .96), M['pale'], bevel=.010, grain=False)
 for q in (-1, 1): box('sb', (.05, .26, .05), (SX + q * .38, W - .15, .92), M['iron'], bevel=.006); box('sb2', (.05, .03, .20), (SX + q * .38, W - .03, .84), M['iron'], bevel=.004)
 for i in range(5): empty(f'load{i}', (SX + (i - 2) * .185, W - .20, .985), (0, 0, 0))
-box('rul', (.98, .035, .60), (SX, W - .12, 1.60), M['dark'], bevel=.010, rot=(0, 0, 0)); empty('rules', (SX, W - .140, 1.60)); box('rng', (.98, .035, .66), (SX, -W + .12, 1.52), M['dark'], bevel=.010); empty('range', (SX, -W + .140, 1.52), (0, 0, 180))
+box('rul', (.98, .035, .60), (SX, W - .215, 1.60), M['dark'], bevel=.010, rot=(0, 0, 0)); empty('rules', (SX, W - .235, 1.60)); [box('hng', (.03, .19, .03), (SX + q * .36, W - .11, 1.42), M['iron'], bevel=.004) for q in (-1, 1)]; box('rng', (.98, .035, .66), (SX, -W + .205, 1.52), M['dark'], bevel=.010); [box('hng', (.03, .18, .03), (SX + q * .36, -W + .10, 1.36), M['iron'], bevel=.004) for q in (-1, 1)]; empty('range', (SX, -W + .225, 1.52), (0, 0, 180))
 lathe('tub', [(0, .02), (.15, .02), (.15, 0), (.165, 0), (.19, .30), (.175, .30), (.155, .10), (0, .10)], (-7.52, .98, 0), M['pale'], seg=22)
 for z in (.05, .25): lathe('tbh', [(.165 + z * .08, z - .015), (.175 + z * .08, z - .015), (.177 + z * .08, z + .015), (.166 + z * .08, z + .015)], (-7.52, .98, 0), M['iron'], seg=22)
 lathe('tbs', [(0, .22), (.170, .22)], (-7.52, .98, 0), flat('drysand', (.52, .42, .28), .95), seg=22); empty('match', (-7.52, .98, .24)); 
 
 # ---- chart on the south side, log book on a keg beside it
-CX, CZ = -6.60, 1.50; box('chb', (.98, .04, .98), (CX, -W + .13, CZ), M['dark'], bevel=.010); empty('chart', (CX, -W + .153, CZ), (0, 0, 180))
+CX, CZ = -6.60, 1.50; box('chb', (.98, .04, .98), (CX, -W + .215, CZ), M['dark'], bevel=.010); [box('hng', (.03, .19, .03), (CX + q * .36, -W + .11, 1.22), M['iron'], bevel=.004) for q in (-1, 1)]; empty('chart', (CX, -W + .238, CZ), (0, 0, 180))
 cask((-7.56, -W + .62, 0), M, .25, .72); empty('log', (-7.56, -W + .64, .735), (0, 0, 180 + 12))
 
 # ---- map table under the north-east port
