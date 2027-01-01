@@ -17,7 +17,8 @@ export function board(c, w, h, { tone = PLUM, edge = true } = {}) {
 /** Old playbill paper. */
 export function playbill(c, w, h, { col = RED } = {}) { c.fillStyle = PAPER; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .72); q.addColorStop(0, 'rgba(160,110,50,0)'); q.addColorStop(1, 'rgba(150,96,40,.32)'); c.fillStyle = q; c.fillRect(0, 0, w, h); const m = Math.max(9, Math.min(26, Math.min(w, h) * .030)); c.strokeStyle = col; c.lineWidth = m * .42; c.strokeRect(m, m, w - 2 * m, h - 2 * m); c.lineWidth = m * .12; c.strokeRect(m * 1.6, m * 1.6, w - 3.2 * m, h - 3.2 * m); }
 /** A picture in a gilt frame. */
-export function sign(w, h, draw, { px = 1800, k = .97 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), g = new THREE.Group(), b = box(w + .056, h + .056, .020, gold()), l = box(w + .018, h + .018, .022, wood()); b.position.z = -.0130; l.position.z = -.0124; g.add(b, l); m.add(fuse(g, true)); m.tex = t; return m; }
+/** deep: how far the board stands off the wall, for one that has to clear a rail. */
+export function sign(w, h, draw, { px = 1800, k = .97, deep = 0 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), g = new THREE.Group(), b = box(w + .056, h + .056, .020 + deep, gold()), l = box(w + .018, h + .018, .022, wood()); b.position.z = -.0130 - deep / 2; l.position.z = -.0124; g.add(b, l); m.add(fuse(g, true)); m.tex = t; return m; }
 /** Two turned gold legs so a sign can stand on something. */
 export function legs(o, w, h, drop) { const g = new THREE.Group(), m = gold(); for (const s of [-1, 1]) { const L = drop + h * .6, a = cyl(.0085, L, m, .0085, 14); a.position.set(s * w * .36, -h / 2 - drop + L / 2, -.032); g.add(a); const f = cyl(.034, .012, m, .026, 22); f.position.set(s * w * .36, -h / 2 - drop + .006, -.032); g.add(f); } o.add(fuse(g, true)); return o; }
 const ARROW = { '<': Math.PI, '>': 0, '^': -Math.PI / 2, v: Math.PI / 2 };
@@ -45,7 +46,7 @@ export function mark(c, k, x, y, r, col = TINT[k]) {
 export function card(c, x, y, w, v, suit, { face = true } = {}) {
   const h = w * 1.42, col = suit % 2 ? '#c01f32' : '#231f30', k = [1, 0, 3, 5][suit]; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x - w / 2 + w * .03, y - h / 2 + w * .04, w, h, w * .09); c.fill(); c.fillStyle = face ? '#fffaf0' : '#8f1526'; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, w * .09); c.fill(); c.strokeStyle = 'rgba(70,40,20,.45)'; c.lineWidth = w * .012; c.stroke();
   if (!face) { c.strokeStyle = '#f0cc88'; c.lineWidth = w * .025; c.beginPath(); c.roundRect(x - w * .41, y - h / 2 + w * .09, w * .82, h - w * .18, w * .05); c.stroke(); star(c, x, y, w * .24, '#f0cc88'); return; }
-  cin(c, v ? String(v + 1) : 'A', x - w * .29, y - h * .24, w * .44, col, w * .44); mark(c, k, x + w * .06, y + h * .14, w * .30, col);
+  cin(c, v ? String(v + 1) : 'A', x - w * .27, y - h * .215, w * .42, col, w * .44); mark(c, k, x + w * .06, y + h * .14, w * .30, col);
 }
 
 /** Lots of little pictures off one sheet, drawn in one go, each of which can move and change size. */

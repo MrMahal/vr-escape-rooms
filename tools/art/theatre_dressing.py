@@ -43,7 +43,7 @@ XC = -3.800; cw, ch = 2 * HF / 3, TOP / 2
 for i in range(6):
     a, b = HF - cw * (i % 3 + .5), TOP - ch * (i // 3 + .5); O = [box('gc', (.014, cw - .010, ch - .010), (XC, a, b), M['cream'], 'move', bevel=0, grain=False)]
     for s, k in ((1, 0), (-1, i + 1)): O.append(plane('gf', cw - .010, ch - .010, (XC + s * .0078, a, b), M['cards'], 'move', rot=(0, 0, 90 * s), uv=CARD(k)))
-    d = join(f'gc_{i}', O, 'move', (XC, a, b)); d.visible_shadow = False
+    d = join('gc_' + 'abcdef'[i], O, 'move', (XC, a, b)); d.visible_shadow = False
 for s in (-1, 1): box('ja', (.040, .150, TOP + .115), (X0 + .020, s * (HF + .075), (TOP + .115) / 2), gold, bevel=.010, grain=False); wall('y', s * HF, XM, X0, 0, TOP, M['velvet'], face=-s)
 box('jh', (.045, 2 * HF + .34, .17), (X0 + .0225, 0, TOP + .085), gold, bevel=.014, grain=False); slab(XM, X0, -HF, HF, TOP, M['velvet'], up=False); slab(XM, X0, -HF, HF, 0, M['boards'])
 for s in range(-4, 5): sphere('jb', .024, (X0 + .050, s * .235, TOP + .085), M['glow'], seg=12).visible_shadow = False
