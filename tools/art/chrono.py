@@ -242,3 +242,14 @@ def slice_(src, name, a0, a1, E, A, px):
     if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(src): Image.MAX_IMAGE_PIXELS = None; im = Image.open(src); W_, H_ = im.size; u = lambda a: (A[1] - a) / (A[1] - A[0]) * W_; c = im.crop((round(u(a1)), 0, round(u(a0)), H_)); c.resize((px, max(4, round(px * c.size[1] / c.size[0] / 4) * 4)), Image.LANCZOS).save(p, quality=95)
     return sleuth.dim(p)
 def shell_(name, pic, a0, a1, e0, e1, r, n=40, m=24): return sleuth.shell(name, pic, a0, a1, e0, e1, r, n, m, 'dyn', SKY, 'chr' + name)
+def beach():
+    """Sixteen sixty, on the far side of the ring: the painted beach wrapped round the middle of the ring, with its sand laid out flat so that somebody can walk on it."""
+    A0, A1, E0, E1 = 80, 280, -60, 60; eye, zs, R = 1.5, .405, 42.0; n, EL = 72, [-88, -74] + [-60 + 3.0 * i for i in range(18)] + [-6 + 1.0 * i for i in range(13)] + [6 + 54 / 12 * i for i in range(1, 13)]; EL = sorted(set(EL)); v, uv, f = [], [], []
+    for e in EL:
+        for i in range(n + 1):
+            a = A1 + (A0 - A1) * i / n; d = (math.cos(rad(a)) * math.cos(rad(e)), math.sin(rad(a)) * math.cos(rad(e)), math.sin(rad(e))); k = min(R, (eye - .005) / -d[2]) if d[2] < 0 else R; v.append((RX + k * d[0], k * d[1], .40 + eye + k * d[2])); uv.append((i / n, (max(E0, e) - E0) / (E1 - E0)))
+    for j in range(len(EL) - 1):
+        for i in range(n): q = j * (n + 1) + i; f.append((q, q + 1, q + n + 2, q + n + 1))
+    im = Image.open(f'{G}/chr_dawn.jpg'); p = f'{G}/chr_beach_vista.jpg'
+    if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(f'{G}/chr_dawn.jpg'): im.resize((2048, 1228), Image.LANCZOS).save(p, quality=95)
+    o = backcloth('beach', v, f, uv, picture('chrbeach', p, 1)); o.hide_render = 'look' in sys.argv[0] and not os.environ.get('BEACH'); return o

@@ -8,7 +8,7 @@ B = .17; balustrade('y', W - B, X0 + 2 * B, X1, M, -1); balustrade('y', -W + B, 
 for x, y, l in ((X0 + B, W - B, 1), (X0 + B, -W + B, 1), (X0 + B, 2.40, 0), (X0 + B, -2.40, 0), (X1 - B - .02, W - B, 1), (X1 - B - .02, -W + B, 1)): pier(x, y, M, 1.10, bool(l))
 # ---- the steps, and the great ring
 box('d1', (1.90, 4.70, .20), (X0 + .95, 0, .100), mar, bevel=.012, grain=False); box('d2', (1.56, 4.20, .20), (X0 + .78, 0, .300), mar, bevel=.012, grain=False); box('n1', (.020, 4.60, .030), (X0 + 1.9005, 0, .165), gold, bevel=.003, grain=False); box('n2', (.020, 4.10, .030), (X0 + 1.5605, 0, .365), gold, bevel=.003, grain=False); box('a1', (.012, 4.50, .016), (X0 + 1.9000, 0, .060), M['aqua'], bevel=0, grain=False); box('a2', (.012, 4.00, .016), (X0 + 1.5600, 0, .260), M['aqua'], bevel=0, grain=False)
-greatring(M); empty('ring', (RX, 0, GZ), (0, 0, 90)); empty('guide', (-17.72, 1.72, .40), (0, 0, 62)); empty('plaque', (-17.92, -1.72, 1.34), (0, 0, 68)); empty('steps', (-16.62, 2.44, 1.30), (0, 0, 38)); empty('spawn', (-12.7, 0, 0), (0, 0, 90))
+greatring(M); empty('ring', (RX, 0, GZ), (0, 0, 90)); empty('guide', (-17.72, 1.72, .40), (0, 0, 62)); empty('plaque', (-17.92, -1.72, 1.34), (0, 0, 112)); empty('steps', (-16.62, 2.44, 1.30), (0, 0, 38)); empty('spawn', (-12.7, 0, 0), (0, 0, 90))
 # ---- a clock let into the floor
 CX = -14.75
 for r0, r1, m in ((.50, .54, 'gold'), (1.20, 1.26, 'gold'), (1.34, 1.36, 'copper')): lathe('fr', [(r0, 0), (r1, 0), (r1, .0035), (r0, .0035), (r0, 0)], (CX, 0, 0), M[m], seg=96, smooth=10)
@@ -30,4 +30,4 @@ for x, y, h, sd, c, ln in ((-12.72, 2.42, 2.75, 3, ('petalA', 'petalC'), (-.10, 
 o = lamp('SUN', (0, 0, 5), (1, .52, .36), 2.9, angle=3); aim(o, tuple(np.array((0, 0, 5)) - np.array((math.cos(rad(222)) * math.cos(rad(15)), math.sin(rad(222)) * math.cos(rad(15)), math.sin(rad(15)))))); o = lamp('SUN', (0, 0, 5), (.58, .56, 1), .85, angle=60); aim(o, tuple(np.array((0, 0, 5)) - np.array((.35, .15, .92))))
 lamp('AREA', (-14.9, 0, 4.6), (.74, .66, 1), 90, 5.0, (0, 0, 0), 4.0); lamp('POINT', (RX + .55, 0, 2.95), (.40, .95, .90), 5, .2); lamp('POINT', (RX + .6, -1.5, .9), (.40, .95, .90), 2.5, .2); lamp('POINT', (RX + .6, 1.5, .9), (.40, .95, .90), 2.5, .2)
 for s in (-1, 1): lamp('POINT', (X1 - .55, s * 1.86, 1.94), (1, .78, .50), 7, .15)
-skies(); finish_room('time_garden', 2048, 192, far=lambda x, y, z: np.where((x > -11.6), .06, 1.0))
+skies(); beach(); finish_room('time_garden', 2048, 192, far=lambda x, y, z: np.where((x > -11.6), .06, 1.0))
