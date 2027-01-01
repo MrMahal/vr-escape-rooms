@@ -19,7 +19,6 @@ for s in (-1, 1): log('ep', (X1 - .01, s * (W + .02), EAVE + .20), (X0 - .70, s 
 cane(CX - .05, 0, EAVE + .18, RIDGE - .10, .060, M, 'kp'); cane(X0 - .02, 0, EAVE + .18, RIDGE - .10, .060, M, 'kp')
 N_ = [(X1 - .11, W + .02), (CX - .05, W + .02), (X0 - .02, W + .02), (X0 - .02, -W - .02), (CX - .05, -W - .02), (X1 - .11, -W - .02)]; rails(N_, M)
 tree(-15.9, 4.35, -17.5, 9, .78, M, 2); tree(-12.9, -4.55, -17.5, 9, .70, M, 5); tree(-20.6, -5.6, -17.5, 10, .85, M, 8)
-for x, y, z, s in ((-15.9, 3.52, 1.3, .8), (-15.5, 3.66, 2.1, .6), (-12.9, -3.80, 1.0, .8), (-20.2, -4.85, .6, 1.0), (-13.3, -3.95, 2.0, .6)): piece('fern_02', 'abcd'[int(x * 7) % 4], (x, y, z), R.uniform(0, 360), s, 1000)
 # the nest, and everything to do with it
 lathe('np', [(0, .16), (.88, .16), (.90, .14), (.90, 0), (.86, 0)][::-1], (-17.72, 0, 0), M['wood'], seg=40); [log('nl', (-17.72 + .86 * math.cos(a), .86 * math.sin(a), .0), (-17.72 + .86 * math.cos(a), .86 * math.sin(a), .20), .045, M['cane'], 12) for a in np.arange(0, 2 * math.pi, math.pi / 10)]
 nest(-17.72, 0, .161, .84, M, 520, 5, h=.24, hole=.42); empty('egg', (-17.72, 0, .405))
@@ -53,4 +52,4 @@ empty('steps', (X1 - .100, 2.02, 1.62), (0, 0, -90)); empty('guide', (-16.55, 2.
 crate(-15.20, 2.62, .50, .46, .40, M, 4); sackful(-17.55, 2.50, 30, M, .95); bucket(-14.72 if 0 else -12.36, 2.62, 0, M, 'teal', .95); bucket(-15.02, -2.70, 0, M, 'yellow', .9); crate(-12.40, -2.62, .50, .46, .40, M, 92) if 0 else None
 lantern(CX + .02 if 0 else -13.5, 0, 2.30, M, EAVE + .10 - 2.36 if 0 else .36, 1.1, 30); [lantern(x, s * 1.55, 2.28, M, EAVE + .11 - 2.34, 1.0, 16) for x in (PX[1], PX[2] + 0) for s in (-1, 1)]
 for a, p in ((180, 90), (215, 50), (145, 50)): lamp('AREA', (CX + 11 * math.cos(rad(a)), 11 * math.sin(rad(a)), 3.2), (.70, .84, 1.0), p * 9, 7, (90, 0, a - 90 + 180), 5)
-finish_room('dino_nest', 2048, 192)
+finish_room('dino_nest', 2048, 192, far=lambda x, y, z: np.where(z < -1.2, .12, 1.0))

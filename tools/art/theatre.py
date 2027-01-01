@@ -11,7 +11,7 @@ def mats():
     M.update(wood=tex('fine_grained_wood', 1.3, tint=(.34, .150, .085), key='theawood', nor=.45), oak=tex('fine_grained_wood', 1.2, tint=(.50, .285, .145), key='theaoak', nor=.4), floor=tex('old_wooden_floor_02', 2.3, tint=(.50, .330, .215), key='theafloor', nor=.5), boards=tex('dark_planks', 1.8, tint=(.40, .300, .225), key='theaboards', nor=.6), stage=tex('old_wooden_floor_02', 2.1, tint=(.62, .415, .250), key='theastage', nor=.45), brick=tex('brick_wall_04', 1.35, tint=(.56, .330, .270), key='theabrick', nor=.9), timber=tex('weathered_planks', 1.5, tint=(.62, .47, .31), key='theatimber', nor=.6), canvas=tex('hessian_230', .5, tint=(.74, .66, .52), key='theacanvas', nor=.4),
         velvet=tex('velour_velvet', .7, tint=(.52, .045, .070), key='theavelvet', nor=.6), seat=tex('velour_velvet', .5, tint=(.46, .050, .070), key='theaseat', nor=.3), plaster=flat('theaplaster', (.80, .72, .58), .8), gold=flat('theagold', (.90, .63, .25), .28, 1.0), gilt=flat('theagilt', (.84, .58, .22), .42, .65), silver=flat('theasilver', (.86, .87, .90), .14, 1.0), mirror=flat('theamirror', (.90, .92, .94), .035, 1.0), white=flat('theawhite', (.92, .90, .86), .7), felt=flat('theafelt', (.030, .025, .030), .75), rope=flat('thearope', (.66, .53, .35), .9), trunk=flat('theatrunk', (.155, .060, .045), .5), hide=flat('theahide', (.40, .215, .105), .6), sand=flat('theasand', (.46, .38, .26), .95), baize=flat('theabaize', (.045, .205, .130), .95), navy=flat('theanavy', (.035, .045, .145), .6), plum=flat('theaplum', (.25, .050, .165), .6), teal=flat('theateal', (.035, .215, .215), .5), rose=flat('thearose', (.80, .060, .110), .55), pink=flat('theapink', (.92, .55, .58), .6), black=flat('theablack', (.020, .018, .022), .4), iron=flat('theairon', (.070, .068, .074), .5, .8), cream=flat('theacream', (.88, .80, .64), .55),
         glow=flat('theaglow', (1, .86, .60), .5, 0, (1, .70, .36), 4.0), milk=flat('theamilk', (1, .90, .74), .4, 0, (1, .74, .42), 2.2))
-    P('posters', 'posters'); P('cards', 'cards', .55); P('paper', 'paper', .85, .62); P('stars', 'stars', .7, .80); P('scene', 'scene', .9); P('front', 'front', .55); P('dome', 'dome', .8); P('rug', 'rug', .95); M['frame'] = M['wood']; M['dark'] = M['black']; M['brass'] = M['gold']; M['tin'] = M['plaster']; M['paper3'] = M['paper2']; return M
+    P('posters', 'posters'); P('cards', 'cards', .55); P('paper', 'paper', .85, .62); P('stars', 'stars', .7, .80); P('scene', 'scene', .9); P('front', 'front', .55); P('dome', 'dome', .8); P('rug', 'rug', .95); P('notes', 'notes', .8); M['frame'] = M['wood']; M['dark'] = M['black']; M['brass'] = M['gold']; M['tin'] = M['plaster']; M['paper3'] = M['paper2']; return M
 
 
 CARD = lambda k: ((k % 4) / 4 + .0008, .5 - .5 * (k // 4) + .001, (k % 4) / 4 + .2492, 1 - .5 * (k // 4) - .001)
@@ -19,8 +19,8 @@ BILL = lambda k: ((k % 2) / 2 + .001, .5 - .5 * (k // 2) + .001, (k % 2) / 2 + .
 def playbill(axis, pos, a, z, k, M, face, w=.80): return framed(axis, pos, a, z, w, w * 1.375, 'posters', M, face, uv=BILL(k))
 
 
-def fall(axis, pos, a0, a1, z0, z1, M, mat='velvet', amp=.045, every=.17, flare=.25, rows=6, seed=0, kind='static', name='fall', dy=None):
-    """Velvet hanging in deep folds. amp is how far the folds come forward; flare makes them fuller at the hem. Seen from either side."""
+def fall(axis, pos, a0, a1, z0, z1, M, mat='velvet', amp=.045, every=.17, flare=.25, rows=6, seed=0, kind='static', name='fall', dy=None, face=1):
+    """Velvet hanging in deep folds. amp is how far the folds come forward; flare makes them fuller at the hem. face says which side you look at it from: the other side bakes black."""
     n = max(8, int((a1 - a0) / every * 8)); v, f = [], []
     for j in range(rows + 1):
         t = j / rows; z = z0 + (z1 - z0) * t; k = amp * (1 + flare * (1 - t))
@@ -28,7 +28,7 @@ def fall(axis, pos, a0, a1, z0, z1, M, mat='velvet', amp=.045, every=.17, flare=
     for j in range(rows):
         for i in range(n): p = j * (n + 1) + i; f.append((p, p + 1, p + n + 2, p + n + 1))
     if dy is not None: v = [(x, y + dy(y, (z - z0) / (z1 - z0)), z) for x, y, z in v]
-    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); o = obj(name, me); _finish(o, M[mat], kind, 0, 'box', 80); return o
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], [q[::-1] for q in f] if (face > 0) != (axis == 'x') else f); o = obj(name, me); _finish(o, M[mat], kind, 0, 'box', 80); return o
 
 
 def swag(p, q, drop, M, mat='velvet', w=.34, fringe=True, n=22, face=(-1, 0)):
@@ -39,8 +39,8 @@ def swag(p, q, drop, M, mat='velvet', w=.34, fringe=True, n=22, face=(-1, 0)):
         for i in range(n + 1): u = i / n; b = 4 * u * (1 - u); c = p.lerp(q, u); v.append(tuple(c + F * (.020 + .085 * b * math.sin(math.pi * (.15 + .75 * t)) + .016 * b * math.sin(t * 19)) + Vector((0, 0, -(w * .18 * (1 - b) + drop * b) * t - .05 * b * 0))))
     for j in range(m):
         for i in range(n): a = j * (n + 1) + i; f.append((a, a + 1, a + n + 2, a + n + 1))
-    mesh('swag', v, f, M[mat], smooth=80); E = v[m * (n + 1):]
-    if fringe: mesh('fringe', [tuple(Vector(a) + F * .004) for a in E] + [tuple(Vector(a) + F * .006 - Vector((0, 0, .050))) for a in E], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], M['gilt'])
+    o = mesh('swag', v, f, M[mat], smooth=80); o.data.flip_normals() if sum((p_.normal.dot(F) * p_.area for p_ in o.data.polygons)) < 0 else None; E = v[m * (n + 1):]
+    if fringe: mesh('fringe', [tuple(Vector(a) + F * .004) for a in E] + [tuple(Vector(a) + F * .006 - Vector((0, 0, .050))) for a in E], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], M['gilt']); fr = bpy.context.scene.objects[-1]; fr.data.flip_normals() if sum(p_.normal.dot(F) for p_ in fr.data.polygons) < 0 else None
 
 
 def starcab(x, y, rot, M, h=1.98, w=.90, d=.78, cloth_='stars', open_=0):
@@ -185,8 +185,8 @@ def auditorium(M, TIER=((1.55, 1.0), (4.15, .92), (6.55, .84)), top=9.7):
             if abs(i) < 1 or abs(R * math.sin(a)) > 6.6 or (c - R * math.cos(a)) < -34.4: continue
             x, y = c - R * math.cos(a), R * math.sin(a); spots.append((x, y, fz(x), 90 - math.degrees(a) * 1.0))
     # the rail round the orchestra, and what the orchestra left behind
-    Rl = lambda R, z: [(-12.6 - R * math.cos(a), R * math.sin(a), z) for a in np.linspace(-.88, .88, 31)]; ribbon('ar', [Rl(8.55, PIT), Rl(8.55, PIT + .84)], M['wood'], flip=False); ribbon('ar', [Rl(8.62, PIT + .84), Rl(8.62, PIT)], M['wood']); ribbon('ap', [Rl(8.48, PIT + .83), Rl(8.48, PIT + .90), Rl(8.69, PIT + .90), Rl(8.69, PIT + .83)], v)
-    for x, y, q in ((-20.3, -2.2, 20), (-20.5, -1.0, 8), (-20.55, .5, 0), (-20.4, 1.8, -14), (-20.0, 3.0, -24)): lathe('ms', [(0, 0), (.16, 0), (.15, .014), (.016, .03), (.014, .86), (0, .86)], (x, y, PIT), M['iron'], seg=12); box('mt', (.46, .018, .32), (x, y, PIT + 1.0), M['wood'], bevel=.004, rot=(-24, 0, 90 + q), grain=False); box('mp', (.34, .004, .24), (x + .014, y, PIT + 1.016), M['cream'], bevel=0, rot=(-24, 0, 90 + q), grain=False)
+    Rl = lambda R, z: [(-12.6 - R * math.cos(a), R * math.sin(a), z) for a in np.linspace(-.88, .88, 31)]; ribbon('ar', [Rl(8.55, PIT), Rl(8.55, PIT + .84)], M['wood'], flip=True); ribbon('ar', [Rl(8.62, PIT + .84), Rl(8.62, PIT)], M['wood'], flip=True); ribbon('ap', [Rl(8.48, PIT + .83), Rl(8.48, PIT + .90), Rl(8.69, PIT + .90), Rl(8.69, PIT + .83)], v, flip=True)
+    for x, y, q in ((-20.3, -2.2, 20), (-20.5, -1.0, 8), (-20.55, .5, 0), (-20.4, 1.8, -14), (-20.0, 3.0, -24)): lathe('ms', [(0, 0), (.16, 0), (.15, .014), (.016, .03), (.014, .86), (0, .86)], (x, y, PIT), M['iron'], seg=12); box('mt', (.46, .018, .32), (x, y, PIT + 1.0), M['wood'], bevel=.004, rot=(-24, 0, 90 + q), grain=False); box('mp', (.37, .004, .26), (x + .014, y, PIT + 1.016), M['cream'], bevel=0, rot=(-24, 0, 90 + q), grain=False); plane('mn', .356, .2447, (x + .014 + .0040 * .9135 * math.cos(rad(q)), y + .0040 * .9135 * math.sin(rad(q)), PIT + 1.016 + .0040 * .4067), M['notes'], rot=(-24, 0, 90 + q))
     # outer walls and the ceiling
     Q = horse(3.2, n); ribbon('aw', [[(x, y, PIT - .3) for x, y, *_ in Q], [(x, y, top) for x, y, *_ in Q]], M['paper3'], uv=lambda j, i: (arc[i] / 1.4, (PIT - .3 if j == 0 else top) / 1.4))
     N = 64; ro = 9.1; ring_ = [(cx + 1.0 + ro * math.cos(2 * math.pi * i / N), ro * math.sin(2 * math.pi * i / N), top + .55) for i in range(N)]; o = mesh('ad', ring_, [tuple(range(N))[::-1]], M['dome']); l = o.data.uv_layers.active.data; [setattr(l[i], 'uv', (.5 + .5 * (o.data.vertices[q.vertex_index].co.x - cx - 1.0) / ro, .5 + .5 * o.data.vertices[q.vertex_index].co.y / ro)) for i, q in enumerate(o.data.loops)]

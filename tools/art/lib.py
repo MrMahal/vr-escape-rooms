@@ -425,6 +425,8 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None, far=None)
         select(ours); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.smart_project(angle_limit=rad(60), island_margin=0.0, scale_to_bounds=False, correct_aspect=False)
         bpy.ops.object.mode_set(mode='OBJECT')
+        for o in ours:      # a piece can bring its own layout, in metres, in a layer called OWN: a big round trunk comes out in one go, with no joins showing
+            if 'OWN' in o.data.uv_layers: q = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers['OWN'].data.foreach_get('uv', q); o.data.uv_layers['LM'].data.foreach_set('uv', q * .01); o.data.uv_layers.remove(o.data.uv_layers['OWN'])
     statics = [o for o in baked if o['kind'] == 'static']; movers = [o for o in baked if o['kind'] == 'move']
     st = join('static', statics, 'static') if statics else None
     baked = ([st] if st else []) + movers

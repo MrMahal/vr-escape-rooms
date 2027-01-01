@@ -11,7 +11,7 @@ def E3(v): return Vector(v)
 
 
 def mats():
-    M = dict(wood=tex('fine_grained_wood', 1.4, tint=(.40, .225, .115), key='diwood', nor=.5), plank=tex('weathered_planks', 1.5, tint=(.62, .46, .30), key='diplank', nor=.7), floor=tex('dark_wooden_planks', 2.0, tint=(.50, .33, .195), key='difloor', nor=.6), boards=tex('dark_planks', 1.7, tint=(.58, .44, .30), key='diboards', nor=.6), bamboo=tex('bamboo_wall_02', 1.5, tint=(.74, .66, .47), key='dibamboo', nor=.8), reed=tex('bamboo_wall_02', 1.1, tint=(.19, .33, .24), key='direed', nor=.8), trunk=tex('palm_bark' if os.path.exists(f'{ASSETS}/tex/palm_bark_diff.jpg') else 'bark_willow', 1.6, tint=(.36, .27, .19), key='ditrunk', nor=1.0), rock=tex('mossy_rock', 1.3, tint=(.60, .55, .47), key='dirock', nor=1.0), slate=tex('castle_wall_slates', 1.9, tint=(.30, .25, .22), key='dislate', nor=.7), stone=tex('stone_pathway_02', 1.7, tint=(.58, .55, .48), key='distone', nor=.9), sack=tex('hessian_230', .5, tint=(.72, .60, .42), key='disack'), rope=tex('hessian_230', .16, tint=(.74, .60, .38), key='dirope', nor=1.0), thatch=tex('hay_bale_01' if os.path.exists(f'{ASSETS}/tex/hay_bale_01_diff.jpg') else 'bamboo_wall_02', .9, tint=(.72, .56, .32), key='dithatch', nor=1.0), mud=tex('brown_mud_leaves_01', 1.1, tint=(.46, .34, .24), key='dimud', nor=.9),
+    M = dict(wood=tex('fine_grained_wood', 1.4, tint=(.40, .225, .115), key='diwood', nor=.5), plank=tex('weathered_planks', 1.5, tint=(.62, .46, .30), key='diplank', nor=.7), floor=tex('dark_wooden_planks', 2.0, tint=(.50, .33, .195), key='difloor', nor=.6), boards=tex('dark_planks', 1.7, tint=(.58, .44, .30), key='diboards', nor=.6), bamboo=tex('bamboo_wall_02', 1.5, tint=(.74, .66, .47), key='dibamboo', nor=.8), reed=tex('bamboo_wall_02', 1.1, tint=(.19, .33, .24), key='direed', nor=.8), trunk=tex('palm_bark' if os.path.exists(f'{ASSETS}/tex/palm_bark_diff.jpg') else 'bark_willow', 1.6, tint=(.60, .45, .31), key='ditrunk', nor=1.0), rock=tex('mossy_rock', 1.3, tint=(.60, .55, .47), key='dirock', nor=1.0), slate=tex('castle_wall_slates', 1.9, tint=(.30, .25, .22), key='dislate', nor=.7), stone=tex('stone_pathway_02', 1.7, tint=(.58, .55, .48), key='distone', nor=.9), sack=tex('hessian_230', .5, tint=(.72, .60, .42), key='disack'), rope=tex('hessian_230', .16, tint=(.74, .60, .38), key='dirope', nor=1.0), thatch=tex('hay_bale_01' if os.path.exists(f'{ASSETS}/tex/hay_bale_01_diff.jpg') else 'bamboo_wall_02', .9, tint=(.72, .56, .32), key='dithatch', nor=1.0), mud=tex('brown_mud_leaves_01', 1.1, tint=(.46, .34, .24), key='dimud', nor=.9),
         green=flat('digreen', (.045, .145, .110), .42), leaf=flat('dileaf', (.10, .30, .09), .5), cream=flat('dicream', (.86, .78, .60), .5), brass=flat('dibrass', (.90, .64, .26), .28, 1.0), iron=flat('diiron', (.075, .070, .066), .48, .85), black=flat('diblack', (.018, .016, .015), .45), red=flat('dired', (.55, .095, .040), .45), teal=flat('diteal', (.035, .26, .25), .40), yellow=flat('diyellow', (.90, .56, .055), .42), cane=flat('dicane', (.74, .56, .27), .45), node=flat('dinode', (.48, .32, .13), .5), straw=flat('distraw', (.84, .62, .24), .8), bark=flat('dibark', (.16, .095, .055), .85), glow=flat('diglow', (1, .84, .56), .5, 0, (1, .68, .34), 4.4), warm=flat('diwarm', (1, .46, .16), .5, 0, (1, .34, .09), 3.4), white=flat('diwhite', (.90, .88, .82), .4), steel=flat('disteel', (.66, .67, .68), .3, 1.0))
     for k, n, r, t in (('fern', 'fern', .82, .90), ('bone', 'bone', .62, .55), ('cliff', 'cliff', .85, 0), ('egg', 'egg', .45, 0), ('map', 'map', .6, 0), ('posters', 'posters', .7, 0), ('notices', 'notices', .35, 0), ('sign', 'sign', .4, 0), ('rug', 'rug', .95, 0)): M[k] = picture('di' + k, f'{G}/dino_{n}.jpg', r); M[k]['tile'] = t
     M.update(skins()); M['deep'] = M['green']; M['gold'] = M['brass']; M['paper'] = M['fern']; return M
@@ -46,7 +46,7 @@ def tallwindow(x0, x1, z0, z1, pos, M, face=1, cols=2, rows=4, d=.24):
     for i in range(1, cols): box('wm', (.040, .05, h - .12), (x0 + w * i / cols, o + face * .035, cz), M['wood'], bevel=.005)
     for i in range(1, rows): box('wm', (w - .12, .040, .030), (cx, o + face * .035, z0 + h * i / rows), M['wood'], bevel=.005)
     for s in (-1, 1): box('wa', (.11, .05, h + .11), (cx + s * (w / 2 + .050), pos + face * .025, cz), M['wood'], bevel=.010)
-    box('wa', (w + .36, .07, .15), (cx, pos + face * .035, z1 + .125), M['wood'], bevel=.012); box('ws', (w + .30, .16, .055), (cx, pos + face * .075, z0 - .0275), M['wood'], bevel=.012)
+    box('wa', (w + .36, .07, .205), (cx, pos + face * .035, z1 + .0975), M['wood'], bevel=.012); box('ws', (w + .30, .16, .055), (cx, pos + face * .075, z0 - .0275), M['wood'], bevel=.012)
 
 
 def outside(name, pic, cx, cy, mid, M, half=80, e0=-40, e1=62, r=9.0, z=1.6, n=44, m=22, key=None, squash=1.0):
@@ -67,7 +67,13 @@ class Bones:
     def add(s, P, seg=7): v, f = loft(np.array(P, float), seg); k = len(s.v); s.v += [tuple(map(float, p)) for p in v]; s.f += [tuple(i + k for i in q) for q in f]
     def long(s, p, q, r, seg=8, knob=1.5):
         p, q = np.array(p, float), np.array(q, float); s.add([(*(p + (q - p) * t), r * k, r * k) for t, k in ((-.01, .5), (.02, knob * .95), (.08, knob), (.17, 1.0), (.32, .74), (.5, .68), (.68, .74), (.83, 1.0), (.92, knob), (.98, knob * .95), (1.01, .5))], seg)
-    def rod(s, P, R, seg=6, n=6): C = smooth(P, n); k = np.linspace(0, len(R) - 1, len(C)); r = np.interp(k, range(len(R)), R); s.add([(*c, a, a) for c, a in zip(C[:, :3], r)], seg)
+    def rod(s, P, R, seg=6, n=6):
+        """A bent bone. The frame is carried along the curve, so the skin never twists inside out part of the way round."""
+        C = smooth(P, n)[:, :3]; k = np.linspace(0, len(R) - 1, len(C)); r = np.interp(k, range(len(R)), R); T_ = np.gradient(C, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; u = np.cross(T_[0], (1.0, 0, 0) if abs(T_[0][0]) < .8 else (0, 1.0, 0)); b = len(s.v); N = len(C)
+        for c, d, q in zip(C, T_, r):
+            u = u - d * np.dot(u, d); u /= np.linalg.norm(u); w = np.cross(d, u)
+            s.v += [tuple(map(float, c + q * (u * math.cos(a) + w * math.sin(a)))) for a in np.linspace(0, 2 * math.pi, seg, endpoint=False)]
+        s.f += [(b + i * seg + k, b + i * seg + (k + 1) % seg, b + (i + 1) * seg + (k + 1) % seg, b + (i + 1) * seg + k) for i in range(N - 1) for k in range(seg)] + [tuple(b + k for k in range(seg))[::-1], tuple(b + (N - 1) * seg + k for k in range(seg))]
     def done(s, name, mat, kind='static'):
         me = bpy.data.meshes.new(name); me.from_pydata(s.v, [], s.f); me.update(); o = obj(name, me); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); from lib import _finish; return _finish(o, mat, kind, 0, 'box', 60)
 
@@ -324,15 +330,19 @@ def rails(P, M, h=1.05, step=1.25):
             for z in (.30, .55, .80): tube('ro', [tuple(a.lerp(b, t) + Vector((0, 0, z - .045 * 4 * t * (1 - t)))) for t in np.linspace(0, 1, 7)], .0135, M['rope'], seg=7)
 
 
-def tree(x, y, z0, z1, r, M, seed=1, leaves=()):
-    """One of the great trunks that hold the lodge up."""
-    R = random.Random(seed); n, m = 28, 14; v, f = [], []
+def tree(x, y, z0, z1, r, M, seed=1, cut=-1.2):
+    """One of the great trunks that hold the lodge up. The part below the deck is a piece of its own, so it can have less of the light map."""
+    for za, zb in ((z0, cut), (cut, z1)): _trunk(x, y, z0, z1, za, zb, r, M, seed)
+def _trunk(x, y, z0, z1, za, zb, r, M, seed):
+    n, m, back = 40, 16, math.atan2(y, x + 15.35); v, f, uv = [], [], []; tile = 1.6; rep = max(2, round(2 * math.pi * r / tile))      # back is the side nobody can see, which is where the join goes
     for j in range(m + 1):
-        t = j / m; z = z0 + (z1 - z0) * t
-        for i in range(n): a = 2 * math.pi * i / n; k = r * (1 + .07 * math.sin(5 * a + seed + .5 * t) + .035 * math.sin(11 * a - t * 3)) * (1.25 - .30 * t); v.append((x + k * math.cos(a), y + k * math.sin(a), z))
+        z = za + (zb - za) * j / m; t = (z - z0) / (z1 - z0)
+        for i in range(n + 1): a = back + 2 * math.pi * i / n; k = r * (1 + .07 * math.sin(5 * a + seed + .5 * t) + .035 * math.sin(11 * a - t * 3)) * (1.25 - .30 * t); v.append((x + k * math.cos(a), y + k * math.sin(a), z)); uv.append((rep * i / n, z / tile, r * i / n * 2 * math.pi, z))
     for j in range(m):
-        for i in range(n): p, q = j * n + i, j * n + (i + 1) % n; f.append((p, q, q + n, p + n))
-    me = bpy.data.meshes.new('tr'); me.from_pydata(v, [], f); o = obj('trunk', me); from lib import _finish; _finish(o, M['trunk'], 'static', 0, 'box', 70)
+        for i in range(n): p = j * (n + 1) + i; f.append((p, p + 1, p + n + 2, p + n + 1))
+    me = bpy.data.meshes.new('tr'); me.from_pydata(v, [], f); me.update(); l = me.uv_layers.new(name='UV0'); g = me.uv_layers.new(name='OWN')
+    for q in me.loops: l.data[q.index].uv = uv[q.vertex_index][:2]; g.data[q.index].uv = uv[q.vertex_index][2:]
+    from lib import _finish; _finish(obj('trunk', me), M['trunk'], 'static', 0, None, 70)
 
 
 SKY = (-15.35, 0, 1.6)
@@ -357,10 +367,11 @@ def shell(name, pic, a0, a1, e0, e1, r, key, n=40, m=24):
 
 
 def valley(r=66.0):
-    """The island outside, all the way round from one side of the hut to the other, and the sunrise that goes over the top of it. Past the ends of the picture it's simply turned round."""
-    P = [_slice(f'{G}/dino_sky.jpg', f'dino_vista{i}', *a, 2048) for i, a in enumerate(((64, 141.333, -52, 60), (141.333, 218.667, -52, 60), (218.667, 296, -52, 60)))]
-    for i, a in enumerate(((64, 141.333), (141.333, 218.667), (218.667, 296))): shell(f'sky_{i}', P[i], *a, -52, 60, r, f'divista{i}')
-    for i, (src, a, b) in enumerate((((64, 94), 34, 64), ((266, 296), 296, 326))): shell(f'sky_s{i}', _slice(f'{G}/dino_sky.jpg', f'dino_side{i}', *src, -52, 60, 512, mirror=True), a, b, -52, 60, r, f'diside{i}', 12)
+    """The island outside, all the way round, and the sunrise that goes over the top of it. The side behind the hut is a smaller picture of the same place."""
+    E = (-52, 60); P = [_slice(f'{G}/dino_sky.jpg', f'dino_vista{i}', *a, 2048) for i, a in enumerate(((64, 141.333, *E), (141.333, 218.667, *E), (218.667, 296, *E)))]
+    for i, a in enumerate(((64, 141.333), (141.333, 218.667), (218.667, 296))): shell(f'sky_{i}', P[i], *a, *E, r, f'divista{i}')
+    for i, a in enumerate(((0, 64), (-64, 0))): shell(f'sky_s{i}', _slice(f'{G}/dino_east.jpg', f'dino_side{i}', *a, *E, 1024, A=(-64, 64)), *a, *E, r, f'diside{i}', 30)
+    hid = 'look' in sys.argv[0] and not os.environ.get('SUN'); s = shell('sunrise_e', _slice(f'{G}/dino_sune.jpg', 'dino_sunrise_e', -64, 64, *E, 1024, A=(-64, 64)), -64, 64, *E, r - 1.5, 'disunrise_e', 34); s.hide_render = hid
     s = shell('sunrise', _slice(f'{G}/dino_sun.jpg', 'dino_sunrise', 64, 296, -52, 60, 2048), 64, 296, -52, 60, r - 1.5, 'disunrise', 60); s.hide_render = 'look' in sys.argv[0] and not os.environ.get('SUN')
     from PIL import Image
     c = tuple(int(q) for q in np.asarray(Image.open(f'{G}/dino_sky.jpg').convert('RGB').resize((64, 32)))[0].mean(0)); return c

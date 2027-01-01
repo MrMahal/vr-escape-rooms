@@ -174,7 +174,23 @@ def rug():
     hatpic(d, W / 2, H / 2 + 20, 104); a = np.asarray(im.filter(ImageFilter.GaussianBlur(1)), 'f4') / 255; y, x = np.mgrid[0:H, 0:W]; rgb(a * (.86 + .14 * ((x // 3 + y // 3) % 2))[..., None] * (.86 + .28 * cloudy(W, H, (240, 60, 14), 9))[..., None]).save(f'{G}/thea_rug.jpg', quality=93)
 
 
+def notes():
+    """An open book of music for the stands in the orchestra: two pages of it, all the same tune."""
+    W, H = 1024, 704; im = Image.new('RGB', (W, H), (246, 238, 218)); d = ImageDraw.Draw(im); R = random.Random(8); k = (34, 26, 30)
+    for px in (0, W // 2):
+        d.text((px + W // 4, 52), 'THE VANISHING WALTZ' if not px else 'AND BACK AGAIN', font=font('Cinzel', 27), fill=(150, 30, 40), anchor='mm')
+        for s in range(5):
+            y = 112 + s * 114; x0, x1 = px + 44, px + W // 2 - 44
+            for l in range(5): d.line((x0, y + l * 13, x1, y + l * 13), fill=(96, 84, 84), width=2)
+            for x in (x0, (x0 + x1) // 2, x1): d.line((x, y, x, y + 52), fill=k, width=3)
+            d.arc((x0 + 8, y - 8, x0 + 32, y + 34), 90, 400, fill=k, width=4); d.line((x0 + 21, y - 14, x0 + 21, y + 64), fill=k, width=3); last = 3
+            for i in range(11):
+                x = x0 + 62 + i * 33; last = max(0, min(8, last + R.choice((-2, -1, -1, 0, 1, 1, 2)))); ny = y + 52 - last * 6.5; d.ellipse((x - 8, ny - 6, x + 8, ny + 6), fill=k); up = last < 4; d.line((x + (7 if up else -7), ny, x + (7 if up else -7), ny + (-38 if up else 38)), fill=k, width=3)
+                if i % 3 == 1: yy = ny + (-38 if up else 38); d.line((x + (7 if up else -7), yy, x + (20 if up else 6), yy + (14 if up else -14)), fill=k, width=5)
+    sh = np.asarray(im, 'f4'); x = np.abs(np.arange(W) - W / 2); sh *= (1 - .38 * np.exp(-(x / 26) ** 2))[None, :, None]; Image.fromarray(sh.clip(0, 255).astype('u1')).save(f'{G}/thea_notes.jpg', quality=93)
+
+
 def make():
-    for f, n in ((posters, 'posters'), (cards, 'cards'), (paper, 'paper'), (stars, 'stars'), (scene, 'scene'), (front, 'front'), (dome, 'dome'), (rug, 'rug')):
+    for f, n in ((posters, 'posters'), (cards, 'cards'), (paper, 'paper'), (stars, 'stars'), (scene, 'scene'), (front, 'front'), (dome, 'dome'), (rug, 'rug'), (notes, 'notes')):
         if not os.path.exists(f'{G}/thea_{n}.jpg'): f()
 if __name__ == '__main__': make()

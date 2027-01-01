@@ -1,11 +1,12 @@
 """The valley below the treetop lodge on Dinosaur Island, painted from 3D models: first light with mist lying in it, the sunlight that gets added when the sun comes up, and the wet jungle outside the windows.
 
-    python dinosky.py dawn|sun|jungle [pixels per degree] [samples]
+    python dinosky.py dawn|sun|jungle|east|sune [pixels per degree] [samples]
+east and sune are the same two skies for the side behind the hut.
 Angles go anticlockwise from +x (east), so 180 is due west. Makes gen/dino_sky.jpg, gen/dino_sun.jpg and gen/dino_jungle.jpg."""
 import sys
 PART = sys.argv.pop(1) if len(sys.argv) > 1 else 'dawn'
 from santasky import *
-A0, A1, E0, E1 = {'jungle': (-80, 80, -40, 62)}.get(PART, (64, 296, -52, 60)); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 4; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 12; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); SUNUP = PART == 'sun'; SUN = (186, 7.5); LOW = -17.0 if PART != 'jungle' else -1.3; R = random.Random(8)
+A0, A1, E0, E1 = {'jungle': (-80, 80, -40, 62), 'east': (-64, 64, -52, 60), 'sune': (-64, 64, -52, 60)}.get(PART, (64, 296, -52, 60)); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 4; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 12; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); SUNUP = PART in ('sun', 'sune'); BACK = PART in ('east', 'sune'); SUN = (186, 7.5); LOW = -17.0 if PART != 'jungle' else -1.3; R = random.Random(8)
 SD = Vector((math.cos(rad(SUN[0])) * math.cos(rad(SUN[1])), math.sin(rad(SUN[0])) * math.cos(rad(SUN[1])), math.sin(rad(SUN[1]))))
 
 
@@ -189,6 +190,16 @@ def forest():
         if m is None: m = lump(77).copy(); m.materials.append(solid('rock', (.55, .55, .50), 'mossy_rock_diff.jpg', 2.5, var=.2)); q = bpy.data.objects.new('rock', m); bpy.context.collection.objects.link(q); q.location = (0, 0, -60)
         s = R.uniform(.5, 2.0); put(m, x, y, spot(x, y), (s * 1.3, s, s * .7))
 
+    if BACK:      # the same wood carries on round behind the hut. It comes last, so that everything in the big picture stays where it was
+        for i in range(1900):
+            a, d = R.uniform(-48, 48), 24 + 330 * R.random() ** 1.25; x, y = d * math.cos(rad(a)), d * math.sin(rad(a)); q = R.random(); k = 'monkey' if q < .035 and d > 46 else 'palm' if q < .24 else 'fern' if q < (.72 if d < 150 else .46) else 'broad'; z = spot(x, y)
+            if z > LOW + 30 and R.random() < .2: continue
+            put(R.choice(K[k]), x, y, z - .15, R.uniform(.75, 1.25) * (1.0 if k != 'fern' else R.uniform(.9, 1.5)))
+        for i in range(7400):
+            a, d = R.uniform(-40, 40), 210 + 1300 * R.random() ** 1.5; x, y = d * math.cos(rad(a)), d * math.sin(rad(a))
+            if abs(spot(x + 4 * math.cos(rad(a)), y + 4 * math.sin(rad(a))) - spot(x, y)) > 7: continue
+            s = R.uniform(3.6, 7.6) * (1 + d / 1400); put(R.choice(lum), x, y, spot(x, y) + s * .62, (s, s, s * R.uniform(.9, 1.3)))
+
 
 def undergrowth():
     """Just outside the windows: a wet path of moss, big wet leaves close to, trunks and mist behind."""
@@ -210,7 +221,7 @@ def sky(xx, yy, sunup):
     else:
         stops = [(-60, (.50, .60, .62)), (0, (.70, .70, .68)), (6, (.66, .71, .72)), (14, (.53, .67, .73)), (28, (.36, .55, .67)), (45, (.235, .420, .580)), (70, (.155, .300, .480))]
         for c in range(3): a[..., c] = np.interp(yy, [s[0] for s in stops], [s[1][c] for s in stops])
-        a += (np.exp(-((xx - SUN[0]) / 62) ** 2) * np.exp(-((yy - 2) / 13) ** 2))[..., None] * np.array((.28, .10, .02))
+        a += (np.exp(-(((xx - SUN[0] + 180) % 360 - 180) / 62) ** 2) * np.exp(-((yy - 2) / 13) ** 2))[..., None] * np.array((.28, .10, .02))
     for seed, fx, fy, cut, amt, lo, top in ((3, .5, 1.5, .52, .85, 3, 44), (11, .9, 3.0, .56, .7, 14, 75)):
         c, s_ = math.cos(.9 + seed), math.sin(.9 + seed); n = fbm((U * c - V_ * s_) * fx + 30, (U * s_ + V_ * c) * fy + 30, seed); d = np.clip((n - cut) * 6, 0, 1) * np.clip((yy - lo) / 7, 0, 1) * np.clip((top - yy) / 20, 0, 1); d = (d * d * (3 - 2 * d) * amt)[..., None]; thick = np.clip((n - cut) * 4.5, 0, 1)
         if sunup: a = a * (1 - d * .5) + d * (np.clip(1 - thick, 0, 1) * (.10 + .75 * near))[..., None] * np.array((1, .56, .26))
@@ -222,7 +233,7 @@ def light():
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; nt = w.node_tree; b = nt.nodes['Background']
     if SUNUP:
         b.inputs[1].default_value = 0; s = bpy.data.lights.new('sun', 'SUN'); s.energy = 3.4; s.color = (1, .60, .28); s.angle = rad(1.2); so = bpy.data.objects.new('sun', s); bpy.context.collection.objects.link(so); so.rotation_euler = SD.to_track_quat('Z', 'Y').to_euler(); return
-    h, w_ = 256, 512; xx = (180 - (np.arange(w_) + .5) / w_ * 360)[None, :].repeat(h, 0); yy = (90 - (np.arange(h) + .5) / h * 180)[:, None].repeat(w_, 1); a = sky(xx % 360, yy, False); a = np.where(yy[..., None] < 0, a * .25, a); im = bpy.data.images.new('env', w_, h, float_buffer=True); px = np.ones((h, w_, 4), 'f4'); px[..., :3] = (a ** 2.2)[::-1]; im.pixels.foreach_set(px.ravel()); im.update(); t = nt.nodes.new('ShaderNodeTexEnvironment'); t.image = im; nt.links.new(t.outputs[0], b.inputs[0]); b.inputs[1].default_value = 1.25 if PART == 'dawn' else 4.2
+    h, w_ = 256, 512; xx = (180 - (np.arange(w_) + .5) / w_ * 360)[None, :].repeat(h, 0); yy = (90 - (np.arange(h) + .5) / h * 180)[:, None].repeat(w_, 1); a = sky(xx % 360, yy, False); a = np.where(yy[..., None] < 0, a * .25, a); im = bpy.data.images.new('env', w_, h, float_buffer=True); px = np.ones((h, w_, 4), 'f4'); px[..., :3] = (a ** 2.2)[::-1]; im.pixels.foreach_set(px.ravel()); im.update(); t = nt.nodes.new('ShaderNodeTexEnvironment'); t.image = im; nt.links.new(t.outputs[0], b.inputs[0]); b.inputs[1].default_value = 1.25 if PART in ('dawn', 'east') else 4.2
 
 
 def shoot(path):
@@ -232,4 +243,4 @@ def shoot(path):
 
 if __name__ == '__main__':
     print(PART, W, H, flush=True); bpy.ops.wm.read_factory_settings(use_empty=True); undergrowth() if PART == 'jungle' else valley(); light(); print('built', len(bpy.data.objects), flush=True); p = f'{G}/_dino_{PART}.png'; shoot(p); L = np.asarray(Image.open(p).convert('RGBA'), 'f4') / 255; al = L[..., 3:]; out = heaven_() * (1 - al) + L[..., :3] * al
-    Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(f'{G}/dino_{dict(dawn="sky", sun="sun", jungle="jungle")[PART]}.jpg', quality=95); print(PART, 'done', flush=True)
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(f'{G}/dino_{dict(dawn="sky", sun="sun", jungle="jungle", east="east", sune="sune")[PART]}.jpg', quality=95); print(PART, 'done', flush=True)
