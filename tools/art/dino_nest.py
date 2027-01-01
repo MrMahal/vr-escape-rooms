@@ -7,11 +7,11 @@ XD, YD = X0 - .22, W + .16; slab(XD, X1, -YD, YD, 0, M['plank']); [box('de', (X1
 through(X1, XE, LH, LT, M, -1, 'plank')
 # east: the side of the hut, all the way up into the roof
 canewall('x', X1, -W - .16, W + .16, EAVE - .02, M, -1, [(-LH, LH, -1, LT)]); HO = W + .55; zr = lambda y: EAVE + (RIDGE - EAVE) * (1 - abs(y) / HO)
-g = bpy.data.meshes.new('gable'); g.from_pydata([(X1, y, z) for y, z in ((-W - .16, EAVE - .02), (W + .16, EAVE - .02), (W + .16, zr(W + .16)), (0, RIDGE), (-W - .16, zr(W + .16)))], [], [(0, 1, 2, 3, 4)][::1]); go = obj('gable', g); bm = bmesh.new(); bm.from_mesh(g); bm.faces.ensure_lookup_table(); (bm.faces[0].normal.x > 0 or True) and [f.normal_flip() for f in bm.faces if f.normal.x > 0]; bm.to_mesh(g); bm.free(); from lib import _finish; _finish(go, M['bamboo'], 'static', 0, 'box')
+g = bpy.data.meshes.new('gable'); g.from_pydata([(X1, y, z) for y, z in ((-W - .16, EAVE - .02), (W + .16, EAVE - .02), (W + .16, zr(W + .16) + .06), (0, RIDGE + .06), (-W - .16, zr(W + .16) + .06))], [], [(0, 1, 2, 3, 4)][::1]); go = obj('gable', g); bm = bmesh.new(); bm.from_mesh(g); bm.faces.ensure_lookup_table(); (bm.faces[0].normal.x > 0 or True) and [f.normal_flip() for f in bm.faces if f.normal.x > 0]; bm.to_mesh(g); bm.free(); from lib import _finish; _finish(go, M['bamboo'], 'static', 0, 'box')
 for s in (-1, 1): cane(X1 - .085, s * (LH + .085), 0, LT + .24, .080, M, 'gp', ph=.6); lash(X1 - .085, s * (LH + .085), LT + .11, .080, M, n=5)
 log('gt', (X1 - .085, -LH - .40, LT + .11), (X1 - .085, LH + .40, LT + .11), .085, M['cane'], 18)
 # the roof, and the trunks it's tied to
-thatchroof(X0 - .75, X1 - .004, W, EAVE, RIDGE, M, .55); PX = (X1 - .11, CX - .05, X0 - .02)
+thatchroof(X0 - .75, X1 + .020, W, EAVE, RIDGE, M, .55); PX = (X1 - .11, CX - .05, X0 - .02)
 for x in PX:
     for s in (-1, 1): cane(x, s * (W + .02), -.10, EAVE + .18, .085, M, 'pp', seg=18, ph=x + s); lash(x, s * (W + .02), EAVE + .10, .085, M, n=5)
     log('tb', (x, -W - .05, EAVE + .11), (x, W + .05, EAVE + .11), .075, M['cane'], 16)
@@ -48,7 +48,7 @@ for x, y, w, d in ((-13.55, 2.28, 1.24, 1.02), (-13.60, -2.28, 1.34, 1.02), (-16
         log('tl', (x + a * (w / 2 - .08), y - d / 2 + .09, .24), (x + a * (w / 2 - .08), y + d / 2 - .09, .24), .028, M['cane'])
     box('tt', (w, d, .05), (x, y, TH - .025), M['wood'], bevel=.010)
 empty('paddock', (-13.55, 2.28, TH + .0005)); empty('planks', (-13.60, -2.28, TH + .0005), (0, 0, 180)); empty('ferns', (-16.35, -2.28, TH + .0005), (0, 0, 180))
-empty('steps', (X1 - .100, 2.02, 1.62), (0, 0, -90)); empty('guide', (-16.55, 2.20, 0), (0, 0, -118)); notice('x', X1 - .05, -1.98, 1.72, 4, M, -1, .84)
+empty('steps', (X1 - .100, 2.02, 1.62), (0, 0, -90)); empty('guide', (-16.55, 2.20, 0), (0, 0, -118)); notice('x', X1 - .094, -1.98, 1.72, 4, M, -1, .84)
 # bits and pieces
 crate(-15.20, 2.62, .50, .46, .40, M, 4); sackful(-17.55, 2.50, 30, M, .95); bucket(-14.72 if 0 else -12.36, 2.62, 0, M, 'teal', .95); bucket(-15.02, -2.70, 0, M, 'yellow', .9); crate(-12.40, -2.62, .50, .46, .40, M, 92) if 0 else None
 lantern(CX + .02 if 0 else -13.5, 0, 2.30, M, EAVE + .10 - 2.36 if 0 else .36, 1.1, 30); [lantern(x, s * 1.55, 2.28, M, EAVE + .11 - 2.34, 1.0, 16) for x in (PX[1], PX[2] + 0) for s in (-1, 1)]

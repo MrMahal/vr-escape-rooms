@@ -11,7 +11,7 @@ import { buildNest } from './dino/nest.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Dino extends Theme {
-  static id = 'dino'; static lines = LINES; static voice = 'Mabel'; static title = 'Dinosaur Island'; static guide = 'Mabel, the giant tortoise'; static guideName = 'the tortoise'; static endsAfter = 54; static when = { sky: 1, herd: 6, stir: 14, crack: 17, out: 24, look: 35, mum: 39, thanks: 48 };
+  static id = 'dino'; static lines = LINES; static voice = 'Mabel'; static title = 'Dinosaur Island'; static guide = 'Mabel, the giant tortoise'; static guideName = 'the tortoise'; static endsAfter = 51; static when = { sky: .5, herd: 3.2, stir: 12, crack: 13.4, out: 20.6, look: 29.4, mum: 32, thanks: 42.8 };
   static blurb = "Fernhollow Island, an hour before the sun comes up. There's been a storm, and everybody who looks after the dinosaurs is stuck on the mainland. That would be fine, only the last egg of the season has picked tonight to hatch. It's up in a nest at the top of the trees, and its mother is lost in the forest. Mabel will help. She's a giant tortoise, she's a hundred and eighty one, and she says there's no need to rush.";
   async load(progress) {
     const names = ['dino_hall', 'dino_lab', 'dino_nest'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
