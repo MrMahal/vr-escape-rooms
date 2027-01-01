@@ -11,4 +11,5 @@ export const ROOMS = [
   { id: 'giant', short: 'You are the size of a thumb', title: "The Giant's Kitchen", sub: 'Biscuits as big as doors, and a ladybird who knows the way to the cake.', load: () => import('./giant.js') },
   { id: 'apartment', short: 'Champagne, and a sausage dog', title: 'Luxury Apartment', sub: 'New Year on the fortieth floor, and a sausage dog who has been told not to help.', load: () => import('./apartment.js') },
   { id: 'samurai', short: 'Tea at the top of the tower', title: 'The Samurai Castle', sub: 'Blossom, gold screens, and a paper crane who used to be a letter.', load: () => import('./samurai.js') },
+  { id: 'airship', short: 'A festival above the clouds', title: 'The Sky Airship', sub: 'A festival above the clouds, and a hedgehog in flying goggles.', load: () => import('./airship.js') },
 ];
