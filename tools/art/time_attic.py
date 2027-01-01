@@ -1,0 +1,36 @@
+"""Time Machine, section 1: Professor Quill's attic, 1899. Rain on the skylights, seven posters for seven ages, every clock stopped at four, and a round door that's one big clock face."""
+from chrono import *
+random.seed(221); reset(); X0, X1, W, H = -3.5, 3.5, W1, H1; M = mats(); wood, gold, oak, cop = M['wood'], M['gold'], M['oak'], M['copper']
+slab(X0, X1, -W, W, 0, M['floor']); slopes(X0, X1, M, (((-2.35, -.55), (.75, 2.55)), ((.75, 2.55),))); trusses((-2.80, 0.15, 2.98), M)
+for s in (-1, 1): wall('y', s * W, X0, X1, 0, KNEE, M['paper'], face=-s); panelling('y', s * W, X0, X1, -s, wood, .98); box('kn', (X1 - X0, .11, .12), (0, s * (W - .055), KNEE - .010), M['beam'], bevel=.012); box('rg', (X1 - X0, .11, .10), (0, s * (RIDGE - .02), H - .050), M['beam'], bevel=.012)
+gable(X0, 1, M); gable(X1, -1, M, hole=False); panelling('x', X0, -W, W, 1, wood, .98, gaps=((-DR - .105, DR + .105),)); panelling('x', X1, -W, W, -1, wood, .98)
+fanway(M); slices(X0 - .062, M)
+# ---- north: seven ages, seven shelves
+for i in range(7):
+    x = -2.70 + .90 * i; framed('y', W, x, 1.705, .580, .580 * 960 / 704, 'ages', M, -1, uv=AGE(i)); box('sh', (.66, .230, .030), (x, W - .115, 1.140), wood, bevel=.006, grain=False); box('se', (.66, .012, .034), (x, W - .232, 1.140), gold, bevel=.003, grain=False); empty('age_' + 'abcdefg'[i], (x, W - .125, 1.1555)); [tube('sb', [(x + q * .24, W - .02, 1.00), (x + q * .24, W - .10, 1.02), (x + q * .24, W - .19, 1.125)], .0085, gold, seg=2) for q in (-1, 1)]
+# ---- south: two boards, and a gaslight between
+empty('calendar', (1.62, -W + .0250, 1.515), (0, 0, 180)); empty('tubes', (-1.18, -W + .0250, 1.515), (0, 0, 180)); dial('y', -W, .245, 1.66, .165, 1, M, 1, 'copper'); dial('y', -W, .245, 1.24, .115, 6, M, 1); dial('y', -W, 2.66, 1.75, .125, 4, M, 1); dial('y', -W, 2.66, 1.34, .105, 3, M, 1, 'copper')
+# ---- east: a chalkboard, and a bench with everything on it
+box('cb', (.030, 2.14, 1.26), (X1 - .016, .10, 1.86), oak, bevel=.008, grain=False); plane('ch', 2.0, 1.125, (X1 - .0325, .10, 1.86), M['chalk'], rot=(0, 0, -90)); box('cl', (.070, 2.02, .022), (X1 - .050, .10, 1.232), oak, bevel=.006, grain=False); [cyl('ck', .0065, .055 + .01 * i, (X1 - .060, -.35 + .17 * i, 1.2500), M['white' if i % 3 else 'red'], seg=8, rot=(90, 0, 14 * i)) for i in range(5)]; box('cd', (.050, .13, .035), (X1 - .052, .78, 1.262), wood, bevel=.006, rot=(0, 0, 4), grain=False)
+TX, TY, TT = X1 - .42, .10, .84; table(TX, TY, 2.60, .68, TT, M, 'oak', rot=90, leg=.036); z = TT
+tesla(TX + .06, TY + 1.00, z, M, .86); teapot(TX - .12, TY + .40, z, M, 160, 'cream', 1.15); cup(TX - .17, TY + .14, z, M); cup(TX + .03, TY + .22, z, M, 'teal'); box('sk', (.20, .28, .006), (TX - .02, TY - .28, z + .003), M['white'], bevel=0, rot=(0, 0, 8), grain=False); box('bk', (.17, .24, .045), (TX + .12, TY - .36, z + .0225), M['red'], bevel=.006, rot=(0, 0, -14), grain=False); box('bk', (.15, .22, .035), (TX + .12, TY - .36, z + .0630), M['petrol'], bevel=.006, rot=(0, 0, 9), grain=False)
+for (gx, gy, n, mm, c, sp, tl) in ((.02, -.86, 18, .0155, 'gold', 5, 0), (-.16, -.66, 11, .0155, 'copper', 4, 0), (.14, -.62, 9, .012, 'steel', 0, 0), (-.20, -1.02, 8, .012, 'gold', 0, 0)): o = gear('tg', n, mm, .016, (TX + gx, TY + gy, z + .0082 + (.0165 if (gx, gy) == (-.16, -.66) else 0)), M[c], 'static', spokes=sp, bore=.008)
+gaslamp(TX + .10, TY - .06, z, M, 'glow', .8) if False else None; lathe('lb', [(0, 0), (.070, 0), (.074, .010), (.050, .020), (.014, .034), (.012, .24), (0, .24)], (TX + .18, TY + .02, z), gold, seg=26); lathe('ls', [(.050, .300), (.150, .205), (.154, .205), (.056, .306), (.050, .300)], (TX + .18, TY + .02, z), M['teal'], seg=32); sphere('lg', .036, (TX + .18, TY + .02, z + .245), M['glow'], seg=16); lamp('POINT', (TX + .18, TY + .02, z + .19), (1, .78, .48), 5, .05)
+# clocks all over the rest of the wall, and a tall one in the corner
+for y, zz, r, k, c in ((-1.38, 2.02, .175, 0, 'gold'), (-1.34, 1.52, .135, 3, 'copper'), (-1.72, 1.74, .115, 2, 'gold'), (1.62, 2.10, .16, 2, 'gold'), (1.52, 1.62, .145, 5, 'copper'), (1.93, 1.72, .125, 0, 'gold'), (2.24, 1.98, .10, 3, 'copper'), (2.30, 1.52, .15, 1, 'gold'), (.72, 2.74, .15, 4, 'gold'), (-.28, 2.78, .17, 5, 'copper'), (.24, 2.68, .09, 3, 'gold'), (-.92, 2.70, .13, 2, 'gold')): dial('x', X1, y, zz, r, k, M, -1, c)
+longcase(3.26, -2.26, -90, M); crate(3.10, 2.30, .62, 6, M); crate(3.13, 2.33, .42, -14, M, .635); cyl('gs', .11, .025, (3.12, 2.32, 1.083), wood, seg=26, bevel=.005); torus(.145, .006, (3.12, 2.32, 1.270), gold, (90, 0, 30), 36, 6); sphere('gb', .130, (3.12, 2.32, 1.270), M['petrol'], seg=28); cyl('gp', .010, .060, (3.12, 2.32, 1.115), gold, seg=10)
+# ---- west: blueprints, the list of jobs, and pipes running into the door
+framed('x', X0, -2.06, 1.74, .86, .86 * 720 / 1024, 'blue', M, 1, uv=BLUE(0)); framed('x', X0, -2.06, 1.30, .36, .36 * 720 / 1024, 'blue', M, 1, uv=BLUE(3)) if False else None; empty('steps', (X0 + .0250, 2.06, 1.62), (0, 0, 90)); framed('x', X0, 0, 2.77, .74, .74 * 720 / 1024, 'blue', M, 1, uv=BLUE(2)) if False else None
+for (y, zz, n, mm, c, ph) in ((-.98, 2.58, 22, .030, 'gold', 0), (-.46, 2.80, 13, .030, 'copper', .2), (1.02, 2.56, 20, .030, 'copper', .1), (.56, 2.82, 12, .030, 'gold', .35)): gear('wg', n, mm, .030, (X0 + .050 + (.0 if c == 'gold' else .0), y, zz), M[c], 'static', rot=(90, 0, 90), spokes=5, bore=.02, phase=ph); cyl('wa', .030, .09, (X0 + .045, y, zz), M['steel'], seg=18, rot=(0, 90, 0), bevel=.004)
+for s in (-1, 1): pipe([(X0 + .07, s * 1.335, .62), (X0 + .07, s * 2.70, .62), (X0 + .07 + .0, s * 2.70, 2.06), (2.9, s * 2.70, 2.06)], .024, M); pipe([(X0 + .13, s * 1.315, .78), (X0 + .13, s * 2.645, .78), (X0 + .13, s * 2.645, 1.995), (-2.95, s * 2.645, 1.995), (-2.95, s * 2.76, 1.995)], .015, M, 'gold')
+# ---- where the Visitor stands, the rug and the light
+crate(-2.72, -1.98, .66, 24, M, 0, .62); empty('guide', (-2.72, -1.98, .635), (0, 0, 62)); R = random.Random(2)
+for i in range(46): a, r = R.uniform(0, 6.28), .20 + .09 * R.random(); x, y = -2.72 + r * math.cos(a), -1.98 + r * math.sin(a); b = a + math.pi / 2 + R.uniform(-.5, .5); l = R.uniform(.05, .10); tube('sw', [(x - l * math.cos(b), y - l * math.sin(b), .641 + .012 * R.random()), (x, y, .654 + .020 * R.random()), (x + l * math.cos(b), y + l * math.sin(b), .641 + .012 * R.random())], .0026, M['straw'], seg=0)
+v, uv = [(-.35, 0, .0045)], [(.5, .5)]; n = 64; RR = 1.42
+for i in range(n): a = 2 * math.pi * i / n; v.append((-.35 + RR * math.cos(a), RR * math.sin(a), .0045)); uv.append((.5 + .492 * math.sin(a), .5 + .492 * math.cos(a) * -1))
+o = sheet('rug', v, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], uv, M['rug']); empty('spawn', (2.05, -.25, 0), (0, 0, 90)); armillary(-.35, 0, 2.42, M)
+trunk((1.25, 2.47, 0), (.86, .48, .44), 0, M); trunk((1.28, 2.48, .44), (.60, .40, .28), 5, M, mat='petrol'); umb = None
+bracket('x', X0, -1.52, 2.02, 1, M, power=4) if False else None
+for x, y in ((-2.1, 0), (1.9, 0)): opal(x, y, H, M, .10, 13, .16, (1, .78, .50))
+lamp('AREA', (-.3, 0, 2.95), (1, .86, .66), 26, 2.4, (0, 0, 0), 1.8); lamp('AREA', (-.2, 1.1, 2.65), (1, .84, .62), 16, 4.6, (38, 0, 0), .3); lamp('AREA', (.3, -1.1, 2.65), (1, .84, .62), 14, 4.0, (-38, 0, 0), .3); lamp('POINT', (-3.30, 0, 2.15), (1, .74, .44), 1.2, .08)
+finish_room('time_attic', 2048, 192)

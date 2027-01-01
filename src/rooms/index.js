@@ -17,4 +17,5 @@ export const ROOMS = [
   { id: 'atlantis', short: 'A sleeping city, and a crab', title: 'The Lost City of Atlantis', sub: 'A city under glass, and a hermit crab who lives in a helmet.', load: () => import('./atlantis.js') },
   { id: 'santa', short: 'Toys, snow and a robin', title: "Santa's Workshop", sub: "It's Christmas Eve, everyone's asleep, and a robin has lost the list.", load: () => import('./santa.js') },
   { id: 'candy', short: 'Chocolate, and a stripy bee', title: 'The Sweet Factory', sub: 'The chocolate stopped thirty years ago, and a stripy bee wants it back.', load: () => import('./candy.js') },
+  { id: 'sleuth', short: 'A city with no lights, and a badger', title: 'The Victorian Detective', sub: 'Every lamp in London has gone out, and a badger would like a word.', load: () => import('./sleuth.js') },
 ];

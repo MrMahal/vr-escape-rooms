@@ -3,7 +3,7 @@ import { canvasTex } from '../../core/ui.js';
 import { still, settle, mat, hoverable, fuse, cyl, box } from '../../core/props.js';
 import { lit, cin, tap } from '../train/kit.js';
 import { blend, shiny } from '../candy/kit.js';
-export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM } from '../train/kit.js'; export { say, range, big, and } from '../pharaoh/kit.js'; export { ease } from '../giant/kit.js'; export { still, settle, mat, hoverable, fuse, cyl, box, blend, shiny }; export { crowd } from '../atlantis/kit.js'; export { glowTex, portrait } from '../sleuth/kit.js';
+export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM } from '../train/kit.js'; export { say, range, big, and } from '../pharaoh/kit.js'; export { ease } from '../../core/theme.js'; export { still, settle, mat, hoverable, fuse, cyl, box, blend, shiny }; export { crowd } from '../atlantis/kit.js'; export { glowTex, portrait } from '../sleuth/kit.js';
 export const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
 export const PLUM = '#3c1230', NIGHT = '#151b45', RED = '#a3202e', TEAL = '#125257', CREAM = '#fdf1d8', INK = '#2a161c', GOLD = '#f5c869', LIME = '#b9f39c', BAD = '#ff9c86', PAPER = '#f6e6c2', SKY = '#a9d8ff';
 export const gold = () => mat(0xe0a548, .26, 1), wood = () => mat(0x46201a, .42), velvet = () => mat(0x7a0f1e, .9);
