@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { canvasTex, lit, cin, plate, mat, box, settle, arrow, blend, shiny } from '../theatre/kit.js';
+import { canvasTex, lit, cin, plate as _plate, mat, box, settle, arrow, blend, shiny } from '../theatre/kit.js';
 import { sign as _sign, tray as _tray } from '../theatre/kit.js';
-export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM, say, range, big, and, ease, still, settle, mat, hoverable, fuse, cyl, box, blend, shiny, crowd, glowTex, ORD, arrow, star, quads, plate } from '../theatre/kit.js';
+export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM, say, range, big, and, ease, still, settle, mat, hoverable, fuse, cyl, box, blend, shiny, crowd, glowTex, ORD, arrow, star, quads } from '../theatre/kit.js';
 export const BLUE = '#12406f', DEEP = '#0a2a4d', PALE = '#dcecff', INK = '#1a1420', BRASS = '#f0c878', COPPER = '#e08a58', MINT = '#a6f2dc', CREAM = '#fdf1d8', BAD = '#ff9c86', LIME = '#b9f39c', BLACK = '#14161c', NIGHT = '#10224a', ROSE = '#ffb3c8', RED = '#9c2f26', TEAL = '#125257';
+/** A button with words on it. `away` takes it off the board once the puzzle's finished, so nothing's left that does nothing. */
+export const plate = (T, parent, ...a) => { const n = parent.children.length, t = _plate(T, parent, ...a); t.worn = parent.children.slice(n); t.worn.forEach(o => { o.userData.still = false; }); return t; };
+export const away = t => { t.enabled = false; (t.worn ?? []).forEach(o => { o.visible = false; }); };
 /** The three kinds of board: a blueprint, black enamel, and a sheet of glass from the far end of time. */
 export function board(c, w, h, { look = 'blue', edge = true } = {}) {
   const k = Math.min(w, h), m = Math.max(12, Math.min(30, k * .024));

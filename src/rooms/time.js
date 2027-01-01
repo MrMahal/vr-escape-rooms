@@ -8,17 +8,17 @@ import { LINES } from './time/script.js';
 import { buildAttic } from './time/attic.js';
 import { buildCabin } from './time/cabin.js';
 import { buildGarden } from './time/garden.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), D = 1.02, RD = 1.19; const door = x => [-60, -30, 0, 30, 60, 90, 120, 150, 180, 210, 240].map(a => a * Math.PI / 180).map(a => V(x, Math.max(0, D + RD * 1.05 * Math.sin(a)), RD * 1.05 * Math.cos(a)));
+const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];      // the doorways are round, and this is the square that just goes round them
 
 export default class TimeMachine extends Theme {
-  static id = 'time'; static lines = LINES; static voice = 'Mr Pemberton'; static title = 'The Time Machine'; static guide = 'Mr Pemberton'; static guideName = 'Mr Pemberton'; static endsAfter = 74; static when = { tick: 0, open: 9.5, flock: 30, glad: 35, walk: 47, stroll: 11 };
+  static id = 'time'; static lines = LINES; static voice = 'Mr Pemberton'; static title = 'The Time Machine'; static guide = 'Mr Pemberton'; static guideName = 'Mr Pemberton'; static endsAfter = 77; static when = { tick: 0, open: 9.7, flock: 36.0, glad: 45.2, walk: 60.8, stroll: 11 };
   static blurb = "It's four o'clock in the afternoon, and it has been for some time. Professor Quill's machine has lost a tick, and everything in his attic has stopped with it. Get it going again, and it will take you as far as time goes, and one passenger all the way home. He's a dodo. He'd rather you didn't mention it.";
   async load(progress) {
     const names = ['time_attic', 'time_cabin', 'time_garden'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
     this.sections = names.map(n => new Section(this.game, n, { glowin: true })); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
     this.trim = 'tight'; this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(.2, 2.9, 0); B?.key.value.set(-7.7, 2.9, 0); C?.key.value.set(-14.6, 5.4, 0);
     this.lights = [new THREE.HemisphereLight(0xffead0, 0x4a3426, 1.25), new THREE.PointLight(0xffd29a, 8, 11, 1.5), new THREE.PointLight(0x9fc4ff, 4, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l)); this.tone = [[0xffead0, 0x4a3426, 0xffd29a, 0x9fc4ff], [0xe6ecff, 0x3a3c40, 0xffd8a0, 0x7fd8ff], [0xf0e4ff, 0x7a6a78, 0xffc8b0, 0xa8d8ff]];
-    this.lightAt = [[V(.2, 2.6, 0), V(0, 1.8, 2.0)], [V(-5.6, 2.6, .4), V(-7.85, 2.0, 0)], [V(-14.2, 3.6, 1.0), V(-17.4, 2.4, 0)]]; this.portals = [door(-3.85), door(-11.55)];
+    this.lightAt = [[V(.2, 2.6, 0), V(0, 1.8, 2.0)], [V(-5.6, 2.6, .4), V(-7.85, 2.0, 0)], [V(-14.2, 3.6, 1.0), V(-17.4, 2.4, 0)]]; this.portals = [door(-3.85, 1.20, 2.22), door(-11.55, 1.20, 2.22)];
     [buildAttic, buildCabin, buildGarden].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
     this.owls = this.sections.map((s, i) => { const o = hoverable(dodo(), true); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.6, .2), V(-6.0, 1.7, -.9), V(-14.7, 1.8, .2)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });

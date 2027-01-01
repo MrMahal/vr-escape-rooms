@@ -2,6 +2,7 @@
 
     python timesky.py far|east|beach [pixels per degree] [samples]
 Angles go anticlockwise from +x (east), so 180 is due west. East is the quieter side, behind the machine; it joins on at both ends of far. Makes gen/chr_vista.jpg, gen/chr_east.jpg and gen/chr_dawn.jpg."""
+import os
 import sys
 PART = sys.argv.pop(1) if len(sys.argv) > 1 else 'far'
 from santasky import *
@@ -95,7 +96,8 @@ def heavens(turn=0):
         k = np.clip(.5 + .5 * np.sin(q * bands + 1.1 * wave(p * 1.5 + 5, q * 9, 1, 5) + .6 * np.sin(q * bands * 2.3)) + .12 * wave(p * 5, q * 26, 1, 6), 0, 1)[..., None]; body = (np.array(cols[0]) * (1 - k) + np.array(cols[1]) * k) * (.10 + .95 * sun[..., None])
         def belt(front):
             nonlocal a
-            e = q / .30; d = np.hypot(p, e); al = np.clip((d - 1.28) * 14, 0, 1) * np.clip((2.30 - d) * 14, 0, 1) * (.66 + .22 * np.sin(d * 17 + 1) + .12 * np.sin(d * 41)) * (1 - .9 * np.exp(-((d - 1.86) / .035) ** 2)); al = np.clip(al, 0, .92) * (q < 0 if front else q >= 0); shade = np.where((~np.asarray(front)) & (np.abs(p + .25) < .72) & (rr < 2.4), .35, 1.0); a = a * (1 - al[..., None] * .86) + (al * shade)[..., None] * np.array(ring) * .95
+            e = q / .30; d = np.hypot(p, e); al = np.clip((d - 1.28) * 14, 0, 1) * np.clip((2.30 - d) * 14, 0, 1) * (.66 + .22 * np.sin(d * 17 + 1) + .12 * np.sin(d * 41)) * (1 - .9 * np.exp(-((d - 1.86) / .035) ** 2)); al = np.clip(al, 0, .92) * (q < 0 if front else q >= 0); shade = 1 - .56 * np.clip((1.0 - np.abs(p * .757 - e * .653)) * 7, 0, 1) * np.clip((p * .653 + e * .757) * 4, 0, 1);      # the world's own shadow, which falls behind it and away from the sun
+            a = a * (1 - al[..., None] * .86) + (al * shade)[..., None] * np.array(ring) * .95
         if ring: belt(False)
         a = a * (1 - disc[..., None]) + (body * .92 + np.array((.16, .10, .20)) * .30) * disc[..., None]; a += (np.exp(-np.maximum(rr - 1, 0) * 9) * (1 - disc) * .12)[..., None] * np.array(cols[1])
         if ring: belt(True)
@@ -162,7 +164,9 @@ def rig(path, samples):
 
 
 if __name__ == '__main__':
-    print(PART, W, H, flush=True); (far if FAR else beach)(); p = f'{G}/_chr_{PART}.png'; rig(p, SPP); L = np.asarray(Image.open(p).convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = heavens() if PART == 'far' else blue() if not FAR else (lambda k: heavens() * (1 - k) + heavens(360) * k)((lambda q: q * q * (3 - 2 * q))(np.clip((32 - np.linspace(A1, A0, W)) / 64, 0, 1))[None, :, None]); out = s * (1 - al) + L[..., :3] * al
+    print(PART, W, H, flush=True); p = f'{G}/_chr_{PART}.png'
+    if not os.environ.get('KEEP'): (far if FAR else beach)(); rig(p, SPP)      # KEEP=1 paints a new sky behind what's already been lit
+    L = np.asarray(Image.open(p).convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = heavens() if PART == 'far' else blue() if not FAR else (lambda k: heavens() * (1 - k) + heavens(360) * k)((lambda q: q * q * (3 - 2 * q))(np.clip((32 - np.linspace(A1, A0, W)) / 64, 0, 1))[None, :, None]); out = s * (1 - al) + L[..., :3] * al
     if FAR:      # lights have a little halo
         src = np.clip((L[..., :3] * al - .72) * 2.4, 0, 1) * (np.linspace(E1, E0, H)[:, None, None] < 30); im = Image.fromarray((src * 255).astype('uint8')); out = out + sum(k * np.asarray(im.filter(ImageFilter.GaussianBlur(r * PPD)), 'f4') / 255 for k, r in ((.20, .16), (.22, .6), (.20, 1.8)))
     Image.fromarray((np.clip(out, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')).save(f"{G}/chr_{'east' if EAST else 'vista' if FAR else 'dawn'}.jpg", quality=95); print(PART, 'done', flush=True)
