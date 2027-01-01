@@ -3,16 +3,16 @@ from atlantis import *; from atlantis import _finish
 random.seed(171); reset(); X0, X1, W, H = -3.5, 3.5, WH, SPRING; M = mats(); marble, gold, bronze = M['marble'], M['gold'], M['bronze']; AW_, AT = .86, 2.40; PX_ = -.40
 plane('flr', X1 - X0, 2 * W, (0, 0, 0), M['floor_hall'], rot=(-90, 0, 0))
 # ---- walls: marble, a sea-green dado, a mosaic frieze, columns
-WIN = [(-1.46, .60, 1.98), (1.79, .60, 2.02)]; holes = [(a - r - .10, a + r + .10, z - r - .10, z + r + .10) for a, r, z in WIN]; COLS = (-2.85, -.07, 2.75)
-wall('y', W, X0, X1, 0, H, marble, face=-1); wall('y', -W, X0, X1, 0, H, marble, holes, face=1); wall('x', X1, -W, W, 0, H, marble, face=-1); archwall(X0, 1, W, H, marble, AW_, AT, d=.12); vault(X0, X1, M); lunette(X0, 1, M); lunette(X1, -1, M)
+WIN = [(-1.46, .60, 1.98), (1.79, .60, 2.02)]; COLS = (-2.85, -.07, 2.75)
+wall('y', W, X0, X1, 0, H, marble, face=-1); extrude('wl', [(X0, 0), (X1, 0), (X1, H), (X0, H)], .02, (0, -W - .010, 0), marble, rot=(90, 0, 0), holes=[[(a + (r + .03) * math.cos(2 * math.pi * i / 48), z + (r + .03) * math.sin(2 * math.pi * i / 48)) for i in range(48)] for a, r, z in WIN], smooth=30); wall('x', X1, -W, W, 0, H, marble, face=-1); archwall(X0, 1, W, H, marble, AW_, AT, d=.12); vault(X0, X1, M); lunette(X0, 1, M); lunette(X1, -1, M)
 gapc = [(c - .22, c + .22) for c in COLS]
-for q in (-1, 1): dado('y', q * W, X0, X1, M, -q, gaps=gapc); border('y', q * W, X0, X1, H - .165, .24, M, -q, gaps=[(c - .17, c + .17) for c in COLS])
+for q in (-1, 1): dado('y', q * W, X0, X1, M, -q, gaps=gapc, cut=[(1.34 - .838, 1.34 + .838), (-1.46 - .888, -1.46 + .888)] if q > 0 else ()); border('y', q * W, X0, X1, H - .165, .24, M, -q, gaps=[(c - .17, c + .17) for c in COLS])
 dado('x', X0, -W + .05, W - .05, M, 1, gaps=[(-AW_ - .20, AW_ + .20)]); dado('x', X1, -W + .05, W - .05, M, -1, gaps=[(-1.16, 1.16)]); border('x', X1, -W + .03, W - .03, H - .165, .24, M, -1); border('x', X0, -W + .03, W - .03, H - .165, .24, M, 1)
 for q in (-1, 1):
     for c in COLS: column(c, q * (W - .135), H, M)
     box('cor', (X1 - X0, .10, .085), (0, q * (W - .05), H + .02), marble, bevel=.014, grain=False); box('cob', (X1 - X0, .030, .020), (0, q * (W - .100), H + .035), gold, bevel=.005, grain=False)
 for x, s in ((X0, 1), (X1, -1)): box('cor', (.10, 2 * W - .18, .085), (x + s * .05, 0, H + .0205), marble, bevel=.014, grain=False); fan('bigshell', (x + s * .012, 0, H + .10), 1.10, M['pearl'], (0, 0, 90 * s), 70, 11, .07, edge=gold, m=12); archtrim_ = None
-for a, r, z in WIN: seawindow('y', -W, a, z, r, M, 1)
+for a, r, z in WIN: seawindow('y', -W, a, z, r, M, 1, plate=False)
 # ---- the shell door. Nine ribs that hang from a hinge above the arch and fold away into the wall, half to each side
 archtrim(X0, 1, AW_, AT, marble, .17, .055); archtrim(X0, 1, AW_ + .17, AT + .17, gold, .022, .040); fan('key', (X0 + .050, 0, AT - .005), .22, gold, (0, 0, 90), 62, 9, .03, m=6)
 for q in (-1, 1): box('pl', (.085, .215, .24), (X0 + .0425, q * (AW_ + .088), .12), marble, bevel=.008, grain=False)
@@ -54,10 +54,10 @@ GX, GY = -2.10, -2.62; lathe('gp', [(.0, 0), (.25, 0), (.25, .05), (.20, .085), 
 jar(-3.20, -2.68, .74, M, 40); jar(3.14, 2.66, .62, M, 200); jar(-3.19, 2.68, .84, M, 300); jar(-3.16, 2.22, .46, M, 20); cyl('bp', .20, .84, (3.16, -2.64, .42), M['sea'], seg=36, bevel=.008); box('bq', (.46, .46, .05), (3.16, -2.64, .865), marble, bevel=.008, grain=False); model('marble_bust_01', (3.16, -2.64, .890), 62, 1.0, budget=9000); model('lambis_shell', (.60, -2.72, .0), 30, 1.6, budget=2500)
 starfish(-3.10, 1.90, .005, .09, M, 'coral', 10)
 # ---- outside the sea windows: bright sand, coral and a painted sea beyond
-m0 = mark(); seabed(-3.95, 12.0, -16.0, -W - .30, -.30, M, amp=.18, seed=5.0, n=(54, 46)); wall('x', -3.95, -16.0, -W - .30, -1, 9, M['stone'], face=1)
-for i, (x, y, s) in enumerate(((-1.60, -4.5, 1.4), (-2.9, -5.2, 1.2), (.2, -5.1, 1.3), (1.50, -4.6, 1.5), (3.0, -5.3, 1.6), (4.9, -6.0, 1.8), (-.9, -7.2, 1.7), (2.0, -8.0, 1.9))): clump(x, y, -.26, M, 3 + i, s)
-for i, (x, y, s) in enumerate(((-.35, -6.1, .9), (3.9, -7.4, 1.4), (-2.9, -7.4, 1.3), (1.0, -10.0, 1.8), (6.8, -9.0, 1.9))): boulder(x, y, -.35, s, M, seed=2 + i * 4); braincoral(x - s * .2, y + s * .3, s * .22, s * .4, M, seed=i); branch(x + s * .35, y + s * .1, s * .18, .8 * s, M, ('pink', 'coral', 'ochre', 'teal', 'coral')[i], 15 + i, n=4)
-[kelp(x, y, -.32, h, M, 'kelp' if i % 2 else 'olive', i + 2, .15) for i, (x, y, h) in enumerate(((-2.4, -6.0, 3.9), (-1.6, -6.6, 4.6), (-.4, -7.9, 4.4), (.7, -6.4, 3.6), (3.6, -6.3, 4.0), (4.6, -7.7, 5.0), (2.3, -6.9, 4.6), (5.8, -7.0, 4.2), (-3.2, -8.6, 5.0), (1.2, -12.0, 6.0), (7.5, -11.0, 6.0)))]
+m0 = mark(); seabed(-14.0, 12.0, -16.0, -W - .30, -.30, M, amp=.18, seed=5.0, n=(78, 44))
+for i, (x, y, s) in enumerate(((-1.60, -4.5, 1.4), (-2.9, -5.2, 1.2), (.2, -5.1, 1.3), (1.50, -4.6, 1.5), (3.0, -5.3, 1.6), (4.9, -6.0, 1.8), (-.9, -7.2, 1.7), (2.0, -8.0, 1.9), (-4.4, -6.2, 1.7), (-5.6, -8.2, 2.0), (-7.4, -9.6, 2.2))): clump(x, y, -.26, M, 3 + i, s)
+for i, (x, y, s) in enumerate(((-.35, -6.1, .9), (3.9, -7.4, 1.4), (-2.9, -7.4, 1.3), (1.0, -10.0, 1.8), (6.8, -9.0, 1.9), (-5.0, -10.4, 2.0), (-8.2, -12.0, 2.4))): boulder(x, y, -.35, s, M, seed=2 + i * 4); braincoral(x - s * .2, y + s * .3, s * .22, s * .4, M, seed=i); branch(x + s * .35, y + s * .1, s * .18, .8 * s, M, ('pink', 'coral', 'ochre', 'teal', 'coral', 'plum', 'ochre')[i], 15 + i, n=4)
+[kelp(x, y, -.32, h, M, 'kelp' if i % 2 else 'olive', i + 2, .15) for i, (x, y, h) in enumerate(((-2.4, -6.0, 3.9), (-1.6, -6.6, 4.6), (-.4, -7.9, 4.4), (.7, -6.4, 3.6), (3.6, -6.3, 4.0), (4.6, -7.7, 5.0), (2.3, -6.9, 4.6), (5.8, -7.0, 4.2), (-3.2, -8.6, 5.0), (1.2, -12.0, 6.0), (7.5, -11.0, 6.0), (-4.6, -7.9, 4.4), (-6.2, -9.4, 5.4), (-7.0, -11.6, 6.2)))]
 garden('hallsea', m0, lambda x, y: max(0, -y - W - .3)); panorama('seaoutside', 'reefview', 1.6, -3.2, 15.0, 178, 362, -3.4, 10.4)
 # ---- light
 for x, y, z, s in ((-2.35, 0, 3.02, 1.0), (1.72, 1.25, 2.96, .9), (1.72, -1.10, 2.96, .9)): jelly(x, y, SPRING + RISE * math.sqrt(1 - (y / W) ** 2) + .01, z, M, s, 30)

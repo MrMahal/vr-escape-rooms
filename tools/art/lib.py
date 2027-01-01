@@ -394,7 +394,7 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
         l = o.data.uv_layers.new(name='LM'); o.data.uv_layers.active = l
     if ours:
         select(ours); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=rad(60), island_margin=0.0, scale_to_bounds=False)
+        bpy.ops.uv.smart_project(angle_limit=rad(60), island_margin=0.0, scale_to_bounds=False, correct_aspect=False)
         bpy.ops.object.mode_set(mode='OBJECT')
     statics = [o for o in baked if o['kind'] == 'static']; movers = [o for o in baked if o['kind'] == 'move']
     st = join('static', statics, 'static') if statics else None
@@ -406,6 +406,10 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(shape_method='AABB', rotate=True, margin_method='ADD', margin=1.5 / res)
     bpy.ops.object.mode_set(mode='OBJECT')
+    full = 0                               # how much of the light map is in use: under about half means some island has come out the wrong shape
+    for o in baked:
+        uv = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers['LM'].data.foreach_get('uv', uv); o.data.calc_loop_triangles(); t = np.empty(len(o.data.loop_triangles) * 3, np.int32); o.data.loop_triangles.foreach_get('loops', t); q = uv.reshape(-1, 2)[t].reshape(-1, 3, 2); full += float(np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])).sum() / 2)
+    print(name, f'light map {full * 100:.0f}% used', flush=True)
     print(name, 'static tris', tris(st) if st else 0, 'move', sum(tris(o) for o in movers), 'mats', len(st.material_slots) if st else 0, flush=True)
 
     if os.environ.get('DRY'): return       # just checking that the room builds

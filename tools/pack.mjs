@@ -41,7 +41,7 @@ for (const name of names) {
   const doc = await io.read(path.join(raw, name + '.glb'));
   doc.createExtension(KHRTextureBasisu).setRequired(true);
   const painted = new Set(doc.getRoot().listNodes().filter(n => n.getExtras().tinted).map(n => n.getMesh())); // scenery that's shaded by colours painted on its corners
-  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const a of p.listSemantics()) if (/TANGENT|TEXCOORD_[2-9]/.test(a) || /COLOR/.test(a) && !(painted.has(m) && a === 'COLOR_0')) p.setAttribute(a, null);
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const a of p.listSemantics()) if (/TANGENT|TEXCOORD_[2-9]/.test(a) || painted.has(m) && /NORMAL|TEXCOORD_1/.test(a) /* its light is already in the colours */ || /COLOR/.test(a) && !(painted.has(m) && a === 'COLOR_0')) p.setAttribute(a, null);
   // Quantising moves a mesh node's origin, which would break hinges and pivots. Give moving parts a child to carry the mesh.
   for (const n of doc.getRoot().listNodes()) if (n.getMesh() && n.getExtras().kind !== 'static') { const c = doc.createNode(n.getName() + '_m').setMesh(n.getMesh()); n.setMesh(null).addChild(c); }
   await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), weld());
@@ -51,7 +51,7 @@ for (const name of names) {
     const hi = srgb && await fs.readFile(path.join(raw, 'hi', t.getName() + '.jpg')).catch(() => null); // see tools/art/sharpen.py
     if (hi) { t.setImage(await toKtx(hi, { srgb, normal, size: 2048 })).setMimeType('image/ktx2'); return; }
     // Pictures drawn for this game keep their size: views, gold screens and labels are looked at from close up. So do the 2k props, which are only used where everything is giant.
-    const nm = t.getName(), wide = (await sharp(t.getImage()).metadata()).width, own = srgb && /^(pen|air|sam|gik|pha|mus|ship|train)_/.test(nm), prop = /_2k$/.test(nm);
+    const nm = t.getName(), wide = (await sharp(t.getImage()).metadata()).width, own = srgb && /^(pen|air|sam|gik|pha|mus|ship|train|west|vik|atl)_/.test(nm), prop = /_2k$/.test(nm);
     if (own || prop) { t.setImage(await toKtx(t.getImage(), { srgb, normal, size: own ? (wide >= 4096 ? 4096 : 2048) : srgb ? 2048 : 512 })).setMimeType('image/ktx2'); return; }
     t.setImage(await toKtx(t.getImage(), { srgb, normal, size: /lake|garden|jungle|sunset|dawn|vista|saturn|earth/.test(n) ? 4096 : srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
   });

@@ -74,10 +74,11 @@ def border(axis, pos, a0, a1, z, h, M, face, d=.012, gaps=(), ph=0.0):
         for q in (-1, 1): box('be', SZ(axis, d + .016, L, .026), AX(axis, pos, face, (d + .016) / 2, c, z + q * (h / 2 + .006)), M['gold'], bevel=.006, grain=False)
 
 
-def dado(axis, pos, a0, a1, M, face, gaps=(), h=.80, step=.9, mat='sea'):
-    """Panels of sea-green marble along the bottom of a wall, with a white skirting and rail."""
+def dado(axis, pos, a0, a1, M, face, gaps=(), h=.80, step=.9, mat='sea', cut=()):
+    """Panels of sea-green marble along the bottom of a wall, with a white skirting and rail. The rail stops for anything in `cut`, such as a board that hangs down past it."""
+    for s0, s1 in runs(a0, a1, [*gaps, *cut]): box('dr', SZ(axis, .052, s1 - s0, .060), AX(axis, pos, face, .026, (s0 + s1) / 2, h), M['marble'], bevel=.012, grain=False)
     for s0, s1 in runs(a0, a1, gaps):
-        L = s1 - s0; c = (s0 + s1) / 2; box('ds', SZ(axis, .050, L, .15), AX(axis, pos, face, .025, c, .075), M['marble'], bevel=.008, grain=False); box('dr', SZ(axis, .052, L, .060), AX(axis, pos, face, .026, c, h), M['marble'], bevel=.012, grain=False); n = max(1, round(L / step)); w = L / n
+        L = s1 - s0; c = (s0 + s1) / 2; box('ds', SZ(axis, .050, L, .15), AX(axis, pos, face, .025, c, .075), M['marble'], bevel=.008, grain=False); n = max(1, round(L / step)); w = L / n
         for i in range(n): box('dp', SZ(axis, .022, w - .10, h - .29), AX(axis, pos, face, .011, s0 + (i + .5) * w, (h + .12) / 2), M[mat], bevel=.009, grain=False)
 
 
@@ -107,10 +108,11 @@ class Lump:
     def done(s, name, mat, kind='static', smooth=50): return _finish(mesh(name, s.v, s.f, mat), mat, kind, 0, 'box', smooth)
 
 
-def seawindow(axis, pos, a, z, r, M, face, d=.30, bolts=10):
+def seawindow(axis, pos, a, z, r, M, face, d=.30, bolts=10, plate=True):
     """A round bronze window. The wall needs a square hole 2(r+.10) across here; this fills the corners in."""
     R = r + .10; Q = (axis == 'x'); rot = (90, 0, 90) if Q else (90, 0, 0); c = lambda e, da=0, dz=0: AX(axis, pos, face, e, a + da, z + dz); lay = (0, 90, 0) if Q else (90, 0, 0)
-    extrude('wp', [(-R, -R), (R, -R), (R, R), (-R, R)], .02, c(-.010), M['marble'], rot=rot, holes=[circle(r + .03, 48)], smooth=30); lathe('wt', [(r + .03, -d / 2), (r + .03, d / 2)], c(-d / 2), M['bronze'], seg=48, rot=lay)
+    if plate: extrude('wp', [(-R, -R), (R, -R), (R, R), (-R, R)], .02, c(-.010), M['marble'], rot=rot, holes=[circle(r + .03, 48)], smooth=30)
+    lathe('wt', [(r + .03, -d / 2), (r + .03, d / 2)], c(-d / 2), M['bronze'], seg=48, rot=lay)
     s = -face if Q else face; lathe('wr', [(r, 0), (r, .030), (r + .018, .046), (r + .085, .046), (r + .115, .020), (r + .115, 0)], c(0), M['bronze'], seg=48, rot=(0, 90 * face, 0) if Q else (-90 * face, 0, 0), smooth=50)
     for i in range(bolts): t = 2 * math.pi * (i + .5) / bolts; sphere('wb', .019, c(.046, (r + .052) * math.cos(t), (r + .052) * math.sin(t)), M['gold'], seg=10)
     for t in ((0, 90) if r > .45 else (0,)): box('wm', SZ(axis, .030, 2 * r + .04, .026) if t == 0 else SZ(axis, .030, .026, 2 * r + .04), c(-.06 - .001 * (t > 0)), M['bronze'], bevel=.006, grain=False)
@@ -177,8 +179,8 @@ def kelp(x, y, z, h, M, mat='kelp', seed=1, w=.10, lean=.10):
     for i in range(1, n + 1):
         for q in (0, 1):
             a = i * 2.2 + q * math.pi + ph; L = w * R.uniform(1.5, 2.5) * (1 - .35 * i / n); dx, dy = math.cos(a), math.sin(a); k = len(v); b = P[i]; up = L * .55
-            for t, ww in ((0, .10), (.35, 1), (.70, .8), (1, .04)): W_ = w * .26 * ww; e = .012 * math.sin(t * 9 + i); v += [(b[0] + dx * L * t - dy * W_, b[1] + dy * L * t + dx * W_, b[2] + up * t - .16 * L * t * t + e), (b[0] + dx * L * t + dy * W_, b[1] + dy * L * t - dx * W_, b[2] + up * t - .16 * L * t * t - e)]
-            f += [(k + 2 * t, k + 2 * t + 1, k + 2 * t + 3, k + 2 * t + 2) for t in range(3)]; f += [(k + 2 * t + 2, k + 2 * t + 3, k + 2 * t + 1, k + 2 * t) for t in range(3)]
+            for t, ww in ((0, .12), (.45, 1), (1, .05)): W_ = w * .26 * ww; e = .012 * math.sin(t * 9 + i); v += [(b[0] + dx * L * t - dy * W_, b[1] + dy * L * t + dx * W_, b[2] + up * t - .16 * L * t * t + e), (b[0] + dx * L * t + dy * W_, b[1] + dy * L * t - dx * W_, b[2] + up * t - .16 * L * t * t - e)]
+            f += [(k + 2 * t, k + 2 * t + 1, k + 2 * t + 3, k + 2 * t + 2) for t in range(2)]; f += [(k + 2 * t + 2, k + 2 * t + 3, k + 2 * t + 1, k + 2 * t) for t in range(2)]
     k = len(O.v); O.v += v; O.f += [tuple(i + k for i in q) for q in f]; return O.done('kelp', M[mat])
 
 
@@ -243,13 +245,13 @@ def clam(x, y, z, r, M, rot=0, gape=48, mat='cream', pearl=.20):
 TINT = dict(atlsand=(.86, .78, .58), atldusk=(.10, .17, .25), atlrock=(.20, .27, .25), atlstone=(.44, .54, .52), atlmarble=(.80, .78, .72), atlbrain=(.80, .50, .24), atlsea=(.20, .40, .41))
 LIN = lambda c: tuple((v / 255) ** 2.2 for v in c)
 def mark(): return set(bpy.data.objects)
-def garden(name, since, away, fog=((30, 104, 134), (72, 172, 192)), thick=.085, sun=(.28, -.18, .94), day=(.92, 1.0, .96), sky=.46, ripple=1.0, zfog=(-1, 7), base=.62):
+def garden(name, since, away, fog=((30, 104, 134), (72, 172, 192)), thick=.085, sun=(.28, -.18, .94), day=(.92, 1.0, .96), sky=.46, ripple=1.0, zfog=(-1, 7), base=.62, halves=False):
     """Turn everything made since `mark()` into one piece of painted scenery. `away(x, y)` is how far a point is from the nearest glass. The fourth colour is how much the rippling light shows there."""
     objs = [o for o in bpy.data.objects if o not in since and o.type == 'MESH']; bpy.context.view_layer.update(); S_ = Vector(sun).normalized(); f0, f1 = np.array(LIN(fog[0])), np.array(LIN(fog[1])); day = np.array(day); G_ = {}
     for o in objs:
         me = o.data; m = me.materials[0]; br = m.name.startswith('atlbrain'); c = TINT.get(m.name.split('.')[0]) or tuple(next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value)[:3]; mw = o.matrix_world; P = np.array([mw @ v.co for v in me.vertices]); N = np.array([mw.to_3x3() @ v.normal for v in me.vertices]); L = np.linalg.norm(N, axis=1); thin = L < .5; N[thin] = (0, 0, .6); L[thin] = 1; N /= L[:, None]; z0, z1 = P[:, 2].min(), P[:, 2].max(); big = max(o.dimensions) > 8
         ao = 1 if big else base + (1 - base) * np.clip((P[:, 2] - z0) / max(.15, min(.6, z1 - z0)), 0, 1); lit = (sky * (.55 + .45 * N[:, 2]) + .80 * np.clip(N @ np.array(S_), 0, None)) * ao; lit[thin] = .75 * (ao if big else ao[thin]); col = np.array(c)[None] * lit[:, None] * day; d = np.array([away(p[0], p[1]) for p in P]); k = 1 - np.exp(-np.clip(d, 0, None) * thick); t = np.clip((P[:, 2] - zfog[0]) / (zfog[1] - zfog[0]), 0, 1)[:, None]; F = f0 * (1 - t) + f1 * t; grain = .80; col = col / grain * (1 - k[:, None]) + F / grain * k[:, None]; A_ = np.clip(ripple * np.clip(N[:, 2] * 1.3 - .1, 0, 1) * np.exp(-d * .16), 0, 1); rgba = np.concatenate([np.clip(col, 0, 1), A_[:, None]], 1).astype('f4')
-        at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at; me.materials.clear(); me.materials.append(picture('atlgrainb' if br else 'atlgrain', f"{G}/atl_{'braingrain' if br else 'detail'}.jpg", 1)); G_.setdefault('b' if br else '', []).append(o)
+        at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at; me.materials.clear(); me.materials.append(picture('atlgrainb' if br else 'atlgrain', f"{G}/atl_{'braingrain' if br else 'detail'}.jpg", 1)); G_.setdefault(('b' if br else '') + (('n' if P[:, 1].mean() > 0 else 's') if halves else ''), []).append(o)
     for k, L in G_.items():
         o = join(name + k, L, 'dyn'); set_origin(o, (0, 0, 0)); o['unlit'] = 1; o['nobake'] = 1; o['tinted'] = 1; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; print(name + k, 'tris', tris(o))
 

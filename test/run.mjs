@@ -1,6 +1,6 @@
 // npm test : every check, two at a time. `npm test -- quick` skips the long playthroughs, `npm test -- temple` does one theme.
 import { spawn } from 'node:child_process'; import { readFileSync } from 'node:fs'; const quick = process.argv.includes('quick');
-const G = (a, d, e, o, p = 'x,-17.1,2.75,0,1.7,1.7') => ['geometry.mjs', a, d, e, o, p]; const ROOMS = ['mansion', 'temple', 'wizard', 'palace', 'space', 'museum', 'galleon', 'train', 'apartment', 'pharaoh', 'giant', 'samurai', 'airship', 'west', 'viking']; const only = process.argv.find(a => ROOMS.includes(a));
+const G = (a, d, e, o, p = 'x,-17.1,2.75,0,1.7,1.7') => ['geometry.mjs', a, d, e, o, p]; const ROOMS = ['mansion', 'temple', 'wizard', 'palace', 'space', 'museum', 'galleon', 'train', 'apartment', 'pharaoh', 'giant', 'samurai', 'airship', 'west', 'viking', 'atlantis']; const only = process.argv.find(a => ROOMS.includes(a));
 // the newer themes all get the same list: every check, each room played on three levels with a mouse, in the headset and by finger
 const full = (id, rooms) => [...['story', 'exit', 'writing', 'doors', 'twins', 'walls-room', 'hold', 'budget', 'touch'].map(t => [t + '.mjs', id]), [`logic-${id}.mjs`], ...Object.entries(rooms).map(([r, [d, e]]) => G(`${id}_${r}`, d, e, Object.keys(rooms).filter(o => o !== r).map(o => `${id}_${o}`).join(','), '')), ...(quick ? [] : Object.keys(rooms).flatMap((r, i) => [['easy', '3'], ['hard', '4'], ['VR', 'medium', '6'], ['FINGER', 'medium', '5']].map(a => [...a.slice(0, -2), `play-${id}.mjs`, a.at(-2), String(+a.at(-1) + i), r])))];
 const jobs = [
@@ -32,6 +32,7 @@ const jobs = [
   ...full('airship', { saloon: ['-70,70,-70,70,60,-3.497,3.497,-2.997,2.997', '2.3,0;-1.6,0;.4,1;-.6,-1.6'], engine: ['-70,70,-70,70,60,-11.197,-4.203,-2.997,2.997', '-4.9,0;-9.2,0;-6.6,1.2;-8.6,-1'], bridge: ['-70,70,-70,70,60,-18.79,-11.903,-2.997,2.997', '-12.6,0;-15.2,-.6;-17.2,.2;-15.4,1.2'] }),
   ...full('west', { bank: ['-70,70,-70,70,60,-3.497,3.497,-2.997,2.997', '2.3,.1;-1.6,0;-.4,1;1.6,-1.4'], office: ['-70,70,-70,70,60,-11.197,-4.203,-2.997,2.997', '-4.9,0;-9.2,0;-5.6,-1.2;-8.6,-1'], vault: ['-70,70,-70,70,60,-18.79,-11.903,-2.997,2.997', '-12.9,0;-15.2,-.6;-17.2,.2;-15.4,1.2'] }),
   ...full('viking', { hall: ['-3.5,3.5,-3,3,6,-3.497,3.497,-2.997,2.997', '2.4,0;-2,.9;1.2,-1.4;-1.6,-1.6'], cave: ['-11.2,-4.2,-3,3,6', '-4.9,0;-9.2,0;-6.6,1.2;-8.6,-1'], dock: ['-70,70,-70,70,60,-18.79,-11.903,-3.3,4.2', '-12.8,-.1;-15.2,-.6;-17.2,0;-15.4,.2'] }),
+  ...full('atlantis', { hall: ['-3.5,3.5,-3,3,4.05', '2.4,0;-2.2,.4;1,1.2;-.4,-1.6'], reef: ['-11.2,-4.2,-2.6,2.6,3.5', '-4.9,0;-7.4,.2;-9.6,.6;-6.2,-.8'], dome: ['-18.8,-11.9,-3.45,3.45,4.6', '-12.6,0;-15.2,1.5;-16.6,1.0;-13.8,-1.2'] }),
 ].filter(j => !only || (j.join(' ').match(new RegExp(ROOMS.slice(1).join('|')))?.[0] ?? 'mansion') === only);
 // SEED=20 deals every playthrough a different game from last time; N=3 runs three at once
 const off = +(process.env.SEED ?? 0); if (off) for (const j of jobs) { const i = j.findIndex(q => /^play/.test(q)); if (i >= 0) j[i + 2] = String(+j[i + 2] + off); }

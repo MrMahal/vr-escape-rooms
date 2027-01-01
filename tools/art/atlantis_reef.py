@@ -56,10 +56,10 @@ def grow(seed, pts, rocks, weed):
     for i, (x, y, h) in enumerate(weed): kelp(x, y, rise(x, y) - .05, h, M, KW[i % 3 == 0], seed + 80 + i, .15)
 m0 = mark(); [bed(X0, X1, s, 30) for s in (-1, 1)]
 grow(30, [(-5.1, 3.55, 1.0), (-6.6, 3.95, 1.25), (-8.1, 3.55, 1.0), (-9.6, 4.00, 1.3), (-10.7, 3.5, .9), (-5.6, 5.8, 1.7), (-8.6, 6.0, 1.8), (-4.9, -3.6, 1.1), (-6.3, -3.9, 1.25), (-7.8, -3.55, 1.0), (-9.3, -3.95, 1.3), (-10.6, -3.6, 1.0), (-6.9, -6.0, 1.7), (-9.9, -6.2, 1.8)],
-    [(-7.3, 4.9, .8), (-10.3, 5.6, 1.1), (-5.0, 8.0, 1.4), (-7.6, 9.4, 1.7), (-10.2, 9.0, 1.6), (-5.4, -4.9, .8), (-8.6, -5.1, .9), (-5.2, -8.0, 1.5), (-8.2, -8.8, 1.7), (-10.8, -7.8, 1.2)], [(R.uniform(X0 + .3, X1 - .3), (1 if i % 2 else -1) * R.uniform(5.0, 11.0), R.uniform(2.8, 5.6)) for i in range(20)]); garden('garden', m0, far)
+    [(-7.3, 4.9, .8), (-10.3, 5.6, 1.1), (-5.0, 8.0, 1.4), (-7.6, 9.4, 1.7), (-10.2, 9.0, 1.6), (-5.4, -4.9, .8), (-8.6, -5.1, .9), (-5.2, -8.0, 1.5), (-8.2, -8.8, 1.7), (-10.8, -7.8, 1.2)], [(R.uniform(X0 + .3, X1 - .3), (1 if i % 2 else -1) * R.uniform(5.0, 11.0), R.uniform(2.8, 5.6)) for i in range(20)]); garden('garden', m0, far, halves=True)
 for nm, a, b, cx in (('gardeneast', X1, 15.0, 1), ('gardenwest', -30.4, X0, -1)):
     m0 = mark(); [bed(a, b, s, 36) for s in (-1, 1)]; e = X1 if cx > 0 else X0; P = lambda lo, hi, u0, u1: [(e + cx * R.uniform(u0, u1), s * R.uniform(lo, hi)) for s in (-1, 1) for _ in range(3)]
-    grow(70 + cx, [(x, y, R.uniform(1.3, 2.0)) for x, y in P(5.2, 9.0, .6, 7)], [(x, y, R.uniform(1.2, 2.4)) for x, y in P(6.0, 13, 1, 11)], [(x, y, R.uniform(3.2, 6.5)) for k in range(3) for x, y in P(5.5, 14, .6, 11)]); garden(nm, m0, far)
+    grow(70 + cx, [(x, y, R.uniform(1.3, 2.0)) for x, y in P(5.2, 9.0, .6, 7)], [(x, y, R.uniform(1.2, 2.4)) for x, y in P(6.0, 13, 1, 11)], [(x, y, R.uniform(3.2, 6.5)) for k in range(3) for x, y in P(5.5, 14, .6, 11)]); garden(nm, m0, far, halves=True)
 panorama('reefsea', 'reefview', -7.7, 0, 27.0, 0, 360, -7.5, 18.5, 96)
 n = 48; backcloth('seatop', [(-7.7 + 27.5 * math.cos(2 * math.pi * i / n), 27.5 * math.sin(2 * math.pi * i / n), 18.3) for i in range(n)], [tuple(range(n))[::-1]], [(.5 + .5 * math.cos(2 * math.pi * i / n), .5 + .5 * math.sin(2 * math.pi * i / n)) for i in range(n)], picture('atlsurface', f'{G}/atl_surface.jpg', 1))
 # ---- light: bright and blue-green from above, warm little lamps inside

@@ -7,10 +7,10 @@ def side(a, build):
 pt = lambda a, r, z: (CX + r * math.cos(rad(a)), r * math.sin(rad(a)), z)
 V8 = [pt(22.5 + 45 * i, CR, 0) for i in range(8)]; sheet('flr', V8, [tuple(range(8))], [((p[0] - CX) / 6.9 + .5, p[1] / 6.9 + .5) for p in V8], M['floor_dome'])
 # ---- three solid sides by the door, five of glass
-def solid(): wall('y', 0, -HS, HS, 0, ZS, marble, face=-1); dado('y', 0, -HS + .06, HS - .06, M, -1, h=.74, step=.8); border('y', 0, -HS, HS, ZS - .15, .20, M, -1)
+def solid(cut=()): wall('y', 0, -HS, HS, 0, ZS, marble, face=-1); dado('y', 0, -HS + .06, HS - .06, M, -1, h=.74, step=.8, cut=cut); border('y', 0, -HS, HS, ZS - .15, .20, M, -1)
 def open_():
     box('lw', (2 * HS, .22, LOW - .05), (0, .11, (LOW - .05) / 2), marble, bevel=0, grain=False); dado('y', 0, -HS + .06, HS - .06, M, -1, h=.60, step=.95); border('y', 0, -HS, HS, .755, .18, M, -1); box('lc', (2 * HS + .10, .30, .055), (0, .07, LOW - .0270), marble, bevel=.014, grain=False); box('lr', (2 * HS, .08, .040), (0, .030, LOW + .020), verd, bevel=.008, grain=False); [box('mu', (.045, .065, ZS - LOW), (q * HS / 2.9, .030, (ZS + LOW) / 2), verd, bevel=.007, grain=False) for q in (-1, 1)]; box('mr', (2 * HS, .040, .035), (0, .030, 1.96), verd, bevel=.006, grain=False)
-for a in (45, -45): side(a, solid)
+side(45, lambda: solid([(-.715, .715)])); side(-45, solid)
 for a in (90, 135, 180, 225, 270): side(a, open_)
 A = arch(DW_, DT); extrude('aw', [(-HS, 0), *[(p[0], p[1]) for p in A[::-1]], (HS, 0), (HS, ZS), (-HS, ZS)], .02, (XE + .010, 0, 0), marble, rot=(90, 0, 90), smooth=30); dado('x', XE, -HS + .06, HS - .06, M, -1, gaps=[(-DW_ - .17, DW_ + .17)], h=.74, step=.5)
 archtrim(XE, -1, DW_, DT, marble, .15, .050); archtrim(XE, -1, DW_ + .15, DT + .15, gold, .020, .036); fan('key', (XE - .045, 0, DT + .02), .17, gold, (0, 0, -90), 62, 9, .025, m=6); [box('pl', (.078, .19, .22), (XE - .039, q * (DW_ + .077), .11), marble, bevel=.008, grain=False) for q in (-1, 1)]
