@@ -71,6 +71,14 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - Engine room: belts (cross or uncross drive belts so each propeller turns the way its arrow says, with only so many twists), ballast (sandbags on a tray that tips both ways; make it level), sparks (numbered spark plugs, linked cylinders never next to each other in number; needs the other two) -> an iris door opens like a camera.
 - Bridge: bearings (point at landmarks outside, read the sight, set the rulers on the chart, find where they cross), cells (gas cells, two kinds, never three together), winds (each height has its own wind: climb, stay or sink each hour and reach the field; needs the other two) -> hundreds of balloons at sunset.
 
+### Theme 14, Wild West Bank (id `west`), all new kinds of puzzle
+- Copper Creek at sundown. Silas Crabtree means to fence off Mustang Canyon and every wild horse in it. The paper that stops him is at the back of Miss Clementine Hart's bank. Guide: Biscuit the armadillo, in charge of the doormat (Piper `john`, pitch about 1.08). Rooms along -x: `west_bank`, `west_office`, `west_vault`; code `src/rooms/west/`.
+- Bank: brands (what is each cattle brand worth? every row and column is added up), cards (finish five poker-style hands from the spares), corral (a horse in every row, column and pen, none touching; needs the other two) -> the painted horses on the wall are a pair of doors.
+- Office: fold (fold a printed map down to four squares that make a star), wanted (build the face from how many things each witness got right), trail (walk the herd through every square once; needs the other two) -> the round steel door backs off, rolls into a slot in the wall, and a plate comes up to fill the gap in the floor.
+- Vault, half strongroom and half old mine: lamp (miners crossing with one lamp and not much oil), bells (hang cowbells in order of note; the waves show it too), mustangs (two horses who move as mirror images, both home at once; needs the other two) -> barn doors, a porch over the canyon, and a herd of wild horses going by.
+- Art: `westart.py` (paintings), `westhorse.py` (the five horses in the mural), `westsky.py` (canyon all round, Cycles, `gen/west_sky.jpg`, about 40 minutes), `weststreet.py` (the town seen from the window, `gen/west_street.png`), `west.py` (shared pieces), `west_bank.py`, `west_office.py`, `west_vault.py`. The camera sees 80 m, so the canyon is on a 60 m dome and the herd runs inside it (`NEAR` in `vault.js`).
+- Tests: `play-west.mjs` (parts bank, office, vault), `logic-west.mjs`.
+
 ### Voices (Piper: `make.py <voice> <lines.json> docs/voice/<room> <pitch> [pace]`)
 Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Airship: cori 1.06 pace 1.04. Only changed lines are recorded again.
 
