@@ -21,6 +21,7 @@ export default class West extends Theme {
     this.lightAt = [[V(0, 2.5, 0), V(1.2, 1.9, -2.2)], [V(-7.7, 2.5, 0), V(-7.6, 2.0, -2.2)], [V(-14.8, 2.5, 0), V(-18.0, 2.0, .4)]]; this.portals = [door(-3.80, .50, 2.20), door(-11.55, 1.02, 2.20)];
     [buildBank, buildOffice, buildVault].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
     this.owls = this.sections.map((s, i) => { const o = hoverable(armadillo(), true); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.15); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); o.userData.y0 = o.position.y; return o; }); this.game.building = 0;
+    if (B) B.glow.value = 1.35;
     this.sections.forEach((s, i) => { s.probe([V(0, 1.6, 0), V(-7.7, 1.6, 0), V(-15.2, 1.6, 0)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
     this.map(); this.enter(0); progress(1);
   }

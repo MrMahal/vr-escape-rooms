@@ -130,7 +130,7 @@ export class Game {
   }
   toast(text, sec = 6, title) { if (this.quiet) return; this.speech.set([...(title ? [{ title }] : []), text]); this.beside(); this.speech.visible = true; this.speechT = Math.max(sec, 2.5 + String(text).split(' ').length * .42); }
   /** A passing remark goes low down, or above the guide's words if those are still up. */
-  beside() { const s = this.speech; this.front(s, 1.15, this.story.visible ? .05 + s.ph / 2 : -.42); }
+  beside() { const s = this.speech; this.front(s, 1.15, this.story.visible ? Math.max(.05, this.story.position.y + this.story.ph / 2 - this.eye.y + .03) + s.ph / 2 : -.42); }
   /** What the guide says, story or hint. It never goes away by itself: it waits for OK, and it can be heard again. */
   tell(t) { if (this.quiet) return; this.told = t; this.speech.visible = false; if (!this.menu.visible) this.showTold(); }
   showTold() { const t = this.told, p = this.story; p.set([{ title: t.title }, t.text, ...(t.more?.length ? [{ buttons: t.more }] : []), { buttons: [...(t.say ? [{ label: 'Hear it again', act: () => { audio.unlock(); t.say(); } }] : []), { label: 'OK', on: true, act: () => this.okay() }] }]); this.place(); p.visible = true; }
