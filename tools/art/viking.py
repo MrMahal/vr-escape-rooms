@@ -193,7 +193,7 @@ def pelt(x, y, z, rot, w, d, M, seed=1, drop=None, mat='fur', th=.022):
 def highseat(x, y, rot, M, w=.98):
     """The jarl's chair: dragon posts, a carved back, and a white fleece. Faces -y before it's turned."""
     P = [box('hs', (w - .16, .52, .07), (0, -.05, .43), M['wood'], bevel=.010), box('hf', (w - .16, .05, .36), (0, -.29, .22), M['pale'], bevel=.006), box('hb', (w - .14, .055, 1.02), (0, .21, .94), M['pale'], bevel=.008), box('hc', (w - .02, .085, .10), (0, .21, 1.46), M['wood'], bevel=.012)]; L = w - .18
-    P.append(plane('hk', L, L / 4, (0, .1815, 1.25), M['knot'], uv=(0, 0, 1, 1))); P.append(plane('hk', L, L / 4 * .9, (0, -.3155, .24), M['knot'], uv=(0, .05, 1, .95))); P.append(roundel('hr', 4, (0, .172, .84), (0, 0, 0), .20, M, back=False))
+    P.append(plane('hk', L, L / 4, (0, .1808, 1.25), M['knot'], uv=(0, 0, 1, 1))); P.append(plane('hk', L, L / 4 * .9, (0, -.3170, .24), M['knot'], uv=(0, .05, 1, .95))); P.append(roundel('hr', 4, (0, .172, .84), (0, 0, 0), .20, M, back=False))
     for q in (-1, 1):
         P += [box('hp', (.095, .095, 1.55), (q * (w / 2 - .035), .21, .775), M['wood'], bevel=.014), box('ha', (.085, .085, .70), (q * (w / 2 - .035), -.28, .35), M['wood'], bevel=.012), box('hm', (.100, .56, .060), (q * (w / 2 - .035), -.045, .725), M['wood'], bevel=.012), box('hi', (.045, .42, .22), (q * (w / 2 - .035), -.035, .575), M['pale'], bevel=.005)]
         b = beast('hd', q * (w / 2 - .035), .19, 1.52, -90, .42, M); P.append(b); P.append(sphere('hg', .050, (q * (w / 2 - .035), -.315, .745), M['gold'], seg=14))

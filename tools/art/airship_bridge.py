@@ -24,6 +24,9 @@ box('lin', (.16, 2 * W - .10, .10), (X0 - .025, 0, ZT + .04), wood, bevel=.008, 
 # the balcony
 BX, BY = X0 - 1.75, 1.42; slab(BX, X0 - .10, -BY, BY, 0, M['deck'], name='balcony'); box('bf', (1.65, 2 * BY + .06, .10), ((BX + X0 - .10) / 2, 0, -.056), M['alu'], bevel=.006, grain=False)
 P = [(X0 - .16, BY), (BX + .45, BY), (BX, BY - .45), (BX, -BY + .45), (BX + .45, -BY), (X0 - .16, -BY)]
+# the rail is bolted to the wall at both ends, and each big post stands in a cup on the deck
+for q in (-1, 1): [(tube('bre', [(X0 - .102, q * BY, z), (X0 - .16, q * BY, z)], r, gold, 10), cyl('brf', r * 2.1, .012, (X0 - .108, q * BY, z), gold, seg=16, rot=(0, 90, 0))) for z, r in ((1.04, .020), (.10, .012))]
+for x, y in P: lathe('brc', [(.018, .13), (.026, .11), (.030, .02), (.046, .012), (.046, 0), (0, 0)][::-1], (x, y, 0), gold, seg=18)
 for (a, b), (c, d) in zip(P, P[1:]):
     n = max(2, round(math.hypot(c - a, d - b) / .22)); tube('br', [(a, b, 1.04), (c, d, 1.04)], .020, gold, 12); tube('br2', [(a, b, .10), (c, d, .10)], .012, gold, 8)
     for i in range(n): x, y = a + (c - a) * i / n, b + (d - b) * i / n; big = i == 0; cyl('bp', .018 if big else .007, .94 if big else .92, (x, y, .57 if big else .56), gold, seg=10); (sphere('bpk', .032, (x, y, 1.07), gold, seg=12) if big else None)
@@ -45,6 +48,6 @@ tub(-14.95, -2.28, 196, M); tub(-12.62, .0, 0, M) if False else None
 for x in (-12.85, -14.65, -16.45, -18.05): opal(x, 0, H - .16, M, .11, 14 if x > -16 else 9, .12)
 for i, nme in enumerate(('light', 'mill', 'castle')):
     o = plane(f'mark{i}', 7.2, 7.2, (-30 - i, (i - 1) * 9, 1), picture('airmark' + nme, f'{G}/air_{nme}.png', 1), 'dyn'); o['unlit'] = 1; o['nobake'] = 1; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
-heavens('west', 82, 278, r=34.8); envelope(M, -30.2, 14.2)
+heavens('west', 82, 278, r=34.8); heavens('port', 54, 82, r=34.8, px=1024, n=8); heavens('star', 278, 306, r=34.8, px=1024, n=8); envelope(M, -30.2, 14.2)
 sunlight(); lamp('AREA', (X0 - .45, 0, 1.7), (.86, .86, 1.0), 60, 5.6, (0, -86, 0), 1.4); [lamp('AREA', ((X0 + WX) / 2, s * (W + .30), 1.7), (.80, .86, 1.0), 26, 3.0, (-74 * s, 0, 0), 1.2) for s in (-1, 1)]; [lamp('AREA', (-13.72, s * (W - 1.0), 2.74), (1, .82, .58), 16, 1.8, (-32 * s, 0, 0), .15) for s in (-1, 1)]; [lamp('AREA', (X1 - 1.0, y, 2.74), (1, .82, .58), 10, .15, (0, -32, 0), 1.3) for y in (-2.1, 2.1)]
 finish_room('airship_bridge', 2048, 192)

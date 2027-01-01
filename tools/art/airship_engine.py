@@ -2,10 +2,10 @@
 from airship import *
 from ship import sack as _sack
 random.seed(132); reset(); X0, X1, W, H = -11.2, -4.2, W3, 3.30; M = mats(); CX = (X0 + X1) / 2; gold, alu, deck = M['gold'], M['alu'], M['deck']; E = dict(M, wood=alu, boards=M['teal'], plaster=M['canvas']); OW, OH = .66, 2.16
-slab(X0, X1, -W, W, 0, deck); slab(X0, X1, -W, W, H + .02, M['canvas'], up=False)
+slab(X0, X1, -W, W, 0, deck); slab(X0, X1, -W, W, H + .0025, M['canvas'], up=False)
 for x in np.arange(X0 + .5, X1, 1.0): box('fs', (.030, 2 * W, .006), (x, 0, .003), alu, bevel=0, grain=False)
 box('fm', (6.2, 1.16, .014), (CX, 0, .007), M['black'], bevel=.004, grain=False); [box('fme', (6.2, .030, .018), (CX, q * .575, .009), gold, bevel=.003, grain=False) for q in (-1, 1)]; [box('fmr', (.020, 1.10, .004), (CX - 3.0 + .15 * i, 0, .016), M['iron'], bevel=0, grain=False) for i in range(41)]
-RX = [X0 + 1.75 * i for i in range(1, 4)]; [girder(x, M, W, H, 2.50, 'alu', .060, 1.10, .12) for x in RX]; [girder(x, M, W, H, 2.50, 'alu', .060, 1.10, .12) for x in (X0 + .035, X1 - .035)]; cells(X0, X1, W, H + .01, M, 4, 2, .34)
+RX = [X0 + 1.75 * i for i in range(1, 4)]; [girder(x, M, W, H, 2.50, 'alu', .060, 1.10, .12) for x in RX]; [girder(x, M, W, H, 2.50, 'alu', .060, 1.10, .12) for x in (X0 + .035, X1 - .035)]; cells(X0, X1, W, H, M, 4, 2, .34)
 R = (.10, .92, 2.50); PH = ((-10.18, 1.55), (-5.22, 1.55))
 # south: the drive belts between two portholes
 wall('y', -W, X0, X1, 0, H, M['canvas'], [(x - .46, x + .46, z - .46, z + .46) for x, z in PH], face=1); box('db', (X1 - X0, .020, .84), (CX, -W + .010, .44), M['teal'], bevel=0, grain=False)

@@ -223,6 +223,9 @@ def vaultway(x, M, W, H, face=1):
         if z > .06: lathe('rv', [(0, .026), (.018, .022), (.028, .008), (.030, 0), (0, 0)][::-1], (x + .049, y, z), M['steel'], seg=14, rot=(0, 90, 0))
     lathe('tn', [(1.20, 0), (1.20, .145)], (x - .165, 0, MZ), M['dark'], seg=72, rot=(0, 90, 0)); t = bpy.context.scene.objects[-1]
     X0, X1, Y0, Y1, Z0, Z1 = x - .66, x - .16, -1.25, 3.85, -.205, 2.25; slab(X0, X1, Y0, Y1, Z0, M['dark']); slab(X0, X1, Y0, Y1, Z1, M['dark'], up=False); wall('y', Y0, X0, X1, Z0, Z1, M['dark'], face=1); wall('y', Y1, X0, X1, Z0, Z1, M['dark'], face=-1)
+    # both long sides of the slot are plated, with just the round hole left open, so nobody can see out round the edge of it
+    r = 1.201; a = math.acos((MZ - Z0) / r); P = [(r * math.sin(t), MZ + r * math.cos(t)) for t in np.linspace(math.pi - a, a - math.pi, 72)]; O = [(Y0 - .02, Z0 - .004), (Y0 - .02, Z1 + .02), (Y1 + .02, Z1 + .02), (Y1 + .02, Z0 - .004)] + P
+    for px in (x - .162, x - .657): extrude('pl', O[::-1], .006, (px, 0, 0), M['dark'], rot=(90, 0, 90), smooth=10)
     return X0, X1
 
 

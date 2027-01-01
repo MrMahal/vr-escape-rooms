@@ -2,11 +2,11 @@
 from west import *
 random.seed(141); reset(); X0, X1, W, H = -3.5, 3.5, W3, 3.05; M = mats(); wood, oak, gold = M['wood'], M['oak'], M['gold']; OW, OH, PW = .62, 2.36, .69
 slab(X0, X1, -W, W, 0, M['floor']); tinned(X0, X1, W, H, M)
-box('rgb', (1.66, 2.48, .008), (-.72, .12, .004), M['cloth'], bevel=.002, grain=False); plane('rg', 1.64, 2.46, (-.72, .12, .0088), M['rug'], rot=(-90, 0, 0))
+box('rgb', (1.66, 2.48, .008), (-.72, .12, .004), M['cloth'], bevel=.002, grain=False); plane('rg', 1.64, 2.46, (-.72, .12, .0100), M['rug'], rot=(-90, 0, 0))
 # south: two tall windows on the street
 WZ = (.95, 2.35); WX = ((.55, 1.55), (1.75, 2.75)); papered('y', -W, X0, X1, H, M, 1, holes=[(a, b, *WZ) for a, b in WX])
 for a, b in WX: sash(a, b, *WZ, -W, M, 1)
-box('wt', (7.4, .26, .05), (0, -W - .29, .92), M['block'], bevel=.006); slab(X0 - .2, X1 + .8, -4.95, -W - .16, -.10, M['plank']); box('bwe', (8.2, .05, .22), (.1, -4.97, -.215), M['plank'], bevel=.006)
+box('wt', (7.4, .42, .05), (0, -W - .212, .92), M['block'], bevel=.006); slab(X0 - .2, X1 + .8, -4.95, -W - .16, -.10, M['plank']); box('bwe', (8.2, .05, .22), (.1, -4.97, -.215), M['plank'], bevel=.006)
 for x in (-.6, 2.15, 4.2): cyl('hp', .050, 1.10, (x, -4.72, .43), M['plank'], seg=12); sphere('hq', .058, (x, -4.72, .99), M['plank'], seg=12)
 cyl('hr', .042, 5.4, (1.9, -4.72, .78), M['plank'], seg=12, rot=(0, 90, 0))
 board('y', -W, -1.35, 1.60, 1.48, 1.48, M, 1); empty('corral', (-1.35, -W + .0625, 1.60), (0, 0, 180))
@@ -50,12 +50,12 @@ strongbox(-3.05, W - .42, 0, M); cactus(-3.12, W - .40, 1.16, M, .78); coil((-2.
 # west: the mural, whose middle is a pair of doors
 papered('x', X0, -W, W, H, M, 1, gaps=[(-PW, PW, OH)], bare=[(-1.82, 1.82)]); MX = X0 + .030; MW, MH0, MH1 = 1.72, .16, 2.36; uv = lambda a: (a + MW) / (2 * MW)
 def painted(name, a, b, kind='static', x0=X0 + .001):
-    g = [box(name + 'b', (MX - x0, b - a, MH1 - .006), ((x0 + MX) / 2, (a + b) / 2, MH1 / 2 + .001), M['plank'], kind, bevel=.0015, grain=False), plane(name, b - a - .002, MH1 - MH0 - .006, (MX + .0008, (a + b) / 2, (MH0 + MH1) / 2), M['mural'], kind, rot=(0, 0, 90), uv=(uv(a + .001), 0, uv(b - .001), 1)), box(name + 's', (.020, b - a, MH0 - .008), (MX + .010, (a + b) / 2, MH0 / 2), wood, kind, bevel=.004, grain=False)]; return g
+    g = [box(name + 'b', (MX - x0, b - a, MH1 - .006), ((x0 + MX) / 2, (a + b) / 2, MH1 / 2 + .001), M['plank'], kind, bevel=.0015, grain=False), plane(name, b - a - .002, MH1 - MH0 - .006, (MX + .0020, (a + b) / 2, (MH0 + MH1) / 2), M['mural'], kind, rot=(0, 0, 90), uv=(uv(a + .001), 0, uv(b - .001), 1)), box(name + 's', (.020, b - a, MH0 - .008), (MX + .010, (a + b) / 2, MH0 / 2), wood, kind, bevel=.004, grain=False)]; return g
 painted('mu', -MW, -OW - .0015); painted('mu', OW + .0015, MW)
 for k, q in ((0, 1), (1, -1)):
     a, b = sorted((q * .0015, q * (OW - .0015))); D = painted('lf', a, b, 'move', X0 - .020); D += [box('lh', (.030, .010, .10), (X0 - .006, q * (OW - .006), z), gold, 'move', bevel=.002, grain=False) for z in (.34, 1.20, 2.06)]; o = join(f'leaf{k}', D, 'move', (X0, q * OW, 0))
 for q in (-1, 1): box('mf', (.060, .11, MH1 + .002), (X0 + .030, q * (MW + .055), MH1 / 2), wood, bevel=.010); box('mg', (.066, .016, MH1 - MH0), (X0 + .033, q * (MW + .006), (MH0 + MH1) / 2), gold, bevel=.003, grain=False)
-box('mt', (.066, 2 * MW + .28, .13), (X0 + .033, 0, MH1 + .066), wood, bevel=.012); box('mu2', (.085, 2 * MW + .36, .030), (X0 + .042, 0, MH1 + .142), wood, bevel=.008); box('mg', (.071, 2 * MW, .014), (X0 + .0355, 0, MH1 + .008), gold, bevel=.003, grain=False)
+box('mt', (.066, 2 * MW + .28, .13), (X0 + .033, 0, MH1 + .066), wood, bevel=.012); box('mu2', (.085, 2 * MW + .36, .030), (X0 + .042, 0, MH1 + .142), wood, bevel=.008); box('mg', (.071, 2 * MW, .014), (X0 + .0355, 0, MH1 + .0062), gold, bevel=.003, grain=False)
 for q in (-1, 1): wall('y', q * PW, X0 - .70, X0, 0, OH, M['paper'], face=-q); run('y', q * PW, X0 - .70, X0 - .03, .07, .14, .016, wood, -q, .004)
 slab(X0 - .70, X0, -PW, PW, OH, M['plaster'], up=False); slab(X0 - .70, X0, -PW, PW, 0, M['floor']); box('ps', (.10, 2 * OW, .008), (X0 - .02, 0, .004), gold, bevel=.003, grain=False)
 # east: the front door, with the evening behind its glass

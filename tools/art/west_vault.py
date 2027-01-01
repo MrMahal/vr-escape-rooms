@@ -5,7 +5,7 @@ slab(X0, X1, -W, W, 0, M['dirt']); slab(X0, X1, -W, W, H, M['rock'], up=False)
 wall('y', W, X0, X1, 0, H, rock, face=-1); wall('y', -W, X0, X1, 0, H, rock, face=1); wall('x', X0, -W, W, 0, H, rock, [(-BW, BW, 0, BH)], face=1)
 # the strongroom end: steel round the door, and deposit boxes
 roundwall(X1, -1, -W, W, H, M['block']); hoop(X1 - .050, X1 + .040, MR - .002, MR + .15, M['dark']); hoop(X1 - .064, X1 - .048, MR + .010, MR + .034, gold); hoop(X1 - .064, X1 - .048, MR + .112, MR + .136, gold); slab(X1, X1 + .05, -.60, .60, 0, M['dark'])
-for q in (-1, 1): y0, y1 = (1.42, 2.98) if q > 0 else (-2.98, -1.42); box('dbx', (.050, y1 - y0, 2.34), (X1 - .025, (y0 + y1) / 2, 1.28), M['dark'], bevel=.008, grain=False); w_ = 1.44; plane('dbp', w_, 2.20 * .0 + w_ / 1.2 * 1.0, (X1 - .0508, (y0 + y1) / 2, 1.66), M['boxes'], rot=(0, 0, -90)); plane('dbq', w_, w_ / 1.2 * .6, (X1 - .0508, (y0 + y1) / 2, .66), M['boxes'], rot=(0, 0, -90), uv=(0, .4, 1, 1))
+for q in (-1, 1): y0, y1 = (1.42, 2.98) if q > 0 else (-2.98, -1.42); box('dbx', (.050, y1 - y0, 2.34), (X1 - .025, (y0 + y1) / 2, 1.28), M['dark'], bevel=.008, grain=False); w_ = 1.44; plane('dbp', w_, 2.20 * .0 + w_ / 1.2 * 1.0, (X1 - .0520, (y0 + y1) / 2, 1.66), M['boxes'], rot=(0, 0, -90)); plane('dbq', w_, w_ / 1.2 * .6, (X1 - .0520, (y0 + y1) / 2, .66), M['boxes'], rot=(0, 0, -90), uv=(0, .4, 1, 1))
 # pit props, planks on the roof, and the boards behind each puzzle
 for x in (-12.50, -15.63, -18.10): timber(x, W, H, M)
 for i in range(7): y = -2.55 + i * .85; box('rp', (X1 - X0 - .1, .22, .035), ((X0 + X1) / 2, y, H - .018), plank, bevel=.005, rot=(0, 0, random.uniform(-.25, .25)))

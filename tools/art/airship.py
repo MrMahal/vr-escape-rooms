@@ -118,13 +118,17 @@ def envelope(M, x0=-30, x1=14):
 
 def pod(x, y, z, M, L=1.9, r=.42, blade=1.15, turn=20):
     """An engine pod out in the open air, with its propeller standing still. Its nose points forward (-x)."""
-    lathe('pd', [(0, 0), (r * .45, .02), (r * .86, L * .14), (r, L * .36), (r * .92, L * .66), (r * .5, L * .93), (0, L)], (x, y, z), M['alu'], seg=26, rot=(0, 90, 0), smooth=50); [ring(r * 1.012 * k, .03, 0, (0, 0, 0), M['gold'], h=.03) and None for k in ()]; lathe('ps', [(0, -.26), (.07, -.20), (.105, -.06), (.11, .03), (0, .03)], (x, y, z), M['gold'], seg=20, rot=(0, 90, 0))
+    sh = lambda t: r * float(np.interp(t, (0, .02, .14, .36, .66, .93, 1), (0, .45, .86, 1, .92, .5, 0)))
+    lathe('pd', [(0, 0), (r * .45, .02), (r * .86, L * .14), (r, L * .36), (r * .92, L * .66), (r * .5, L * .93), (0, L)], (x, y, z), M['white'], seg=30, rot=(0, 90, 0), smooth=50); lathe('ps', [(0, -.26), (.07, -.20), (.105, -.06), (.11, .03), (0, .03)], (x, y, z), M['gold'], seg=20, rot=(0, 90, 0))
+    for t, w, m in ((.17, .045, 'gold'), (.50, .17, 'coral'), (.62, .035, 'gold')): lathe('pr', [(sh(t), L * t), (sh(t) + .008, L * t + .004), (sh(t + w / L) + .008, L * t + w - .004), (sh(t + w / L), L * t + w)], (x, y, z), M[m], seg=30, rot=(0, 90, 0), smooth=50)
     for i in range(3):
         a = rad(turn + 120 * i); v = []; f = []; N = 10
         for j in range(N + 1): t = j / N; q = .06 + (blade - .06) * t; w = .035 + .105 * math.sin(math.pi * min(1, t * .86 + .10)) ** .8; tw = rad(56 - 42 * t); [v.append((x - .10 + s * w * math.sin(tw) * .8, y + q * math.sin(a) + s * w * math.cos(tw) * math.cos(a), z + q * math.cos(a) - s * w * math.cos(tw) * math.sin(a))) for s in (-1, 1)]
         for j in range(N): f += [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2)]
         o = mesh('pb', v, f, M['wood'], smooth=60); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .018; md.offset = 0; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='s')
-    for a, b in ((-.5, 1.6), (.5, 1.6)): beam3('pst', (x + L * .45 + a * .5, y, z + r * .8), (x + L * .45 + a, y + (.9 if y < 0 else -.9) * .8, z + b + .9), .05, .05, M['steel'])
+    q = -1 if y < 0 else 1       # two struts up to the side of the ship, which is what really holds it on
+    for a in (-.42, .42): beam3('pst', (x + L * .45 + a * .5, y - q * r * .25, z + r * .80), (x + L * .45 + a, q * (W3 + .024), 2.50), .05, .05, M['white'])
+    beam3('pst', (x + L * .45, y - q * r * .8, z - r * .3), (x + L * .45, q * (W3 + .024), .30), .05, .05, M['white'])
 
 
 def board(axis, pos, a, z, w, h, M, face, d=.062, mat='wood', edge='gold'):

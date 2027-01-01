@@ -29,7 +29,7 @@ def stud(axis, pos, a, z, M, face, r=.028): sphere('nl', r, AX(axis, pos, face, 
 def framed(axis, pos, a0, a1, H, M, face, posts=(), rails=(.10, 1.02, 2.30), gaps=(), low=None, up=None, t=.105):
     """A plaster wall between dark posts and rails, with boards along the bottom. Gaps are (from, to, height) of the openings."""
     wall(axis, pos, a0, a1, 0, H, up or M['plaster'], [(g0, g1, 0, h) for g0, g1, h in gaps], face=face)
-    for s0, s1 in runs(a0, a1, [g[:2] for g in gaps]): box('db', SZ(axis, .020, s1 - s0, rails[1] - .06), AX(axis, pos, face, .010, (s0 + s1) / 2, rails[1] / 2), low or M['boards'], bevel=0, grain=False)
+    for s0, s1 in runs(a0, a1, [g[:2] for g in gaps]): box('db', SZ(axis, .020, s1 - s0 - .012, rails[1] - .06), AX(axis, pos, face, .010, (s0 + s1) / 2, rails[1] / 2), low or M['boards'], bevel=0, grain=False)
     for z in (*rails, H - .07):
         for s0, s1 in runs(a0, a1, [g[:2] for g in gaps if z < g[2] + .05]): box('rl', SZ(axis, .052, s1 - s0, .115 if z != rails[0] else .20), AX(axis, pos, face, .026, (s0 + s1) / 2, z), M['wood'], bevel=.006)
     for a in posts: box('pt', SZ(axis, .080, t, H), AX(axis, pos, face, .040, a, H / 2), M['wood'], bevel=.008); [stud(axis, pos + face * .080, a, z, M, face) for z in rails[1:]]
@@ -244,7 +244,7 @@ def roundwall(x, face, y0, y1, H, m, d=.0):
 
 def hoop(x0, x1, r0, r1, m, name='hp', kind='static'):
     """A ring round the gate from floor to floor, r0 to r1 and x0 to x1."""
-    A = arc(48); v = []; f = []; g = lambda y, z, r: (y * r / MR, max(0, MZ + (z - MZ) * r / MR))
+    A = arc(48); v = []; f = []; g = lambda y, z, r: (y * r / MR, max(0 if r1 - r0 > .05 else .002, MZ + (z - MZ) * r / MR))
     for y, z in A: a, b = g(y, z, r0), g(y, z, r1); v += [(x0, *a), (x1, *a), (x1, *b), (x0, *b)]
     for i in range(len(A) - 1): f += [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for j in range(4)]
     f += [(0, 1, 2, 3), tuple(4 * (len(A) - 1) + q for q in (3, 2, 1, 0))]; o = mesh(name, v, f, m, kind, smooth=40); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
