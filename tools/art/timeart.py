@@ -223,6 +223,37 @@ def door():
     for k in range(12): a = k * math.pi / 6; d.polygon([(c + .41 * c * math.cos(a), c + .41 * c * math.sin(a)), (c + .22 * c * math.cos(a - .20), c + .22 * c * math.sin(a - .20)), (c + .10 * c * math.cos(a), c + .10 * c * math.sin(a)), (c + .22 * c * math.cos(a + .20), c + .22 * c * math.sin(a + .20))], fill=(196, 112, 62) if k % 2 else (40, 116, 118), outline=au)
     for k in range(12): a = k * math.pi / 6 + math.pi / 12 * 0; d.line((c + .44 * c * math.cos(a), c + .44 * c * math.sin(a), c + .995 * c * math.cos(a), c + .995 * c * math.sin(a)), fill=(112, 70, 44), width=0)
     speckle(im, .10, 3).save(f'{G}/chr_door.jpg', quality=93)
+def heavens():
+    """The roof of the machine: the night sky in gold on dark blue enamel, with a great sky-dial round the glass column."""
+    W, H = 2048, 1716; R = random.Random(40); y, x = np.mgrid[0:H, 0:W].astype(np.float32); cx, cy = W * .5214, H * .5; q = np.clip(np.hypot(x - cx, y - cy) / (W * .52), 0, 1)[..., None]; A = np.array((20, 62, 84), np.float32) * (1 - q) + np.array((8, 22, 44), np.float32) * q; im = Image.fromarray(np.clip(A + np.random.RandomState(4).normal(0, 1.2, (H, W, 1)), 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); G1, G2, G3 = (226, 178, 92), (150, 122, 74), (252, 232, 184)
+    def star(x, y, r, c=G3, n=4):
+        P = []
+        for i in range(n * 2): a = math.pi * i / n - math.pi / 2; k = r * (1 if i % 2 == 0 else .26); P.append((x + k * math.cos(a), y + k * math.sin(a)))
+        d.polygon(P, fill=c)
+    for i in range(520):
+        x, y, r = R.uniform(0, W), R.uniform(0, H), R.choice((1.2, 1.2, 1.6, 2.2)); d.ellipse((x - r, y - r, x + r, y + r), fill=R.choice((G1, G2, G3)))
+    U = W / 7.0      # one metre
+    for r, w in ((.34, 7), (.38, 2), (.80, 3), (.86, 9), (1.06, 9), (1.11, 3), (1.62, 3), (1.66, 2)): d.ellipse((cx - r * U, cy - r * U, cx + r * U, cy + r * U), outline=G1, width=w)
+    for i in range(72): a = i * math.pi / 36; r0, r1 = (.875, 1.045) if i % 6 == 0 else (1.00, 1.045); d.line((cx + r0 * U * math.cos(a), cy + r0 * U * math.sin(a), cx + r1 * U * math.cos(a), cy + r1 * U * math.sin(a)), fill=G1, width=5 if i % 6 == 0 else 2)
+    for i, s in enumerate(('XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')):
+        a = (i + .5) * math.pi / 6; t = Image.new('L', (150, 150)); ImageDraw.Draw(t).text((75, 75), s, font=font('Cinzel', 44), fill=255, anchor='mm', stroke_width=1, stroke_fill=255); t = t.rotate(-90 - math.degrees(a), Image.BICUBIC); x, y = cx + .945 * U * math.cos(a), cy + .945 * U * math.sin(a); im.paste(Image.new('RGB', t.size, G3), (int(x - 75), int(y - 75)), t)
+    for i in range(16): a = i * math.pi / 8; r0, r1 = .40, (.77 if i % 2 == 0 else .60); P = [(cx + r0 * U * math.cos(a + e), cy + r0 * U * math.sin(a + e)) for e in (-.10, .10)] + [(cx + r1 * U * math.cos(a), cy + r1 * U * math.sin(a))]; d.polygon(P, fill=G1 if i % 2 == 0 else G2)
+    for i in range(8):      # the moon getting fatter and thinner, all the way round
+        a = (i + .5) * math.pi / 4; x, y, r = cx + 1.36 * U * math.cos(a), cy + 1.36 * U * math.sin(a), .115 * U; off = 2.1 * r * (i / 4 if i < 4 else -(8 - i) / 4); k = r * 1.04; dark = (15, 48, 68)
+        if i == 0: d.ellipse((x - r, y - r, x + r, y + r), outline=G3, width=4); continue
+        d.ellipse((x - r, y - r, x + r, y + r), fill=G3)
+        if i != 4: d.ellipse((x - k - off, y - k, x + k - off, y + k), fill=dark)
+    C = dict(plough=([(0, 0), (.9, .12), (1.5, .42), (2.2, .70), (2.35, 1.35), (3.35, 1.30), (3.50, .55)], [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)]), orion=([(0, 0), (1.25, -.1), (.50, 1.25), (.75, 1.20), (1.0, 1.12), (.25, 2.5), (1.45, 2.35), (.62, -.5)], [(0, 1), (0, 2), (1, 4), (2, 3), (3, 4), (2, 5), (4, 6), (0, 7), (7, 1)]), cass=([(0, 0), (.6, .8), (1.25, .35), (1.85, 1.0), (2.5, .2)], [(0, 1), (1, 2), (2, 3), (3, 4)]), swan=([(0, 0), (.6, .6), (1.3, 1.25), (2.2, 2.1), (.1, 1.5), (1.5, 0)], [(0, 1), (1, 2), (2, 3), (1, 4), (1, 5)]), lion=([(0, .3), (.4, 0), (.8, .25), (.75, .75), (.9, 1.3), (2.4, 1.2), (3.1, 1.35), (2.45, .6)], [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 5), (7, 3)]))
+    for k, x0, y0, s, tw in (('plough', 90, 120, 128, .05), ('orion', 170, 1190, 130, -.1), ('cass', 1640, 150, 130, .15), ('lion', 1640, 1390, 112, -.10), ('swan', 110, 640, 120, .1), ('swan', 1690, 760, 118, -.5), ('cass', 860, 1560, 104, 0), ('cass', 860, 60, 104, 3.14159)):
+        P, L = C[k]; ca, sa = math.cos(tw), math.sin(tw); mx, my = (x0 + 250 if tw > 3 else x0), (y0 + 100 if tw > 3 else y0); P = [(mx + s * (a * ca - b * sa), my + s * (a * sa + b * ca)) for a, b in P]
+        for a, b in L: d.line((*P[a], *P[b]), fill=G2, width=4)
+        for j, (a, b) in enumerate(P): star(a, b, 19 + 7 * (j % 3))
+    im.save(f'{G}/chr_heavens.jpg', quality=94)
+def plate():
+    """A brass nameplate for the front of the machine."""
+    N, H_ = 1400, 260; y = np.linspace(0, 1, H_)[:, None, None]; im = Image.fromarray(((np.array((214, 160, 80)) * (1 - y) + np.array((158, 106, 46)) * y) * np.ones((H_, N, 1)) + np.random.RandomState(2).normal(0, 3, (H_, N, 1))).clip(0, 255).astype('uint8')); d = ImageDraw.Draw(im); K = (52, 28, 12); d.rounded_rectangle((16, 16, N - 16, H_ - 16), 40, outline=K, width=7); d.rounded_rectangle((32, 32, N - 32, H_ - 32), 28, outline=K, width=3); d.text((N / 2, 104), "QUILL'S PATENT TIME ENGINE", font=font('Cinzel', 74), fill=K, anchor='mm', stroke_width=1, stroke_fill=K); d.text((N / 2, 190), 'No. 1. Please wipe your feet.', font=font('IMFeENrm28P', 60), fill=K, anchor='mm')
+    for x in (62, N - 62): d.ellipse((x - 17, 113, x + 17, 147), fill=K); d.ellipse((x - 11, 119, x + 11, 141), fill=(222, 176, 96))
+    im.save(f'{G}/chr_plate.jpg', quality=94)
 def rain():
     """Looking up through a skylight at a wet grey evening, with drops and dribbles all over the glass."""
     W, H = 1536, 1024; c = cloudy(W, H, (700, 300, 120, 40), 12); t = np.linspace(0, 1, H)[:, None]; a = np.stack([(.36 + .22 * c) * (1 - .15 * t) + .05 * t, (.42 + .22 * c) * (1 - .10 * t) + .03 * t, (.55 + .20 * c)], -1); im = rgb(a).filter(ImageFilter.GaussianBlur(6)); R = random.Random(5); A = np.asarray(im, 'f4') / 255; hi, lo = Image.new('L', (W, H), 0), Image.new('L', (W, H), 0); dh, dl = ImageDraw.Draw(hi), ImageDraw.Draw(lo)
@@ -232,7 +263,7 @@ def rain():
     l, h = (np.asarray(q.filter(ImageFilter.GaussianBlur(1.1)), 'f4')[..., None] / 255 for q in (lo, hi)); rgb(A * (1 - .45 * l) + h * np.array((.42, .46, .52))).save(f'{G}/chr_rain.jpg', quality=92)
 
 
-NAMES = dict(ages=('ages', 'views'), paper=('paper',), blueprints=('blue',), chalk=('chalk',), rug=('rug',), dials=('dials', 'great'), rain=('rain',), door=('door',))
+NAMES = dict(ages=('ages', 'views'), paper=('paper',), blueprints=('blue',), chalk=('chalk',), rug=('rug',), dials=('dials', 'great'), rain=('rain',), heavens=('heavens',), plate=('plate',), door=('door',))
 def make(force=False):
     for f, L in NAMES.items():
         if force or not all(os.path.exists(f'{G}/chr_{n}.jpg') for n in L): globals()[f]()

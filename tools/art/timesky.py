@@ -1,12 +1,12 @@
 """Two views for the Time Machine, painted from 3D models: the glass city above the clouds at the far end of time, and a beach in Mauritius in 1660.
 
-    python timesky.py far|beach [pixels per degree] [samples]
-Angles go anticlockwise from +x (east), so 180 is due west. Makes gen/chr_vista.jpg and gen/chr_dawn.jpg."""
+    python timesky.py far|east|beach [pixels per degree] [samples]
+Angles go anticlockwise from +x (east), so 180 is due west. East is the quieter side, behind the machine; it joins on at both ends of far. Makes gen/chr_vista.jpg, gen/chr_east.jpg and gen/chr_dawn.jpg."""
 import sys
 PART = sys.argv.pop(1) if len(sys.argv) > 1 else 'far'
 from santasky import *
 import airsky
-A0, A1, E0, E1 = {'beach': (80, 280, -60, 60)}.get(PART, (64, 296, -52, 62)); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 4; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 12; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); FAR = PART == 'far'; SUN = (222, 7) if FAR else (212, 30)
+A0, A1, E0, E1 = {'beach': (80, 280, -60, 60), 'east': (-64, 64, -52, 62)}.get(PART, (64, 296, -52, 62)); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 4; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 12; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); FAR = PART in ('far', 'east'); EAST = PART == 'east'; SUN = (222, 7) if FAR else (212, 30)
 pol = lambda a, d: (d * math.cos(rad(a)), d * math.sin(rad(a))); wave = lambda x, y, s, k: airsky.rough(np.asarray(x, 'f8'), np.asarray(y, 'f8'), s, k)
 
 
@@ -74,10 +74,11 @@ def far():
     for a, d, z, r in ((157, 120, -9, 17), (199, 150, 10, 15), (232, 170, -16, 21), (121, 190, 6, 20), (181, 240, 30, 18), (252, 260, 22, 20), (95, 230, -14, 22), (143, 330, 44, 22)): island(Q, *pol(a, d * .86), z + 6, r * 1.25, R)
     for _ in range(46):      # little boats of light, going home
         a, d, z = R.uniform(75, 285), R.uniform(90, 700), R.uniform(-22, 60); x, y = pol(a, d); s = .5 + d / 420; t = R.uniform(0, 6.28); pipe(Q, 'glass', [(x + math.cos(t) * s * u, y + math.sin(t) * s * u, z) for u in np.linspace(-1.5, 1.5, 9)], lambda u, s=s: s * .42 * math.sin(math.pi * min(.98, max(.02, u))), 8); pipe(Q, 'warm', [(x + math.cos(t) * s * u, y + math.sin(t) * s * u, z - s * .30) for u in (-.9, .9)], s * .10, 6)
+    if EAST: [spire(Q, *pol(a, d), h, r, R, k) for a, d, h, r, k in ((52, 620, 70, 20, 0), (38, 900, 120, 28, 1), (17, 760, 84, 22, 3), (-12, 940, 110, 30, 0), (-33, 700, 74, 21, 2), (-52, 860, 104, 26, 1))]; [island(Q, *pol(a, d), z, r, R) for a, d, z, r in ((44, 210, 8, 20), (-40, 190, 2, 21), (6, 330, 26, 26))]
     Q.done(M)
-def heavens():
+def heavens(turn=0):
     """Dusk going over to night: stars, a great ringed world, two moons and a ribbon of green light."""
-    xx = np.linspace(A1, A0, W)[None, :].repeat(H, 0); yy = np.linspace(E1, E0, H)[:, None].repeat(W, 1); a = np.zeros((H, W, 3), 'f4'); stops = [(-40, (.62, .36, .50)), (-3, (.98, .62, .52)), (1, (1.0, .70, .52)), (6, (.96, .55, .56)), (13, (.66, .36, .62)), (24, (.30, .22, .54)), (40, (.105, .115, .36)), (62, (.040, .055, .20))]
+    xx = (np.linspace(A1, A0, W) + turn)[None, :].repeat(H, 0); yy = np.linspace(E1, E0, H)[:, None].repeat(W, 1); a = np.zeros((H, W, 3), 'f4'); stops = [(-40, (.62, .36, .50)), (-3, (.98, .62, .52)), (1, (1.0, .70, .52)), (6, (.96, .55, .56)), (13, (.66, .36, .62)), (24, (.30, .22, .54)), (40, (.105, .115, .36)), (62, (.040, .055, .20))]
     for c in range(3): a[..., c] = np.interp(yy, [s[0] for s in stops], [s[1][c] for s in stops])
     d3 = np.stack([np.cos(np.radians(yy)) * np.cos(np.radians(xx)), np.cos(np.radians(yy)) * np.sin(np.radians(xx)), np.sin(np.radians(yy))], -1); ang = lambda A, E: np.degrees(np.arccos(np.clip(d3 @ np.array((math.cos(rad(E)) * math.cos(rad(A)), math.cos(rad(E)) * math.sin(rad(A)), math.sin(rad(E)))), -1, 1))); g = ang(*SUN)[..., None]; a += np.array((1.0, .50, .28)) * (.34 * np.exp(-g / 22) + .30 * np.exp(-g / 7)); hi = np.clip((yy - 10) / 26, 0, 1)
     n1 = wave(xx / 26, yy / 1.9 + .6 * wave(xx, xx * 0, 17, 5), 1, 3) * .6 + wave(xx / 9, yy / .8 + wave(xx, xx * 0, 8, 6), 1, 4) * .32      # thin high cloud, and the green ribbons
@@ -161,7 +162,7 @@ def rig(path, samples):
 
 
 if __name__ == '__main__':
-    print(PART, W, H, flush=True); (far if FAR else beach)(); p = f'{G}/_chr_{PART}.png'; rig(p, SPP); L = np.asarray(Image.open(p).convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = heavens() if FAR else blue(); out = s * (1 - al) + L[..., :3] * al
+    print(PART, W, H, flush=True); (far if FAR else beach)(); p = f'{G}/_chr_{PART}.png'; rig(p, SPP); L = np.asarray(Image.open(p).convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = heavens() if PART == 'far' else blue() if not FAR else (lambda k: heavens() * (1 - k) + heavens(360) * k)((lambda q: q * q * (3 - 2 * q))(np.clip((32 - np.linspace(A1, A0, W)) / 64, 0, 1))[None, :, None]); out = s * (1 - al) + L[..., :3] * al
     if FAR:      # lights have a little halo
         src = np.clip((L[..., :3] * al - .72) * 2.4, 0, 1) * (np.linspace(E1, E0, H)[:, None, None] < 30); im = Image.fromarray((src * 255).astype('uint8')); out = out + sum(k * np.asarray(im.filter(ImageFilter.GaussianBlur(r * PPD)), 'f4') / 255 for k, r in ((.20, .16), (.22, .6), (.20, 1.8)))
-    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')).save(f"{G}/chr_{'vista' if FAR else 'dawn'}.jpg", quality=95); print(PART, 'done', flush=True)
+    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')).save(f"{G}/chr_{'east' if EAST else 'vista' if FAR else 'dawn'}.jpg", quality=95); print(PART, 'done', flush=True)
