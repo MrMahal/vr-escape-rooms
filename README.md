@@ -6,7 +6,7 @@ Play: https://mrmahal.github.io/vr-escape-rooms/
 
 ## Themes
 
-Clockmaker's Mansion, The Lost Temple, The Wizard's Academy, The Maharaja's Palace, Halcyon Station, Museum Heist, Pirate Galleon, Midnight Express, Luxury Apartment, Pharaoh's Pyramid, The Giant's Kitchen, The Samurai Castle, The Sky Airship, The Wild West Bank, The Viking Ice Hall, The Lost City of Atlantis, Santa's Workshop, The Sweet Factory and The Victorian Detective. Each has three sections behind secret doors and takes about an hour on medium.
+Clockmaker's Mansion, The Lost Temple, The Wizard's Academy, The Maharaja's Palace, Halcyon Station, Museum Heist, Pirate Galleon, Midnight Express, Luxury Apartment, Pharaoh's Pyramid, The Giant's Kitchen, The Samurai Castle, The Sky Airship, The Wild West Bank, The Viking Ice Hall, The Lost City of Atlantis, Santa's Workshop, The Sweet Factory, The Victorian Detective and Dinosaur Island. Each has three sections behind secret doors and takes about an hour on medium.
 
 ## Working on it
 

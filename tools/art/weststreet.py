@@ -62,12 +62,12 @@ def build():
     for a, R in ((-1.15, .62), (1.15, .50)):
         for b in (-.78, .78):
             o = lathe('wh', [(R - .07, -.03), (R, -.03), (R, .03), (R - .07, .03), (R - .07, -.03)], L(a, b, R), M['oak'], seg=40, rot=(90, 0, t)); cyl('hu', .09, .16, L(a, b, R), M['oak'], seg=14, rot=(90, 0, t)); [cyl('sp', .022, 2 * R - .08, L(a, b, R), M['oak'], seg=8, rot=(k * 30, 0, t) if False else (0, k * 30, t)) for k in range(6)]
-    # the water tower behind the store, a wind pump, and cactus
+    # the water tower behind the store, a wind pump, and cactus (none near the bank: from the office next door anything that stands on the near ground lies flat along it)
     wx, wy = -12.0, YF - 7.5; cyl('wt', 1.55, 2.3, (wx, wy, GZ + 7.6), M['plank'], seg=26); lathe('wr', [(1.75, 0), (0, 1.15)], (wx, wy, GZ + 8.75), roof, seg=26); [lathe('wi', [(1.56, -.04), (1.59, -.04), (1.59, .04), (1.56, .04)], (wx, wy, GZ + 6.7 + .6 * k), M['iron'], seg=26) for k in range(4)]; [beam3('wl', (wx + a * 1.5, wy + b * 1.5, GZ), (wx + a * 1.1, wy + b * 1.1, GZ + 6.5), .20, .20, M['plank']) for a in (-1, 1) for b in (-1, 1)]; [beam3('wl', (wx - q * 1.35, wy + 1.35, GZ + 2), (wx + q * 1.2, wy + 1.2, GZ + 5.6), .10, .10, M['plank']) for q in (-1, 1)]
     wx, wy = 6.45, YF - 9; [beam3('pl', (wx + a * .9, wy + b * .9, GZ), (wx + a * .10, wy + b * .10, GZ + 9.0), .09, .09, M['iron']) for a in (-1, 1) for b in (-1, 1)]; [beam3('pl', (wx - .9 + .8 * k / 5, wy + .8, GZ + 9 * k / 5), (wx + .9 - .8 * k / 5, wy + .8, GZ + 9 * k / 5), .05, .05, M['iron']) for k in range(1, 5)]
     for k in range(14): a = rad(k * 360 / 14); o = box_((.26, .02, .86), (wx + .74 * math.sin(a), wy + 1.0, GZ + 9.2 + .74 * math.cos(a)), trim, rot=(12, math.degrees(a), 0), b=0)
     box_((.9, .03, .6), (wx - 1.2, wy - .3, GZ + 9.2), M['barn'], b=.01)
-    for X, Y, s in ((-6.3, YF + 5.6, 2.3), (19.5, YF + 2, 3.0), (-18.6, YF + 2.6, 2.6)): cactus(X, Y, GZ, M, s, pot=False)
+    for X, Y, s in ((19.5, YF + 2, 3.0), (-18.6, YF + 2.6, 2.6)): cactus(X, Y, GZ, M, s, pot=False)
     r = random.Random(3); bush = flat('streetbush', (.20, .19, .08), .95)
     for i in range(60):
         X, Y = r.uniform(-26, 26), r.choice((r.uniform(-10.2, -5), r.uniform(-34, -23))); q = r.uniform(.05, .12) if Y > -11 else r.uniform(.3, .8); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=q, location=(X, Y, GZ + q * .3)); o = bpy.context.object; o.scale = (1.3, 1, .7); _finish(o, M['rock'] if Y > -11 else bush, 'static', 0, 'box', None)
@@ -77,12 +77,16 @@ def build():
     return M
 
 
-def shoot(W, SPP):
+def shoot(W, SPP, strip=None):
+    """strip=(.80, .87) only paints that upright strip again and sets it into the picture that's there."""
     a0, a1, e0, e1 = SEE; H = round(W * (e1 - e0) / (a1 - a0)); sundown(5.4); lamp('AREA', (0, -4.0, 9.5), (1, .74, .50), 2500, 16, (52, 0, 0), 4); sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.66, .50, .58, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
     c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(co); co.location = EYE; sc.camera = co; c.type = 'PANO'; c.clip_end = 400; cy = c if hasattr(c, 'panorama_type') else c.cycles; cy.panorama_type = 'EQUIRECTANGULAR'; co.rotation_euler = (rad(90), 0, rad((a0 + a1) / 2 - 90)); hf = (a1 - a0) / 2; cy.longitude_min, cy.longitude_max = -rad(hf), rad(hf); cy.latitude_min, cy.latitude_max = rad(e0), rad(e1)
-    sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{G}/_west_street.png'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 3; bpy.ops.render.render(write_still=True)
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{G}/_west_street.png' if not strip else f'{G}/_west_strip.png'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 3
+    if strip: sc.render.use_border = True; sc.render.use_crop_to_border = False; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = strip[0], strip[1], 0, 1
+    bpy.ops.render.render(write_still=True)
+    if strip: old = _I.open(f'{G}/_west_street.png').convert('RGBA'); x0, x1 = round(strip[0] * W) + 4, round(strip[1] * W) - 4; old.paste(_I.open(f'{G}/_west_strip.png').convert('RGBA').crop((x0, 0, x1, H)), (x0, 0)); old.save(f'{G}/_west_street.png')
     # cut-out edges: keep the colour going a little way past them so they never show a dark line
     from PIL import ImageFilter; im = _I.open(f'{G}/_west_street.png').convert('RGBA'); a = np.asarray(im).copy(); solid = a[..., 3] > 128; fill = np.asarray(im.convert('RGBa').filter(ImageFilter.GaussianBlur(6)).convert('RGBA')); a[~solid, :3] = np.where(fill[~solid, 3:4] > 2, fill[~solid, :3], (120, 90, 70)); a[..., 3] = np.where(solid, 255, 0); _I.fromarray(a).save(f'{G}/west_street.png')
 
 
-if __name__ == '__main__': build(); shoot(int(sys.argv[1]) if len(sys.argv) > 1 else 1400, int(sys.argv[2]) if len(sys.argv) > 2 else 16); print('street done')
+if __name__ == '__main__': build(); shoot(int(sys.argv[1]) if len(sys.argv) > 1 else 1400, int(sys.argv[2]) if len(sys.argv) > 2 else 16, tuple(map(float, sys.argv[3].split(','))) if len(sys.argv) > 3 else None); print('street done')
