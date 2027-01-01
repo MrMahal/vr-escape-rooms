@@ -1,0 +1,13 @@
+/** What Sten the puffin says. Also shown as subtitles. */
+export const LINES = {
+  intro: "Oh, good, you're in. Shut the door behind you, you're letting the winter get warm. I'm Sten. I'm a puffin. The helmet was my uncle's, and he was a bigger puffin. Now then. It's the longest night of the year, and the whole village ought to be sailing down the fjord to the Winter Feast. But the old jarl's ship is frozen in at the quay, and everybody clever has gone on ahead by sledge. So that leaves you and me. The way down to the boathouse is behind that carved tree, and it won't open till the hall's been put straight. There are shields off the wall, and a cloth half made on the loom. You do the lifting. I'll do the watching.",
+  shields: "Oh, that's smart, that is. Every colour looking at its friend. Mine only has the two colours, but then I only have the one shield.",
+  loom: "Look at that! That'll go on the long table, right under the herring. I've sat under that loom for years, and I never knew which foot did what. I've only got the two.",
+  tafl: "Got them, every last one! They always look so surprised. And there goes the tree, half of it up and half of it down. Mind your wings. The old folk dug right through into the glacier, back there, so as to have a short way to the boats. It's a little bit chilly. I'd keep moving.",
+  flake: "Twenty-six, whichever way you count it! They say there are no two snowflakes the same. I checked a few. They got bored before I did.",
+  rings: "There she is, the jarl's own ship, with her sail up and everything. That's how she's supposed to look. Not stuck. We're getting to that.",
+  blocks: "Every block cut to measure. Stand back a bit, it's going! There. You'd never know there had been a wall. I can smell the sea, and tar, and just a hint of old fish. It's lovely. That's the boathouse.",
+  paint: "He's looking much better with a bit of colour. I never like to see a dragon with a pale face. He'll go on the front, and all the whales will get out of the way.",
+  oars: "That's the lot, and nobody got one on the foot. I told them to stack those oars tidily. Nobody listens to a puffin.",
+  ending: "You've done it! There's black water all the way from the prow to the sea! Hold on to your hat, here go the great doors. Oh. Oh, would you look at that. I've lived here all my life, and it still makes me forget what I was going to say. That's the northern lights. My uncle said it's all the old ships up there, with their sails on fire. And down comes ours, with the raven on it! They'll see that from the feast. They'll be lighting the big bonfire for us now, and somebody will be keeping a seat warm. You'd better have this one on me. Happy midwinter, shipmate. If anybody asks, I did the watching.",
+};

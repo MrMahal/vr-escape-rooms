@@ -345,7 +345,9 @@ def floes(M, at=(-19.5, 0, 1.6), x0=-18.8, r1=58.0):
         for j in range(m):
             for i in range(n): k = j * (n + 1) + i; f.append((k, k + 1, k + n + 2, k + n + 1))
         return backcloth(name, v, f, uv, pic)
-    ring('floe', (E0, E1), picture('vikvista_floe', f'{G}/vik_sky.jpg', 1), -35.2, -math.degrees(math.atan2(h, r1)), 24); ring('foot', (-89, -35), picture('vikvista_foot', f'{G}/vik_foot.jpg', 1), -88, -35.2, 12, 80, 280)
+    ring('floe', (E0, E1), picture('vikvista_floe', f'{G}/vik_sky.jpg', 1), -35.2, -math.degrees(math.atan2(h, r1)), 24); foot = picture('vikvista_foot', f'{G}/vik_foot.jpg', 1); ring('foot', (-89, -35), foot, -88, -35.2, 12, 80, 280)
+    # plain dark water from the doors to where the painted water starts
+    X0, X1, Y0, Y1 = -20.6, x0 + .10, -8.0, 6.0; backcloth('brim', [(X0, Y0, SEA - .012), (X1, Y0, SEA - .012), (X1, Y1, SEA - .012), (X0, Y1, SEA - .012)], [(0, 1, 2, 3)], [(.04, .10), (.05, .10), (.05, .12), (.04, .12)], foot)
 
 
 def longship(x0, x1, cy, M, B=.95, sheer=-.22, seed=3):
