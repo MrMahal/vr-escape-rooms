@@ -184,8 +184,17 @@ def cameo():
     d.ellipse([cx - 404, cy - 474, cx + 404, cy + 474], outline=RUST, width=10); d.ellipse([cx - 424, cy - 494, cx + 424, cy + 494], outline=INK, width=3); fit(d, cx, h * .905, 'MISS CLEMENTINE HART', 74, INK, w * .80); im.save(f'{G}/west_cameo.jpg', quality=93)
 
 
+def strata():
+    """Layers of red sandstone, 10 m wide (repeats without a join) and 16 m high, for the cliff round the porch and the boulders."""
+    w, h = 2048, 3072; r = np.random.default_rng(8); tx = os.environ['ASSETS'] + '/tex/'; g = lambda f, a, b: np.tile(np.asarray(Image.open(tx + f).convert('L').resize((w // a, h // b), Image.LANCZOS), 'f4') / 255, (b, a)); d = g('rock_wall_10_diff.jpg', 2, 3); d /= d.mean(); e = g('red_sandstone_wall_diff.jpg', 4, 6); e /= e.mean()
+    x = np.arange(w) / w * 2 * np.pi; wob = sum(r.uniform(4, 15) / k * np.sin(k * x + r.uniform(0, 6.28)) for k in range(1, 7)); rows = np.arange(h)[:, None] + wob[None]
+    def layers(n, lo): q = np.sort(r.uniform(0, h, n)); v = r.random(n + 1); i = np.searchsorted(q, rows); return lo + (1 - lo) * v[i]
+    a = layers(26, 0) * .55 + layers(110, 0) * .30 + .15 * np.sin(rows * .21) ** 2; lo, hi = np.array([.50, .245, .150]), np.array([.90, .57, .37]); c = lo + (hi - lo) * np.clip(a, 0, 1)[..., None]; edge = np.abs(np.diff(layers(26, 0), axis=0, prepend=0)) > .05; dark = np.asarray(Image.fromarray((edge * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5)), 'f4') / 255; c = c * (1 - .9 * dark[..., None]) * (d ** .75)[..., None] * (1 + (e - 1) * .25)[..., None]
+    Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).save(f'{G}/west_strata.jpg', quality=93); Image.fromarray((np.clip(c * np.array([1.02, 1.16, 1.22]) + .09, 0, 1) * 255).astype('uint8')).resize((512, 768), Image.LANCZOS).save(f'{G}/west_strata_pale.jpg', quality=92)
+
+
 def make():
-    for n, f in (('mural.jpg', mural), ('paper.jpg', damask), ('paper2.jpg', damask2), ('hide.jpg', cowhide), ('cameo.jpg', cameo), ('tin.jpg', tin), ('signs.jpg', signs), ('notices.jpg', notices), ('rug.jpg', rug), ('mat.jpg', mat_), ('boxes.jpg', boxes), ('glass.png', glass)):
+    for n, f in (('mural.jpg', mural), ('paper.jpg', damask), ('paper2.jpg', damask2), ('hide.jpg', cowhide), ('cameo.jpg', cameo), ('tin.jpg', tin), ('strata.jpg', strata), ('signs.jpg', signs), ('notices.jpg', notices), ('rug.jpg', rug), ('mat.jpg', mat_), ('boxes.jpg', boxes), ('glass.png', glass)):
         if not os.path.exists(f'{G}/west_{n}'): f()
 
 

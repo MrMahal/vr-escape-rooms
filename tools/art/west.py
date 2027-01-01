@@ -249,3 +249,53 @@ def chair(x, y, rot, M, m='oak'):
     for i in range(12): f += [(4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k) for k in range(4)]
     f += [(3, 2, 1, 0), (48, 49, 50, 51)]; t = mesh('ct', v, f, M[m], smooth=50); bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(t.data); bm.free(); A(t)
     o = join('chair', P, 'static', (0, 0, 0)); o.location = (x, y, 0); o.rotation_euler = (0, 0, rad(rot)); return o
+
+
+GROUND = -3.75      # the canyon floor, seen from the porch. The herd in vault.js runs on it.
+def clumps(seed=6):
+    """Where the boulders (first twelve) and the sagebrush stand: x, y, size."""
+    r = random.Random(seed); P = []
+    for i in range(44): a = rad(r.uniform(112, 248)); q = r.uniform(4.6, 15.6); P.append((-19.5 + q * math.cos(a), q * math.sin(a), r.uniform(.22, .55) if i < 12 else r.uniform(.14, .30)))
+    return P
+
+
+def apron(M, at=(-19.5, 0, 1.6), e=-19.0):
+    """The nearest piece of canyon floor, as far out as where the painted one takes over, coloured to match it all the way round."""
+    R = (at[2] - GROUND) / math.tan(rad(-e)); src = f'{G}/west_sky.jpg'; p = f'{G}/west_apron_vista.jpg'; n = 3072
+    if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(src):
+        from PIL import ImageFilter; _I.MAX_IMAGE_PIXELS = None; A0, A1, E0, E1 = SKY; im = np.asarray(_I.open(src).convert('RGB'), 'f4') / 255; h, w = im.shape[:2]; row = int((E1 - e) / (E1 - E0) * h); band = np.median(im[row - 26:row + 26], 0); k = 181; pad = np.pad(band, ((k, k), (0, 0)), 'edge'); med = np.stack([np.median(pad[i:i + 2 * k:9], 0) for i in range(w)]); g = np.ones(121) / 121; med = np.stack([np.convolve(np.pad(med[:, c], 60, 'edge'), g, 'valid') for c in range(3)], 1)
+        yy, xx = np.mgrid[0:n, 0:n].astype('f4'); X = (xx + .5) / n * 2 - 1; Y = 1 - (yy + .5) / n * 2; r = np.hypot(X, Y); az = np.degrees(np.arctan2(Y, X)) % 360; u = np.clip((A1 - az) / (A1 - A0) * w, 0, w - 1).astype(int); rim = med[u]; mid = med.mean(0) * .95; t = np.clip(r, 0, 1)[..., None] ** 1.5; base = mid * (1 - t) + rim * t
+        d = np.asarray(_I.open(os.environ['ASSETS'] + '/tex/cracked_red_ground_diff.jpg').convert('L').resize((768, 768), _I.LANCZOS), 'f4') / 255; d = np.tile(d, (4, 4)); s = np.asarray(_I.open(os.environ['ASSETS'] + '/tex/terrain_red_01_diff.jpg').convert('L').resize((512, 512), _I.LANCZOS), 'f4') / 255; s = np.tile(s, (6, 6)); big = westart.cloudy(n, n, (900, 420, 160, 60), 31); stones = np.clip((westart.cloudy(n, n, (260, 90), 5) - .50) * 5, 0, 1); f = (d / d.mean()) ** .8 * (1 + (s / s.mean() - 1) * .42 * stones) * (.84 + .32 * big); fade = np.clip((1 - r) / .16, 0, 1); f = f / f.mean(); f = 1 + (f - 1) * (.12 + .62 * fade); out = base * f[..., None]; el = -np.degrees(np.arctan2(math.tan(rad(-e)), np.maximum(r, .01))); v = (E1 - el) / (E1 - E0) * h; real = im[np.clip(v, 0, h - 1).astype(int), u]; t = np.clip((r - .74) / .20, 0, 1); t = (t * t * (3 - 2 * t) * (el > E0 + .6))[..., None]; out = out * (1 - t) + real * t        # the outer part is the painting itself, laid flat, so there's no edge to see
+        from PIL import ImageDraw; sh = _I.new('L', (n, n), 0); dr = ImageDraw.Draw(sh); px = n / 2 / R; sx, sy = math.cos(rad(32)), math.sin(rad(32))
+        for x, y, s_ in clumps():
+            for k in range(14): q = s_ * (k * .26 - .2); w_ = s_ * (1.15 - k * .055); X0, Y0 = n / 2 + (x - at[0] + q * sx) * px, n / 2 - (y - at[1] + q * sy) * px; dr.ellipse((X0 - w_ * px, Y0 - w_ * px, X0 + w_ * px, Y0 + w_ * px), fill=255)
+        out = out * (1 - .46 * np.asarray(sh.filter(ImageFilter.GaussianBlur(7)), 'f4') / 255)[..., None]; _I.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(p, quality=93)
+    m = picture('westvista_apron', p, 1); N = 64; v = [(at[0], at[1], GROUND)]; uv = [(.5, .5)]; f = []
+    for i in range(N + 1): a = rad(84 + 192 * i / N); v.append((at[0] + R * math.cos(a), at[1] + R * math.sin(a), GROUND)); uv.append((.5 + .5 * math.cos(a), .5 + .5 * math.sin(a)))
+    return backcloth('apron', v, [(0, i + 1, i + 2) for i in range(N)], uv, m)
+
+
+def strata_(pale=''): return picture('wesstrata' + pale, f'{G}/west_strata{pale}.jpg', .95)
+
+
+def cliff(M, x0=-18.84, seed=5):
+    """The red cliff the old mine was dug into, curving round on both sides of the porch."""
+    r = np.random.default_rng(seed); ny, nz = 76, 26; Y = np.concatenate([-np.geomspace(3.0, 27, ny // 2)[::-1], np.geomspace(3.0, 27, ny // 2)]); Z = np.linspace(GROUND - .4, 11.5, nz); k = [(r.uniform(.25, 1.5), r.uniform(.2, 1.3), r.uniform(0, 6.28), r.uniform(0, 6.28)) for _ in range(9)]; v = []
+    for z in Z:
+        for y in Y: d = abs(y) - 3.0; q = min(1, d / 1.2); h = sum(math.sin(a * y + c) * math.sin(b * z + e) / (1 + .6 * i) for i, (a, b, c, e) in enumerate(k)); ledge = .34 * (math.floor(z / 1.35 + .25 * math.sin(y * .4)) % 2) + .10 * math.sin(z * 5.2 + .5 * math.sin(y)); v.append((x0 - q * (.05 + .46 * abs(h) + ledge * .8 + .020 * d ** 1.75 + .16 * max(0, 1.5 - (z - GROUND)) ** 1.5), y, z))
+    f = [(j * ny + i, j * ny + i + 1, (j + 1) * ny + i + 1, (j + 1) * ny + i) for j in range(nz - 1) for i in range(ny - 1)]; V = np.array(v).reshape(nz, ny, 3); arc = np.zeros((nz, ny)); arc[:, 1:] = np.cumsum(np.hypot(np.diff(V[..., 0], axis=1), np.diff(V[..., 1], axis=1)), 1); arc = np.median(arc, 0); mat = strata_(); me = bpy.data.meshes.new('cliff'); me.from_pydata(v, [], [q[::-1] for q in f]); l = me.uv_layers.new(name='UV0')
+    for i, q in enumerate(me.loops): l.data[i].uv = (arc[q.vertex_index % ny] / 10, (v[q.vertex_index][2] + 5) / 16 + .03 * math.sin(arc[q.vertex_index % ny] * .25))
+    return _finish(obj('cliff', me), mat, 'static', 0, None, 50)
+
+
+def brush(M, seed=6):
+    """Real boulders and sagebrush between the porch and the painted ground."""
+    r = random.Random(seed); sage = flat('wessage', (.215, .200, .095), .95)
+    for i, (x, y, s) in enumerate(clumps(seed)):
+        big = i < 12
+        for k in range(1 if big else 4):
+            px, py = (x, y) if big else (x + r.uniform(-.8, .8) * s, y + r.uniform(-.8, .8) * s); z = s * (.30 if big else r.uniform(.25, .7)); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2 if big else 1, radius=s * (1 if big else r.uniform(.45, .75)), location=(px, py, GROUND + z), rotation=(r.random() * 6, r.random() * 6, r.random() * 6)); o = bpy.context.object
+            for w in o.data.vertices: w.co *= 1 + r.uniform(-.16, .12)
+            o.scale = (1.3, 1.0, .75) if big else (1, 1, .8); _finish(o, strata_('_pale') if big else sage, 'static', 0, 'box', 30)
+            if big:
+                for l in o.data.uv_layers.active.data: l.uv = (l.uv[0] * .2 + i * .13, l.uv[1] * .125 + i * .07)
