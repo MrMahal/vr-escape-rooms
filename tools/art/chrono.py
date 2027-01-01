@@ -158,8 +158,8 @@ def halves(x, M):
     """The great clock face in two halves, which slide apart into the wall. It says four o'clock."""
     R_ = DR + .045; t = .05; n = 60; K = DR - .012
     for s, nm in ((1, 'faceN'), (-1, 'faceS')):
-        A = np.linspace(0, math.pi, n + 1); m = n + 1; C = lambda r, x_: [(x_, s * r * math.sin(a), DZ + r * math.cos(a)) for a in A]; v = [(x, 0, DZ)] + C(K, x) + C(R_, x) + [(x - t, 0, DZ)] + C(R_, x - t); I, O, B = 1, 1 + m, 2 + 2 * m; f = [(0, I + i, I + i + 1) for i in range(n)] + [(I + i, O + i, O + i + 1, I + i + 1) for i in range(n)] + [(O + i, B + i, B + i + 1, O + i + 1) for i in range(n)] + [(B - 1, B + i + 1, B + i) for i in range(n)] + [(0, B - 1, B, O, I), (0, I + n, O + n, B + n, B - 1)]
-        U = lambda r, a: (.5 + .4985 * s * r * math.sin(a), .5 + .4985 * r * math.cos(a)); uv = [(.5, .5)] + [U(K / DR, a) for a in A] + [U(1, a) for a in A] + [(.5, .5)] + [U(1, a) for a in A]; o = sheet('hf', v, f, uv, M['great'], 30)
+        A = np.linspace(0, math.pi, n + 1); m = n + 1; C = lambda r, x_: [(x_, s * r * math.sin(a), DZ + r * math.cos(a)) for a in A]; v = [(x, 0, DZ)] + C(K, x) + C(R_, x) + [(x - t, 0, DZ)] + C(R_, x - t); I, O, B = 1, 1 + m, 2 + 2 * m; E_ = len(v); v += [v[j] for j in (0, B - 1, B, O, I, B + n, O + n, I + n)]; f = [(0, I + i, I + i + 1) for i in range(n)] + [(I + i, O + i, O + i + 1, I + i + 1) for i in range(n)] + [(O + i, B + i, B + i + 1, O + i + 1) for i in range(n)] + [(B - 1, B + i + 1, B + i) for i in range(n)] + [(E_, E_ + 1, E_ + 2, E_ + 3, E_ + 4), (E_, E_ + 7, E_ + 6, E_ + 5, E_ + 1)]
+        U = lambda r, a: (.5 + .4985 * s * r * math.sin(a), .5 + .4985 * r * math.cos(a)); uv = [(.5, .5)] + [U(K / DR, a) for a in A] + [U(1, a) for a in A] + [(.5, .5)] + [U(1, a) for a in A] + [(.5, .994)] * 8; o = sheet('hf', v, f, uv, M['great'], 30)
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); join(nm, [o], 'move', (x, s * DR / 2, DZ)).visible_shadow = False
 def pocket(x0, x1, half, M):
     """The dark slot a pair of sliding halves goes into, between two plates with a round hole in each."""
