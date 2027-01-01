@@ -6,7 +6,7 @@ import os, sys, math, random
 import numpy as np
 import bpy
 from mathutils import Vector
-from PIL import Image
+from PIL import Image, ImageFilter
 A = os.environ['ASSETS']; G = A + '/gen'; T = A + '/tex'; rad = math.radians
 A0, A1, E0, E1 = 88, 362, -34, 56; SUN = (215, 9.5); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 6; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD)
 
