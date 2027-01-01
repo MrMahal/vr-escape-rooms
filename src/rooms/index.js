@@ -20,4 +20,5 @@ export const ROOMS = [
   { id: 'sleuth', short: 'A city with no lights, and a badger', title: 'The Victorian Detective', sub: 'Every lamp in London has gone out, and a badger would like a word.', load: () => import('./sleuth.js') },
   { id: 'dino', short: 'An egg, and a very old tortoise', title: 'Dinosaur Island', sub: "An egg that won't wait, and a tortoise who's in no hurry at all.", load: () => import('./dino.js') },
   { id: 'theatre', short: 'A vanished magician, and a rabbit', title: "The Magician's Theatre", sub: 'The Great Orlando has vanished for real, and a rabbit says it was nothing to do with him.', load: () => import('./theatre.js') },
+  { id: 'time', short: 'A lost tick, and a dodo', title: 'The Time Machine', sub: "It has been four o'clock for some time, and a dodo would like a lift home.", load: () => import('./time.js') },
 ];
