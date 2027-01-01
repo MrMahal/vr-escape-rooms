@@ -113,7 +113,7 @@ def water():
 def panorama(name, top, mid, low, rays, seed, ridge, w=4096, h=1536, glow=None):
     """The open sea all the way round: bright above, dim below, with shafts of light and far-off shapes. It joins up with itself."""
     y = np.linspace(1, 0, h)[:, None]; top, mid, low = (np.array(c, 'f4') / 255 for c in (top, mid, low)); t = np.clip(y * 2 - 1, 0, 1)[..., None] ** 1.3; b = np.clip(1 - y * 2, 0, 1)[..., None] ** .8; a = np.ones((h, w, 3), 'f4') * mid * (1 - t) * (1 - b) + top * t + low * b; R = np.random.RandomState(seed); X = np.arange(w)[None] / w * 2 * math.pi
-    for _ in range(rays): c = R.uniform(0, 2 * math.pi); s = R.uniform(.012, .05); lean = R.uniform(-.10, .10); q = np.angle(np.exp(1j * (X - c - lean * (1 - y)))); a += (np.exp(-(q / (s * (1.6 - y * .8))) ** 2) * np.clip(y * 1.25 - .15, 0, 1) ** 1.4)[..., None] * top * R.uniform(.10, .30)
+    for _ in range(rays): c = R.uniform(0, 2 * math.pi); s = R.uniform(.012, .05); lean = R.uniform(-.10, .10); q = np.angle(np.exp(1j * (X - c - lean * (1 - y)))); a += (np.exp(-(q / (s * (1.6 - y * .8))) ** 2) * np.clip(y * 1.25 - .15, 0, 1) ** 1.4 * np.clip((1 - y) * 5, 0, 1))[..., None] * top * R.uniform(.10, .30)
     for k, (H0, amp, tone) in enumerate(ridge):
         f = sum(R.uniform(.3, 1) / (j ** .8) * np.sin(j * X[0] + R.uniform(0, 7)) for j in range(1, 60)); f = f / np.abs(f).max(); f = H0 + amp * f; m = np.clip((f[None] - y) * h / 3, 0, 1)[..., None]; fade = np.clip((f[None] - y) / .30, 0, 1)[..., None]; c = np.array(tone, 'f4') / 255; a = a * (1 - m) + m * (c * (1 - fade) + low * fade)
     n = np.asarray(Image.fromarray(R.randint(0, 255, (12, 40)).astype('uint8')).resize((w, h), Image.BICUBIC), 'f4')[..., None] / 255 - .5; n[:, :64] = n[:, :64] * np.linspace(0, 1, 64)[None, :, None] + n[:, -1:] * np.linspace(1, 0, 64)[None, :, None]; a *= 1 + .07 * n; a += R.normal(0, .004, a.shape); save(a, name, 95)
@@ -123,7 +123,7 @@ def surface():
     """The top of the sea from underneath."""
     n = 2048; y, x = np.mgrid[0:n, 0:n] / n; R = np.random.RandomState(3); f = np.zeros((n, n)); 
     for j in range(46): k = R.uniform(6, 60); a = R.uniform(0, 7); f += np.sin(2 * math.pi * k * (x * math.cos(a) + y * math.sin(a)) + R.uniform(0, 7) + 2 * np.sin(7 * x + 5 * y)) / k ** .45
-    f = (f - f.min()) / (f.max() - f.min()); r = np.hypot(x - .5, y - .5) * 2; g = np.clip(1 - r, 0, 1); a = np.array((.20, .66, .78)) * (.70 + .5 * f[..., None]) + np.clip(f - .62, 0, 1)[..., None] * 2.2 * np.array((1, 1, .95)) * (.35 + g[..., None]) + (g ** 3)[..., None] * np.array((.6, .6, .5)); e = np.clip(r * 1.02, 0, 1)[..., None] ** 2; a = a * (1 - e) + np.array((.235, .700, .800)) * e; save(a, 'surface.jpg', 94)
+    f = (f - f.min()) / (f.max() - f.min()); r = np.hypot(x - .5, y - .5) * 2; g = np.clip(1 - r, 0, 1); a = np.array((.20, .66, .78)) * (.70 + .5 * f[..., None]) + np.clip(f - .62, 0, 1)[..., None] * 2.2 * np.array((1, 1, .95)) * (.35 + g[..., None]) + (g ** 3)[..., None] * np.array((.6, .6, .5)); e = np.clip(r * 1.02, 0, 1)[..., None] ** 2; a = a * (1 - e) + np.array((.440, .824, .870)) * e; save(a, 'surface.jpg', 94)
 
 
 NB = 10          # directions in the tower shading chart
@@ -134,6 +134,12 @@ def chart():
         fog = np.array([(.030, .085, .165), (.034, .098, .190), (.040, .115, .215)][k]); stone = np.array([(.150, .285, .400), (.110, .225, .345), (.080, .180, .295)][k])
         for i in range(NB): L = (.30 + .70 * max(0, math.cos(2 * math.pi * i / (NB - 1) - 2.2)) if i < NB - 1 else 1.18); c = fog + (stone * (.45 + .85 * L) - fog) * np.clip(.12 + y * 1.05, 0, 1); a[:, (k * NB + i) * 16:(k * NB + i + 1) * 16] = c[:, None]
     save(a, 'chart.png')
+
+
+def detail():
+    """A neutral grain for the scenery outside, which gets its colour and light from the game's own paint."""
+    a = np.asarray(Image.open(f'{T}/dense_sand_diff.jpg').convert('L').resize((1024, 1024), Image.LANCZOS), 'f4') / 255; b = np.asarray(Image.open(f'{T}/rock_wall_10_diff.jpg').convert('L').resize((1024, 1024), Image.LANCZOS), 'f4') / 255; f = (a / a.mean()) ** .9 * (b / b.mean()) ** .45; f = f / f.mean(); f = np.clip(.80 * (1 + (f - 1) * .9), .30, 1)[..., None] * np.ones(3); save(f, 'detail.jpg', 92)
+    a = np.asarray(Image.open(f'{G}/atl_brain.jpg').convert('L'), 'f4') / 255; save(np.clip(.78 * (a / a.mean()) ** .9, .12, 1)[..., None] * np.ones(3), 'braingrain.jpg', 92)
 
 
 def brain():
@@ -184,7 +190,7 @@ def mural():
 
 def make():
     os.makedirs(G, exist_ok=True); me = os.path.getmtime(__file__)
-    for f, a in (('vault.jpg', vault), ('band.jpg', band), ('rib.jpg', shellrib), ('water.jpg', water), ('surface.jpg', surface), ('chart.png', chart), ('brain.jpg', brain), ('canopy.jpg', canopy), ('jar.jpg', jar), ('mural.jpg', mural), ('floor_hall.jpg', lambda: floor('hall', 7.0, 6.0, (3.1, 3.0, 1.62, 16))), ('floor_reef.jpg', lambda: floor('reef', 7.0, 5.2, (3.5, 2.6, .92, 8))), ('floor_dome.jpg', lambda: floor('dome', 6.9, 6.9, (3.45, 3.45, 1.80, 20), octo=True)), ('reefview.jpg', lambda: panorama('reefview.jpg', (188, 240, 240), (60, 168, 190), (30, 104, 134), 46, 5, [(.52, .10, (56, 150, 174)), (.44, .09, (40, 122, 146)), (.34, .09, (28, 96, 118))])), ('deepview.jpg', lambda: panorama('deepview.jpg', (54, 118, 172), (16, 48, 92), (6, 18, 40), 24, 9, [(.47, .07, (20, 56, 100)), (.40, .06, (13, 40, 76)), (.33, .05, (9, 28, 56))]))):
+    for f, a in (('vault.jpg', vault), ('band.jpg', band), ('rib.jpg', shellrib), ('water.jpg', water), ('surface.jpg', surface), ('chart.png', chart), ('brain.jpg', brain), ('detail.jpg', detail), ('canopy.jpg', canopy), ('jar.jpg', jar), ('mural.jpg', mural), ('floor_hall.jpg', lambda: floor('hall', 7.0, 6.0, (3.1, 3.0, 1.62, 16))), ('floor_reef.jpg', lambda: floor('reef', 7.0, 5.2, (3.5, 2.6, .92, 8))), ('floor_dome.jpg', lambda: floor('dome', 6.9, 6.9, (3.45, 3.45, 1.80, 20), octo=True)), ('reefview.jpg', lambda: panorama('reefview.jpg', (112, 210, 222), (60, 168, 190), (30, 104, 134), 46, 5, [(.52, .10, (56, 150, 174)), (.44, .09, (40, 122, 146)), (.34, .09, (28, 96, 118))])), ('deepview.jpg', lambda: panorama('deepview.jpg', (54, 118, 172), (16, 48, 92), (6, 18, 40), 24, 9, [(.47, .07, (20, 56, 100)), (.40, .06, (13, 40, 76)), (.33, .05, (9, 28, 56))]))):
         if not os.path.exists(f'{G}/atl_{f}'): a(); print('painted', f, flush=True)
 
 

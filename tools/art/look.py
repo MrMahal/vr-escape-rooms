@@ -9,7 +9,9 @@ for o in bpy.data.objects:
     if o.type == 'MESH' and o.get('unlit'):
         for s in o.material_slots:
             nt = s.material.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); t = next((n for n in nt.nodes if n.type == 'TEX_IMAGE'), None)
-            if t: nt.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .8
+            if t and o.get('tinted'):
+                if not nt.nodes.get('PV'): c = nt.nodes.new('ShaderNodeVertexColor'); m = nt.nodes.new('ShaderNodeVectorMath'); m.name = 'PV'; m.operation = 'MULTIPLY'; nt.links.new(t.outputs[0], m.inputs[0]); nt.links.new(c.outputs[0], m.inputs[1]); nt.links.new(m.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1; b.inputs['Base Color'].default_value = (0, 0, 0, 1); [nt.links.remove(l) for l in list(b.inputs['Base Color'].links)]
+            elif t: nt.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .8
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.angle = math.radians(90); cam.data.clip_start = .02
 for k, v in enumerate(views.split(';')):
     a = [float(q) for q in v.split(',')]; x, y, yaw, p = a[:4]; cam.location = (x, y, a[4] if len(a) > 4 else 1.62); cam.rotation_euler = (math.radians(90 + p), 0, math.radians(yaw)); sc.render.filepath = f'{out}{k}.png'; bpy.ops.render.render(write_still=True); print('look', k, flush=True)

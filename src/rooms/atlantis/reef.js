@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as audio from '../../core/audio.js';
 import { Item, Socket, Thing } from '../../core/interact.js';
 import { motes } from '../../core/materials.js';
-import { V, E, placer, force, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, big, mosaic, sign, legs, plate, steps, gold, marble, mat, hoverable, fuse, cyl, box, scallop, loft, turtle, crowd, pearl, badge, PEARL, CALLED, GOLD, FOAM, CORAL, AQUA, LIME, INK, RED, GREEN, DEEP } from './kit.js';
+import { rippling, ripples, V, E, placer, force, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, big, mosaic, sign, legs, plate, steps, gold, marble, mat, hoverable, fuse, cyl, box, scallop, loft, turtle, crowd, pearl, badge, PEARL, CALLED, GOLD, FOAM, CORAL, AQUA, LIME, INK, RED, GREEN, DEEP } from './kit.js';
 import { makeAtoll, fault, risen, near, makeOysters, judge, nextTry, makeTurtles, top, canHop, hop, parade } from './logic.js';
 
 /** Fish that swim slowly round the outside of the glass. `path(a)` gives the middle of the shoal's loop. */
@@ -18,7 +18,8 @@ export function buildReef(T, S, view) {
   const g = T.game, R = T.rand, st = T.reef = {}, at = placer(S, view), lv = T.level;
   T.maps[1] = { spawn: { x: -5.0, z: 0, yaw: Math.PI / 2 }, zones: [[-10.70, -4.52, -2.02, 2.02], [-12.60, -10.65, -.62, .62]], blocks: [[-7.42, -5.78, -3, -1.44], [-9.02, -7.18, 1.36, 3], [-10.96, -10.10, 1.30, 3]] }; T.maps[1].zones[1].open = () => T.gates[1];
   view.add(motes(80, new THREE.Box3(V(-10.9, .2, -2.3), V(-4.5, 3.0, 2.3)), { size: 4, color: 0xc8fff4, opacity: .32, speed: .03 }));
-  shoal(T, view, { at: V(-7.7, 2.5, 0), rx: 6.4, rz: 5.2, ry: .5, n: 24, size: .30, speed: .030, spread: .55 }); shoal(T, view, { at: V(-7.7, 4.9, .6), rx: 5.0, rz: 3.4, ry: .3, n: 18, size: .24, col: [0x8fe0ff, 0xc8f0ff, 0x9fb8ff], speed: -.024, spread: .5 });
+  rippling(S, ['garden', 'gardenb', 'gardeneast', 'gardeneastb', 'gardenwest', 'gardenwestb']); { const q = new THREE.PlaneGeometry(6.96, 5.16, 14, 10).rotateX(-Math.PI / 2).translate(-7.7, .0035, 0); view.add(ripples(q, (x, y, z) => .15 * Math.min(1, (3.48 - Math.abs(x + 7.7)) * 2, (2.58 - Math.abs(z)) * 3), { size: .95 })); }
+  const shoals = [[-7.7, 1.9, 5.1, 2.9, 1.1, 14, .24, .034], [-7.7, 2.1, -5.1, 2.9, 1.1, 14, .24, -.031], [-7.7, 3.4, 9.5, 8.5, 2.4, 20, .34, -.018], [-7.7, 3.6, -9.5, 8.5, 2.4, 20, .34, .017], [-7.7, 5.4, 0, 2.7, 4.6, 16, .28, .022]]; shoals.forEach(([x, y, z, rx, rz, n, size, speed], i) => shoal(T, view, { at: V(x, y, z), rx, rz, ry: .35, n, size, speed, spread: .6, ...(i % 2 ? { col: [0x8fe0ff, 0xc8f0ff, 0xffe08a] } : {}) }));
 
   // ---- 1. the map that grows islands
   const A = st.A = makeAtoll(R, lv), n = A.n, N = n * n, kg = new THREE.Group(), face = new THREE.Group(), FW = 1.40, FH = .94, CS = .82 / n, TX = -.660, KX = i => TX + (i % n + .5) * CS, KY = i => .410 - ((i / n | 0) + .5) * CS, UP = .030, total = Object.values(A.num).reduce((p, q) => p + q, 0); at(kg, 'atoll'); face.rotation.x = -Math.PI / 2 + .42; face.position.set(0, .222, .010); kg.add(face); st.sq = range(N).map(i => A.num[i] ? 1 : 0); // 0 not sure, 1 land, 2 surely sea

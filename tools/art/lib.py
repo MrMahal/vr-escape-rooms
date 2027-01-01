@@ -534,5 +534,6 @@ def export(name):
     for l in [o for o in bpy.data.objects if o.type == 'LIGHT']:
         bpy.data.objects.remove(l)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', export_format='GLB', export_extras=True, export_yup=True,
-                              export_apply=False, export_animations=False, export_image_format='AUTO', export_tangents=False)
+                              export_apply=False, export_animations=False, export_image_format='AUTO', export_tangents=False,
+                              **(dict(export_vertex_color='ACTIVE') if any(o.get('tinted') for o in bpy.data.objects) else {}))
     print(name, 'glb MB', os.path.getsize(f'{OUT}/{name}.glb') / 1e6, flush=True)

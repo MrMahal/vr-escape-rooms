@@ -16,7 +16,7 @@ export default class Atlantis extends Theme {
   async load(progress) {
     const names = ['atlantis_hall', 'atlantis_reef', 'atlantis_dome'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
-    this.trim = true; this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(-.4, 3.0, 0); B?.key.value.set(-7.7, 3.6, 0); C?.key.value.set(-15.35, 3.8, 0);
+    this.trim = 'tight'; this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(-.4, 3.0, 0); B?.key.value.set(-7.7, 3.6, 0); C?.key.value.set(-15.35, 3.8, 0);
     this.lights = [new THREE.HemisphereLight(0xd8f6ff, 0x2a5a6a, 1.3), new THREE.PointLight(0xfff0d0, 8, 11, 1.5), new THREE.PointLight(0x7fe8ff, 6, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l)); this.tone = [[0xd8f6ff, 0x2a5a6a, 0xffecc8, 0x7fe8ff], [0xd4fbff, 0x2e6a70, 0xe4fff6, 0x8ff0ff], [0xbfd8ff, 0x22385c, 0xffe2b8, 0x8fb8ff]];
     this.lightAt = [[V(.2, 2.6, 0), V(-.4, .8, 0)], [V(-7.7, 2.6, 0), V(-9.6, 2.2, .6)], [V(-15.35, 2.8, .4), V(-17.0, 2.2, -.6)]]; this.portals = [door(-3.85, 1.00, 2.40), door(-11.55, .86, 2.40)];
     [buildHall, buildReef, buildDome].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });

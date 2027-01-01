@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import * as audio from '../../core/audio.js';
 import { Item, Socket } from '../../core/interact.js';
 import { motes } from '../../core/materials.js';
-import { V, E, placer, force, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, mosaic, sign, plate, steps, gold, marble, mat, hoverable, fuse, cyl, box, scallop, dolphin, crowd, GOLD, FOAM, CORAL, AQUA, LIME, INK, RED, SEA, GREEN } from './kit.js';
+import { shoal } from './reef.js';
+import { rippling, ripples, V, E, placer, force, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, mosaic, sign, plate, steps, gold, marble, mat, hoverable, fuse, cyl, box, scallop, dolphin, crowd, GOLD, FOAM, CORAL, AQUA, LIME, INK, RED, SEA, GREEN } from './kit.js';
 import { makeMouths, fed, feeds, makeTangle, knots, toward, makeLeaps, jumps, swim } from './logic.js';
 
 /** A fish with her mouth open to the right, in a box of side s. */
@@ -11,6 +12,9 @@ function fishArt(c, x, y, s, turn, col) { c.save(); c.translate(x, y); c.rotate(
 export function buildHall(T, S, view) {
   const g = T.game, R = T.rand, st = T.hall = {}, at = placer(S, view), lv = T.level;
   T.maps[0] = { spawn: { x: 2.5, z: 0, yaw: Math.PI / 2 }, zones: [[-3.10, 3.02, -2.50, 2.50], [-5.0, -3.05, -.66, .66]], blocks: [[-1.34, .54, -.94, .94], [.86, 2.72, 1.66, 3], [-2.98, -2.02, 1.96, 3]] }; T.maps[0].zones[1].open = () => T.gates[0]; T.guard(0, 'leaps', [-4.5, -3.20, -1.2, 1.2], 4.0);
+  rippling(S, ['hallsea', 'hallseab']); shoal(T, view, { at: V(1.0, 1.9, 5.7), rx: 3.9, rz: 1.1, ry: .35, n: 16, size: .26, speed: .030, where: 0, spread: .6 });
+  { const n = 30, m = 20, g0 = new THREE.PlaneGeometry(1, 1, m, n), P = g0.attributes.position; for (let j = 0, k = 0; j <= n; j++) for (let i = 0; i <= m; i++, k++) { const a = Math.PI * (.06 + .88 * j / n); P.setXYZ(k, 3.4 - 6.8 * i / m, 2.72 + 1.325 * Math.sin(a), 2.975 * Math.cos(a)); } g0.index.array.reverse(); view.add(ripples(g0, (x, y, z) => .16 * Math.exp(-((x + .4) ** 2 + z * z) / 5.5), { size: 1.25 })); } // light from the pool, dancing on the ceiling
+  { const w = S.nodes.moonwater; T.onTick((dt, t) => w?.traverse(o => { if (o.material?.map) o.material.map.offset.set(.018 * Math.sin(t * .31), .018 * Math.cos(t * .23)); })); }
   view.add(motes(70, new THREE.Box3(V(-3.2, .2, -2.7), V(3.2, 3.0, 2.7)), { size: 4, color: 0xa8fff0, opacity: .30, speed: .03 }));
 
   // ---- 1. hungry fish and pearls
@@ -58,7 +62,7 @@ export function buildHall(T, S, view) {
   st.anew = plate(T, face, .415, -.325, .40, .090, 'START AGAIN', () => { if (wait() || st.going) return; if (st.at === J.from) return g.toast("She's back at the start already.", 3); st.at = J.from; st.hops = 0; audio.play('splash', face, .3); sit(J.from); dol.quaternion.copy(DQ(0, 1)); st.pool.redraw(); }, { z: .012 });
   T.puzzle('leaps', 0, ['mouths', 'tangle'], ["The glass dolphin wants to get to the golden shell. She can jump up, down or sideways, but she always jumps exactly the number she's sitting on. Not one more, not one less.", "Try it backwards. Look at the golden shell, and ask which squares are exactly the right number of jumps away from it. Then ask how you could get to one of those.", () => { const P = swim(J, st.at); if (!P) return "You can't get there from that square. Start again, and I'll show you."; if (!P.length) return "She's home."; return `She's on a ${J.num[st.at]}. Jump ${NUM[J.num[st.at]]} ${Math.abs(P[0] - st.at) < m && (P[0] / m | 0) === (st.at / m | 0) ? (P[0] > st.at ? 'to the right' : 'to the left') : P[0] > st.at ? 'towards you' : 'away from you'}.`; }], inst => {
     st.at = J.to; st.going = false; sit(J.to); [...st.sq, st.anew].forEach(t => { t.enabled = false; }); T.redraw(); T.openGate(0);
-    const ribs = range(9).map(i => S.get('rib' + i)), q0 = ribs.map(o => o.quaternion.clone()), to = i => (i < 4 ? 1 : i > 4 ? -1 : 1) * 1, put = k => ribs.forEach((o, i) => { const s = i <= 4 ? -1 : 1, edge = 46 + (s < 0 ? (4 - i) : (i - 5)) * 2.2, a0 = (i - 4) * 7.4, a = (s * edge - a0) * k * Math.PI / 180; o.quaternion.copy(E(-a, 0, 0)).multiply(q0[i]); }), gone = () => { put(1); ribs.forEach(o => { o.visible = false; }); }; if (inst) return gone(); const p = V(-3.5, 1.3, 0);
+    const ribs = range(9).map(i => S.get('rib' + i)), q0 = ribs.map(o => o.quaternion.clone()), put = k => ribs.forEach((o, i) => { const b = (i - 4) * 9.33, to = i <= 4 ? -86 : 86; o.quaternion.copy(E((to - b) * k * Math.PI / 180, 0, 0)).multiply(q0[i]); }), gone = () => { put(1); ribs.forEach(o => { o.visible = false; }); }; if (inst) return gone(); const p = V(-3.5, 1.3, 0);
     sparks(T, view, kg.getWorldPosition(V()).add(V(0, .4, 0)), 0xffe08a, 60, .8); sparks(T, view, p.clone().add(V(.15, .2, 0)), 0xffd2c0, 60, 1.0); audio.play('unlock', p, .7, .5); audio.play('stone', p, .5, .9); T.speak('leaps'); T.anim(2.8, put, gone, 1.0); });
   at(steps(T, 'THE HALL', [['mouths', 'Feed the|hungry fish'], ['tangle', 'Untangle|the net'], ['leaps', 'Bring the glass|dolphin home']]), 'steps', 0, 0, 0, .020);
 }
