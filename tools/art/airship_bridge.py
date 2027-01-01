@@ -42,6 +42,8 @@ for i, (y, r, L) in enumerate(((-2.40, .034, .46), (-2.32, .028, .42), (-2.36, .
 empty('guide', (-12.30, -1.80, .7345), (0, 0, -60))
 tub(-14.95, -2.28, 196, M); tub(-12.62, .0, 0, M) if False else None
 for x in (-12.85, -14.65, -16.45, -18.05): opal(x, 0, H - .16, M, .11, 14 if x > -16 else 9, .12)
+for i, nme in enumerate(('light', 'mill', 'castle')):
+    o = plane(f'mark{i}', 7.2, 7.2, (-30 - i, (i - 1) * 9, 1), picture('airmark' + nme, f'{G}/air_{nme}.png', 1), 'dyn'); o['unlit'] = 1; o['nobake'] = 1; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
 heavens('west', 82, 278, r=34.8); envelope(M, -30.2, 14.2)
 sunlight(); lamp('AREA', (X0 - .45, 0, 1.7), (.86, .86, 1.0), 60, 5.6, (0, -86, 0), 1.4); [lamp('AREA', ((X0 + WX) / 2, s * (W + .30), 1.7), (.80, .86, 1.0), 26, 3.0, (-74 * s, 0, 0), 1.2) for s in (-1, 1)]; [lamp('AREA', (-13.72, s * (W - 1.0), 2.74), (1, .82, .58), 16, 1.8, (-32 * s, 0, 0), .15) for s in (-1, 1)]; [lamp('AREA', (X1 - 1.0, y, 2.74), (1, .82, .58), 10, .15, (0, -32, 0), 1.3) for y in (-2.1, 2.1)]
 finish_room('airship_bridge', 2048, 192)

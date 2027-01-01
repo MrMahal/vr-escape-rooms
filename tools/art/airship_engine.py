@@ -1,5 +1,6 @@
 """Sky Airship, section 2: the engine room, under the gas bags, with a door like the shutter of a camera."""
 from airship import *
+from ship import sack as _sack
 random.seed(132); reset(); X0, X1, W, H = -11.2, -4.2, W3, 3.30; M = mats(); CX = (X0 + X1) / 2; gold, alu, deck = M['gold'], M['alu'], M['deck']; E = dict(M, wood=alu, boards=M['teal'], plaster=M['canvas']); OW, OH = .66, 2.16
 slab(X0, X1, -W, W, 0, deck); slab(X0, X1, -W, W, H + .02, M['canvas'], up=False)
 for x in np.arange(X0 + .5, X1, 1.0): box('fs', (.030, 2 * W, .006), (x, 0, .003), alu, bevel=0, grain=False)
