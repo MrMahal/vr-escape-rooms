@@ -190,6 +190,13 @@ def _cut(src, p, a0, a1, e0, e1, px):
     _I.MAX_IMAGE_PIXELS = None; im = _I.open(src).convert('RGB'); w, h = im.size; A0, A1, E0, E1 = SA; b = [(A1 - a1) / (A1 - A0) * w, (E1 - e1) / (E1 - E0) * h, (A1 - a0) / (A1 - A0) * w, (E1 - e0) / (E1 - E0) * h]; k = px / (b[2] - b[0]); im.resize((px, max(4, round((b[3] - b[1]) * k / 4) * 4)), _I.LANCZOS, box=b).save(p, quality=94); return p
 
 
+def dim(p):
+    """The same picture stored brighter, so that packing doesn't turn a dark sky into steps. theme.js turns it back down because the paint's name ends in _dim."""
+    q = p.replace('.jpg', '_dim.jpg')
+    if not os.path.exists(q) or os.path.getmtime(q) < os.path.getmtime(p): a = np.asarray(_I.open(p).convert('RGB'), 'f4') / 255; a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4) ** (1 / 1.7); a = np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055); _I.fromarray((a * 255 + np.random.default_rng(1).uniform(-.5, 1.5, a.shape[:2])[..., None]).clip(0, 255).astype('u1')).save(q, quality=96)
+    return q
+
+
 def shell(name, pic, a0, a1, e0, e1, r, n=40, m=24, kind='dyn', at=SKY_AT, key=None):
     """A piece of a ball round the roof, with that piece of picture on its inside."""
     mat = picture(key or ('slu' + name), pic, 1); v, uv, f = [], [], []
@@ -220,16 +227,16 @@ def topsky(east):
 def london(r=66.0):
     """The whole view: the sky and the dark city in four pieces, its lamps in two more just inside them, and the top of the sky."""
     src = f'{G}/slu_sky.jpg'; cuts = [84, 155, 226, 297, 366]
-    for i, (a, b) in enumerate(zip(cuts, cuts[1:])): shell(f'sky_{i}', _cut(src, f'{G}/slu_vista_{i}.jpg', a, b, -42, 58, 2048), a, b, -42, 58, r, 24, 30)
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])): shell(f'sky_{i}', dim(_cut(src, f'{G}/slu_vista_{i}.jpg', a, b, -42, 58, 2048)), a, b, -42, 58, r, 24, 30, key=f'slusky_{i}_dim')
     for i, (a, b) in enumerate(((84, 225), (225, 366))): shell(f'lit_{i}', _cut(f'{G}/slu_lit.jpg', f'{G}/slu_vista_lit{i}.jpg', a, b, -42, 22, 2048), a, b, -42, 22, r * .985, 44, 20)
-    e = _east(src, f'{G}/slu_vista_east.jpg', -42, 58, 1536); shell('sky_e', e, 6, 84, -42, 58, r, 24, 30); shell('lit_2', _east(f'{G}/slu_lit.jpg', f'{G}/slu_vista_lit2.jpg', -42, 22, 1024), 6, 84, -42, 22, r * .985, 24, 20); t = topsky(e); n, m, R = 48, 8, r * 1.008; v, uv, f = [(SKY_AT[0], SKY_AT[1], SKY_AT[2] + R)], [(.5, .5)], []
+    e = _east(src, f'{G}/slu_vista_east.jpg', -42, 58, 1536); shell('sky_e', dim(e), 6, 84, -42, 58, r, 24, 30, key='slusky_e_dim'); shell('lit_2', _east(f'{G}/slu_lit.jpg', f'{G}/slu_vista_lit2.jpg', -42, 22, 1024), 6, 84, -42, 22, r * .985, 24, 20); t = topsky(e); n, m, R = 48, 8, r * 1.008; v, uv, f = [(SKY_AT[0], SKY_AT[1], SKY_AT[2] + R)], [(.5, .5)], []
     for j in range(1, m + 1):
         el = rad(90 - 33.4 * j / m)
         for i in range(n): a = 2 * math.pi * i / n; v.append((SKY_AT[0] + R * math.cos(el) * math.cos(a), SKY_AT[1] + R * math.cos(el) * math.sin(a), SKY_AT[2] + R * math.sin(el))); uv.append((.5 + .498 * j / m * math.cos(a), .5 + .498 * j / m * math.sin(a)))
     for i in range(n): f.append((0, 1 + (i + 1) % n, 1 + i))
     for j in range(m - 1):
         for i in range(n): a, b = 1 + j * n + i, 1 + j * n + (i + 1) % n; f.append((a, b, b + n, a + n))
-    backcloth('sky_top', v, f, uv, picture('sluvtop', t, 1))
+    backcloth('sky_top', v, f, uv, picture('sluvtop_dim', dim(t), 1))
 
 
 def stack(x, y, z, w, d, h, M, pots=3, along='x', smoke=False):
