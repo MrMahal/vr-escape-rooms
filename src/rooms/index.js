@@ -12,4 +12,5 @@ export const ROOMS = [
   { id: 'apartment', short: 'Champagne, and a sausage dog', title: 'Luxury Apartment', sub: 'New Year on the fortieth floor, and a sausage dog who has been told not to help.', load: () => import('./apartment.js') },
   { id: 'samurai', short: 'Tea at the top of the tower', title: 'The Samurai Castle', sub: 'Blossom, gold screens, and a paper crane who used to be a letter.', load: () => import('./samurai.js') },
   { id: 'airship', short: 'A festival above the clouds', title: 'The Sky Airship', sub: 'A festival above the clouds, and a hedgehog in flying goggles.', load: () => import('./airship.js') },
+  { id: 'west', short: 'Wild horses, and an armadillo', title: 'The Wild West Bank', sub: 'A round steel door, a stampede, and an armadillo in charge of the doormat.', load: () => import('./west.js') },
 ];
