@@ -406,8 +406,8 @@ def inside_out(objs):
     return bad
 
 
-def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
-    """Merge statics, unwrap, bake, denoise, then write <name>.glb and <name>_lm.png."""
+def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None, far=None):
+    """Merge statics, unwrap, bake, denoise, then write <name>.glb and <name>_lm.png. far(x, y, z) says how much of its fair share of the light map something there should get, for big things a long way off."""
     bpy.context.view_layer.update()
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
     for o in meshes:
@@ -433,6 +433,11 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     select(baked); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
+    if far:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for o in baked:
+            me = o.data; n = len(me.polygons); c = np.empty(n * 3, np.float32); me.polygons.foreach_get('center', c); c = np.c_[c.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T; s = np.asarray(far(c[:, 0], c[:, 1], c[:, 2]), np.float32) * np.ones(n, np.float32); tot = np.empty(n, np.int32); me.polygons.foreach_get('loop_total', tot); l = me.uv_layers['LM'].data; uv = np.empty(len(l) * 2, np.float32); l.foreach_get('uv', uv); uv = uv.reshape(-1, 2) * np.repeat(s, tot)[:, None]; l.foreach_set('uv', uv.ravel())
+        select(baked); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(shape_method='AABB', rotate=True, margin_method='ADD', margin=1.5 / res)
     bpy.ops.object.mode_set(mode='OBJECT')
     full = 0                               # how much of the light map is in use: under about half means some island has come out the wrong shape
