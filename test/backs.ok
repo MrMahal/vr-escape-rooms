@@ -4,3 +4,5 @@ galleon_guns shipsack   # the inside of the hammock, lit from both sides now
 santa_post sancream
 santa_post sangold
 santa_shop sangold
+sleuth_study sluchar    # the coals, behind the flames
+sleuth_study sluvelvet  # the outside edge of a curtain fold, lit from the front

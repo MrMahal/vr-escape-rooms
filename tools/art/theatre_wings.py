@@ -22,7 +22,7 @@ CX, CY, CT = -6.15, 2.12, .80; table(CX, CY, 1.62, .92, CT, M, 'oak'); empty('cl
 hx, hy = -7.52, 2.38; box('ha', (.74, .48, .42), (hx, hy, .215), M['canvas'], bevel=.02); [box('hb', (.77, .50, .035), (hx, hy, z), oak, bevel=.008, grain=False) for z in (.030, .225, .415)]; [box('hc', (.035, .505, .43), (hx + q * .24, hy, .215), M['brown'], bevel=.004, grain=False) for q in (-1, 1)]; empty('guide', (hx, hy - .03, .4330), (0, 0, 0))
 trunk((-10.76, 2.34, 0), (.66, .50, .46), 0, M); dove(-10.70, 2.34, .462, -20, M); dove(-10.90, 2.40, .462, 40, M, .94); playbill('y', W, -7.52, 1.80, 1, M, -1, .76)
 # ---- south: the linking rings, with a star cabinet on each side
-empty('rings', (-7.55, -W + .0250, 1.64), (0, 0, 180)); starcab(-10.35, -2.28, 180, M); starcab(-4.92, -2.28, 180, M, cloth_='velvet')
+empty('rings', (-7.55, -W + .0250, 1.64), (0, 0, 180)); starcab(-9.58, -2.28, 180, M); starcab(-4.92, -2.28, 180, M, cloth_='velvet')
 # ---- east: scenery that's waiting its turn
 flatback(-4.44, 1.92, -90, 1.30, 2.90, M, 5); worklight(-4.62, -1.42, M, 1.72, 20)
 for s in (-1, 1): box('ja', (.040, .13, TE + .10), (X1 - .020, s * (HE + .065), (TE + .10) / 2), oak, bevel=.008, grain=False); wall('y', s * HE, X1, XE, 0, TE, M['velvet'], face=-s)

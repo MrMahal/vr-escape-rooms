@@ -53,6 +53,8 @@ const S = {
   beep: (o, t) => { tone(o, 1180, t, .14, .07, { type: 'square' }); }, beepok: (o, t) => { tone(o, 880, t, .13, .09, { type: 'square' }); tone(o, 1320, t + .1, .13, .16, { type: 'square' }); },
   magic: (o, t) => { for (let i = 0; i < 9; i++) tone(o, NOTE(74 + [0, 2, 4, 7, 9, 12, 14, 16, 19][i]), t + i * .05, .08, .7); hiss(o, t, .10, .9, { f: 6000, q: 1, at: .2 }); },
   slab: (o, t) => { hiss(o, t, .8, .34, { type: 'lowpass', f: 420, q: 1, to: 170, at: .03 }); hiss(o, t, .16, .28, { f: 1100, q: .8, to: 600, at: .03 }); tone(o, 74, t + .30, .7, .14, { to: 44 }); hiss(o, t + .30, .4, .05, { f: 900, q: 1 }); },
+  /** A second of clapping from a big room full of people. Play it over and over for a long ovation. */
+  clap: (o, t) => { for (let i = 0; i < 34; i++) hiss(o, t + Math.random() * 1.1, .10 + Math.random() * .16, .030 + Math.random() * .02, { f: 950 + Math.random() * 1100, q: 1.1 }); hiss(o, t, .10, 1.2, { f: 1500, q: .6, at: .3 }); },
   whoosh: (o, t) => { hiss(o, t, .55, .5, { f: 380, q: .8, to: 1500, at: .08 }); hiss(o, t + .1, .25, .5, { type: 'lowpass', f: 700, to: 200 }); },
   /** A big gun heard through cotton wool: it swells instead of cracking, so nobody jumps. */
   boom: (o, t) => { hiss(o, t, .9, 1.6, { type: 'lowpass', f: 210, q: .8, to: 60, at: .07 }); tone(o, 78, t, .9, 1.1, { to: 34, at: .06 }); hiss(o, t + .1, .16, 1.4, { type: 'lowpass', f: 900, to: 160, at: .12 }); }, fizz: (o, t) => { hiss(o, t, .16, 1.5, { type: 'highpass', f: 3800, to: 5600, at: .12 }); },

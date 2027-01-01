@@ -54,7 +54,7 @@ for (const name of names) {
     const hi = srgb && await fs.readFile(path.join(raw, 'hi', t.getName() + '.jpg')).catch(() => null); // see tools/art/sharpen.py
     if (hi) { t.setImage(await toKtx(hi, { srgb, normal, size: 2048 })).setMimeType('image/ktx2'); return; }
     // Pictures drawn for this game keep their size: views, gold screens and labels are looked at from close up. So do the 2k props, which are only used where everything is giant.
-    const nm = t.getName(), wide = (await sharp(t.getImage()).metadata()).width, own = srgb && /^(pen|air|sam|gik|pha|mus|ship|train|west|vik|atl|santa|candy|slu|dino)_/.test(nm), prop = /_2k$/.test(nm);
+    const nm = t.getName(), wide = (await sharp(t.getImage()).metadata()).width, own = srgb && /^(pen|air|sam|gik|pha|mus|ship|train|west|vik|atl|santa|candy|slu|dino|thea)_/.test(nm), prop = /_2k$/.test(nm);
     if (own || prop) { t.setImage(await toKtx(t.getImage(), { srgb, normal, size: own ? (wide >= 4096 ? 4096 : 2048) : srgb ? 2048 : 512 })).setMimeType('image/ktx2'); return; }
     t.setImage(await toKtx(t.getImage(), { srgb, normal, size: /lake|garden|jungle|sunset|dawn|vista|saturn|earth/.test(n) ? 4096 : srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
   });
