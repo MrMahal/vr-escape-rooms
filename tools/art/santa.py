@@ -72,7 +72,7 @@ def taper(name, P, R, mat, kind='static', seg=14, n=10, ends=True):
         for k in range(seg): a, b = i * seg + k, i * seg + (k + 1) % seg; f.append((a, b, b + seg, a + seg))
     if ends:
         for i, s in ((0, 1), (len(Q) - 1, -1)): c = len(v); v.append(tuple(Q[i] - T[i] * s * min(W_[i]) * .55)); [f.append((i * seg + (k + 1) % seg, i * seg + k, c) if s > 0 else (i * seg + k, i * seg + (k + 1) % seg, c)) for k in range(seg)]
-    return mesh(name, v, f, mat, kind, 70)
+    return mesh(name, v, [t[::-1] for t in f], mat, kind, 70)      # faces outwards: the other way round it bakes black
 
 
 def place(name, O, x, y, z, rot=0, s=1.0, kind='static'):

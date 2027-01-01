@@ -2,8 +2,8 @@
 // usage: node tools/pack.mjs <rawDir> <ktxBinary> name [name...]
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRTextureBasisu, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { dedup, prune, weld, reorder, quantize, listTextureSlots } from '@gltf-transform/functions';
-import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { dedup, prune, weld, reorder, quantize, simplifyPrimitive, listTextureSlots } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -15,7 +15,9 @@ const run = promisify(execFile);
 const [raw, ktx, ...names] = process.argv.slice(2);
 const out = 'docs/a'; await fs.mkdir(out, { recursive: true });
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'pack-'));
-await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
+// Scenery outside the windows that can be drawn with fewer triangles: what share to keep.
+const THIN = { hallsea: .50, gardenn: .62, gardens: .62, gardeneastn: .62, gardeneasts: .62, gardenwestn: .62, gardenwests: .62, city: .78 }, THINNED = /^atlantis_/;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 let id = 0;
 const cache = path.join(raw, '.ktxcache'); await fs.mkdir(cache, { recursive: true });
@@ -45,6 +47,7 @@ for (const name of names) {
   // Quantising moves a mesh node's origin, which would break hinges and pivots. Give moving parts a child to carry the mesh.
   for (const n of doc.getRoot().listNodes()) if (n.getMesh() && n.getExtras().kind !== 'static') { const c = doc.createNode(n.getName() + '_m').setMesh(n.getMesh()); n.setMesh(null).addChild(c); }
   await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), weld());
+  if (THINNED.test(name)) for (const n of doc.getRoot().listNodes()) { const k = THIN[n.getName().replace(/_m$/, '')]; if (!k || !n.getMesh()) continue; for (const p of n.getMesh().listPrimitives()) { const a = p.getIndices().getCount() / 3; simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: k, error: .002 }); console.log('thinned', n.getName(), a, '->', p.getIndices().getCount() / 3); } }
   await pool(doc.getRoot().listTextures(), 4, async t => {
     const slots = listTextureSlots(t); const normal = slots.includes('normalTexture'); const srgb = slots.some(s => /baseColor|emissive/.test(s));
     const n = (t.getName() + t.getURI()).toLowerCase(); const big = /night|damask|parquet|rug|books|face|wall|floor|brick|stone|sky|chart|1024/.test(n);

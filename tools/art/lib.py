@@ -28,7 +28,7 @@ def reset():
 
 
 def select(objs, active=None):
-    for o in list(bpy.context.view_layer.objects.selected): o.select_set(False)      # much quicker than the operator once a room is full
+    for o in [q for q in bpy.context.view_layer.objects.selected if q]: o.select_set(False)      # much quicker than the operator once a room is full
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = active or objs[0]
@@ -378,6 +378,29 @@ def aim(o, target):
 
 
 # ---------------------------------------------------------------- baking
+def inside_out(objs):
+    """Names of closed shapes whose faces point inwards. They look fine in Blender but bake black and vanish from the front in the game."""
+    bad = {}
+    for o in objs:
+        me = o.data; me.calc_loop_triangles(); n = len(me.loop_triangles)
+        if not n: continue
+        co = np.empty(len(me.vertices) * 3, np.float64); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); t = np.empty(n * 3, np.int64); me.loop_triangles.foreach_get('vertices', t)
+        _, ix = np.unique(np.round(co, 5), axis=0, return_inverse=True); ix = ix.reshape(-1); t3 = t.reshape(-1, 3); w = ix[t3]; ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 0] != w[:, 2]); w = w[ok]; c = co[t3[ok]]
+        if not len(w): continue
+        m = int(ix.max()) + 1; lab = np.arange(m)
+        while True:                          # which bits hang together
+            lo = lab[w].min(1); new = lab.copy(); np.minimum.at(new, w.ravel(), np.repeat(lo, 3)); new = new[new]
+            if (new == lab).all(): break
+            lab = new
+        comp = lab[w[:, 0]]; e = np.concatenate([w[:, (0, 1)], w[:, (1, 2)], w[:, (2, 0)]]); ec = np.tile(comp, 3); key = e.min(1) * m + e.max(1); sign = np.where(e[:, 0] < e[:, 1], 1, -1)
+        u, inv, cnt = np.unique(key, return_inverse=True, return_counts=True); inv = inv.reshape(-1); tot = np.bincount(inv, sign); open_ = (cnt != 2) | (tot != 0); leaky = np.zeros(m, bool); leaky[ec[open_[inv]]] = True
+        mid = np.zeros((m, 3)); num = np.bincount(comp, minlength=m).astype(float); [np.add.at(mid[:, k], comp, c[:, :, k].mean(1)) for k in range(3)]; mid /= np.maximum(num, 1)[:, None]; d = c - mid[comp][:, None]
+        vol = np.bincount(comp, np.einsum('ij,ij->i', d[:, 0], np.cross(d[:, 1], d[:, 2])) / 6, minlength=m); neg = (vol < -1e-9) & ~leaky & (num > 0)
+        if o.matrix_world.determinant() < 0: neg = (vol > 1e-9) & ~leaky & (num > 0)
+        if neg.any(): k = o.name.split('.')[0]; bad[k] = bad.get(k, 0) + int(neg.sum())
+    return bad
+
+
 def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
     """Merge statics, unwrap, bake, denoise, then write <name>.glb and <name>_lm.png."""
     bpy.context.view_layer.update()
@@ -386,7 +409,8 @@ def finish_room(name, res=2048, samples=192, lm_max=6.0, density=None):
         for i, slot in enumerate(o.material_slots):
             if slot.material is None:
                 slot.material = flat('default', (.5, .5, .5))
-    baked = [o for o in meshes if o.get('kind') in ('static', 'move') and not o.get('nobake')]
+    baked = [o for o in meshes if o.get('kind') in ('static', 'move') and not o.get('nobake')]; bad = inside_out(meshes)
+    if bad: print(name, 'INSIDE OUT:', bad, flush=True)
     # lightmap unwrap: Poly Haven props keep their own unique layout, ours get projected
     ours = [o for o in baked if not o.get('ph')]; props = [o for o in baked if o.get('ph')]
     for o in baked:

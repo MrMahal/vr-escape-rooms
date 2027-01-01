@@ -5,7 +5,7 @@ import { baked, bakedFlat, dynamic, candles, flameMesh, shared } from './materia
 /** Small seeded random, so a saved game rebuilds with the same answers. */
 export function rng(seed) { let a = seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[f.int(a2.length)]; f.shuffle = a2 => { const b = [...a2]; for (let i = b.length - 1; i > 0; i--) { const j = f.int(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }; return f; }
 export const ease = t => t * t * (3 - 2 * t);
-const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), MC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane());
+const Y = new THREE.Vector3(0, 1, 0), PC = new THREE.Vector3(), MC = new THREE.Vector3(), BX = new THREE.Box3(), PL = [0, 1, 2, 3].map(() => new THREE.Plane()), FR = [0, 1, 2, 3, 4].map(() => new THREE.Plane()), PV = new THREE.Matrix4();
 
 /** A dropped download on a shaky connection is tried again before anyone is troubled with it. */
 const again = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 800 * 2 ** i)); } };
@@ -50,7 +50,7 @@ export class Section {
   }
   /** Cut the scenery outside another room's windows down to that room's side of the doorway x (`side` is 1 for east of it, -1 for west, 0 for all). With `gate` (its four corners) and your eye e, it's also cut to what shows through the opening, for rooms with glass walls. */
   beyond(x, side, extra, e, gate) {
-    const P = this.sky ??= Array.from({ length: gate ? 3 : 1 }, () => new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e4)); if (!this._skies) { this._skies = this.parts(extra).filter(m => m.material.isMeshBasicMaterial && m.geometry.boundingBox.getSize(MC).applyMatrix3(new THREE.Matrix3().setFromMatrix4(m.matrixWorld)).length() > 20); this._skies.forEach(m => { m.material.clippingPlanes = P; m.material.needsUpdate = true; }); this.game.renderer.localClippingEnabled = true; }
+    const P = this.sky ??= Array.from({ length: gate ? 3 : 1 }, () => new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e4)); if (!this._skies) { this._skies = this.parts(extra).filter(m => m.material.isMeshBasicMaterial && m.geometry.boundingBox.getSize(MC).applyMatrix3(new THREE.Matrix3().setFromMatrix4(m.matrixWorld)).length() > (gate ? 6 : 20)); this._skies.forEach(m => { m.material.clippingPlanes = P; m.material.needsUpdate = true; }); this.game.renderer.localClippingEnabled = true; }
     const off = p => p.set(MC.set(0, 1, 0), 1e4); if (side) P[0].set(MC.set(side, 0, 0), -side * x); else off(P[0]); if (P.length < 3) return; const far = side && Math.abs(x - e.x) > .4;
     for (const [q, s] of [[P[1], -1], [P[2], 1]]) { if (!far) { off(q); continue; } const z = s * (Math.max(...gate.map(v => v.z)) + .08), dx = x - e.x, dz = z - e.z, l = Math.hypot(dx, dz), k = -s * Math.sign(dx); MC.set(-dz / l * k, 0, dx / l * k); q.set(MC, -(MC.x * e.x + MC.z * e.z)); }
     for (const m of this._skies) { const b = BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); m.userData.gone = P.some(({ normal: n, constant: c }) => n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + c < 0); }
@@ -62,6 +62,8 @@ export class Section {
     quad.forEach((q, i) => { const p = PL[i].setFromCoplanarPoints(eye, q, quad[(i + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); });
     for (const m of P) { let v = 1; if (!back) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const bx = m.userData.wb ?? BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); for (const p of PL) { const n = p.normal; if (n.x * (n.x > 0 ? bx.max.x : bx.min.x) + n.y * (n.y > 0 ? bx.max.y : bx.min.y) + n.z * (n.z > 0 ? bx.max.z : bx.min.z) + p.constant < -.12) { v = 0; break; } } if (v && !m.userData.wb && bx.min.distanceTo(bx.max) < .020 * bx.distanceToPoint(eye)) v = 0; } m.layers.mask = v && !m.userData.gone ? 1 : 0; }
   }
+  /** Its doorway is well out of view, so draw nothing, except a door leaf that has swung out to this side of it. */
+  aside(extra, x, side) { this.cut = true; for (const m of this.parts(extra)) { if (m.userData.wb) { m.layers.mask = 0; continue; } if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = BX.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); m.layers.mask = !m.userData.gone && (side > 0 ? b.max.x > x + .10 : b.min.x < x - .10) ? 1 : 0; } }
   parts(extra) { if (!this._parts) { this._parts = []; const add = o => { if (o.isMesh && !o.material.isShaderMaterial) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (this.extras(o).kind === 'static') o.userData.wb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); this._parts.push(o); } }; this.group.updateMatrixWorld(true); this.group.traverse(add); extra?.traverse(add); } return this._parts; }
   applyEnv(o) { o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.envMap = this.env; m.material.needsUpdate = true; } }); }
 }
@@ -73,8 +75,11 @@ export class Theme {
   joined(i) { return this.sections.map((_, k) => { for (let a = Math.min(i, k); a < Math.max(i, k); a++) if (!this.gates[a]) return false; return true; }); }
   /** Cut each other room down to what shows through its doorway. A room two doors away only shows if the doors line up. */
   peek(e, i) {
+    const cam = this.game.camera; cam.updateWorldMatrix(true, false); const m = PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+    FR.forEach((p, j) => { if (j > 3) return p.setFromNormalAndCoplanarPoint(cam.getWorldDirection(MC), e); const a = j >> 1, s = j & 1 ? -1 : 1; p.setComponents(m[3] + s * m[a], m[7] + s * m[4 + a], m[11] + s * m[8 + a], m[15] + s * m[12 + a]).normalize(); });
+    const off = P => P.length && FR.some((p, j) => P.every(q => p.distanceToPoint(q) < (j > 3 ? -.04 : -.22) * e.distanceTo(q)));      // a doorway behind you, or 13 degrees or more outside the picture
     this.sections.forEach((s, k) => {
-      if (!s.group.visible) return; if (this.trim) { const G = this.portals[k < i ? i - 1 : Math.min(i, this.portals.length - 1)]; s.beyond(k === i ? 0 : G[0].x, Math.sign(i - k), this.view[k], e, this.trim === 'tight' && G); } if (k === i) return s.through(e, null, this.view[k]); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
+      if (!s.group.visible) return; if (this.trim) { const G = this.portals[k < i ? i - 1 : Math.min(i, this.portals.length - 1)]; s.beyond(k === i ? 0 : G[0].x, Math.sign(i - k), this.view[k], e, this.trim === 'tight' && G); } if (k === i) return s.through(e, null, this.view[k]); const G = this.portals[k < i ? i - 1 : i]; if (off(G)) return s.aside(this.view[k], G[0].x, Math.sign(i - k)); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
       const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
     }); this.tidy(e, i);
   }
