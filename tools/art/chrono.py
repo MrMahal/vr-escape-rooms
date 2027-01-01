@@ -78,7 +78,7 @@ def slices(x, M, n=12):
 def fanway(M, x=-3.5):
     """The brass ring round the way in, and the gap in the floor that the door turns in."""
     hoop(x - .055, x + .045, DR, DR + .125, M['gold']); hoop(x + .044, x + .058, DR + .012, DR + .030, M['copper']); hoop(x + .044, x + .058, DR + .096, DR + .114, M['copper']); bolts(x + .044, DR + .063, 24, M, 1, 'copper'); b = math.sqrt(DR * DR - DZ * DZ)
-    lathe('tn', [(DR, x - .190), (DR, x - .35)], (0, 0, DZ), M['copper'], seg=72, rot=(0, 90, 0)); slab(x - .35, x, -DR, DR, 0, M['floor']); box('sill', (.160, 2 * b + .02, .010), (x - .120, 0, .0012), M['gold'], bevel=.002, grain=False); box('slit', (.126, 2 * b + .03, .0115), (x - .120, 0, .0012), M['black'], bevel=0, grain=False)
+    lathe('tn', [(DR, x - .35), (DR, x - .190)], (0, 0, DZ), M['copper'], seg=72, rot=(0, 90, 0)).data.flip_normals(); slab(x - .35, x, -DR, DR, 0, M['floor']); box('sill', (.160, 2 * b + .02, .010), (x - .120, 0, .0012), M['gold'], bevel=.002, grain=False); box('slit', (.126, 2 * b + .03, .0115), (x - .120, 0, .0012), M['black'], bevel=0, grain=False)
     for px, f in ((x - .054, -1), (x - .191, 1)):      # the dark slot the slices live in: nobody can see past the edge of it
         v = []; N = 72; r0, r1 = DR + .0005, DR + .42
         for i in range(N): a = 2 * math.pi * i / N; v += [(px, r0 * math.sin(a), DZ + r0 * math.cos(a)), (px, r1 * math.sin(a), DZ + r1 * math.cos(a))]
@@ -153,7 +153,7 @@ def endwall(x, face, M, mat='petrol'):
 def doorring(x, face, M):
     """The brass ring round a round doorway, standing out from the wall at x towards face."""
     a, b = sorted((x - face * .01, x + face * .045)); hoop(a, b, DR, DR + .125, M['gold']); q = sorted((x + face * .044, x + face * .058)); hoop(*q, DR + .012, DR + .030, M['copper']); hoop(*q, DR + .096, DR + .114, M['copper']); bolts(x + face * .044, DR + .063, 24, M, face, 'copper')
-def tunnel_(x0, x1, M, mat='copper'): lathe('tn', [(DR, max(x0, x1)), (DR, min(x0, x1))], (0, 0, DZ), M[mat], seg=72, rot=(0, 90, 0)); slab(x0, x1, -FLOORGAP - .01, FLOORGAP + .01, 0, M['floor'])
+def tunnel_(x0, x1, M, mat='copper'): lathe('tn', [(DR, x0), (DR, x1)], (0, 0, DZ), M[mat], seg=72, rot=(0, 90, 0)).data.flip_normals(); slab(x0, x1, -FLOORGAP - .01, FLOORGAP + .01, 0, M['floor'])
 def halves(x, M):
     """The great clock face in two halves, which slide apart into the wall. It says four o'clock."""
     R_ = DR + .045; t = .05; n = 60; K = DR - .012
