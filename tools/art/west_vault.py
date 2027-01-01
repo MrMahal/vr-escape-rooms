@@ -23,7 +23,7 @@ r = random.Random(11)
 for i in range(26):      # loose stones along the foot of the walls
     x = r.uniform(X0 + .2, X1 - .5); q = r.choice((-1, 1)); s = r.uniform(.05, .13); y = q * (W - r.uniform(.02, .16)); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=s, location=(x, y, s * .35), rotation=(r.random() * 6, r.random() * 6, 0)); o = bpy.context.object; o.scale = (1.3, 1, .8); _finish(o, rock, 'static', 0, 'box', 50)
 for x, y in ((-13.2, 0), (-16.9, 0)):      # miners' lanterns on hooks
-    cyl('lk', .004, .36, (x, y, H - .18), iron, seg=6); model('Lantern_01', (x, y, H - .36 - .31), 20, 1.05, budget=6000); sphere('lf', .020, (x, y, H - .575), M['glow'], seg=10, scale=(1, 1, 1.5)); lamp('POINT', (x, y, H - .80), (1, .74, .44), 62, .09)
+    cyl('lk', .004, .36, (x, y, H - .18), iron, seg=6); model('Lantern_01', (x, y, H - .36 - .31), 20, 1.05, budget=6000); sphere('lf', .020, (x, y, H - .575), M['glow'], seg=10, scale=(1, 1, 1.5)); lamp('POINT', (x, y, H - .80), (1, .80, .56), 92, .09)
 # the barn doors: red boards on long iron hinges, with daylight round the edges
 for k, q in ((0, 1), (1, -1)):
     D = []; n = 6; w_ = BW / n
@@ -43,6 +43,6 @@ box('pb', (.16, 5.5, .18), (XP + .06, 0, 3.06), plank, bevel=.012); [box('pq', (
 wall('x', X0 - .06, -2.95, 2.95, -.26, 3.2, M['barn'], [(-BW - .10, BW + .10, -.3, BH + .12)], face=-1); [box('pw', (.07, .14, BH + .10), (X0 - .055, q * (BW + .070), BH / 2), plank, bevel=.008) for q in (-1, 1)]; box('pw', (.07, 2 * BW + .28, .14), (X0 - .055, 0, BH + .07), plank, bevel=.008); chair(-19.35, 2.10, 62, M, 'plank'); cactus(-20.55, -2.20, 0, M, .95)
 empty('spawn', (-12.9, 0, 0))
 heavens('west', 88, 272, -21, 56, 60.0, (-19.5, 0, 1.6), 4096, 56, 20); apron(M); cliff(M); brush(M); sundown(6.5, 1.2); lamp('AREA', (X0 - .30, 0, 1.3), (1, .62, .42), 60, 2.3, (0, -90, 0), 2.2)
-lamp('AREA', (-14.06, W - .95, 2.86), (1, .80, .52), 19, 1.6, (-32, 0, 0), .15); lamp('AREA', (-16.86, W - .95, 2.86), (1, .80, .52), 19, 1.6, (-32, 0, 0), .15); lamp('AREA', (-14.10, -W + .95, 2.86), (1, .80, .52), 19, 1.5, (32, 0, 0), .15); lamp('AREA', (-16.60, -W + .95, 2.86), (1, .80, .52), 9, .9, (32, 0, 0), .15)
-lamp('AREA', (-12.95, 0, 2.95), (1, .80, .52), 24, .15, (0, -28, 0), 4.6)
+lamp('AREA', (-14.06, W - .95, 2.86), (1, .86, .64), 28, 1.6, (-32, 0, 0), .15); lamp('AREA', (-16.86, W - .95, 2.86), (1, .86, .64), 28, 1.6, (-32, 0, 0), .15); lamp('AREA', (-14.10, -W + .95, 2.86), (1, .86, .64), 28, 1.5, (32, 0, 0), .15); lamp('AREA', (-16.60, -W + .95, 2.86), (1, .86, .64), 14, .9, (32, 0, 0), .15)
+lamp('AREA', (-12.95, 0, 2.95), (1, .86, .64), 36, .15, (0, -28, 0), 4.6)
 finish_room('west_vault', 2048, 192)

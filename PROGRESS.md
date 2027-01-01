@@ -79,6 +79,12 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - Art: `westart.py` (paintings), `westhorse.py` (the five horses in the mural), `westsky.py` (canyon all round, Cycles, `gen/west_sky.jpg`, about 40 minutes), `weststreet.py` (the town seen from the window, `gen/west_street.png`), `west.py` (shared pieces), `west_bank.py`, `west_office.py`, `west_vault.py`. The camera sees 80 m, so the canyon is on a 60 m dome and the herd runs inside it (`NEAR` in `vault.js`).
 - Tests: `play-west.mjs` (parts bank, office, vault), `logic-west.mjs`.
 
+### Theme 15, Viking Ice Hall (id `viking`), planned, all new kinds of puzzle
+- Midwinter, under the northern lights. The old jarl's longship is frozen in, and the Winter Feast can't start until she's free. Guide: Sten, a puffin in a helmet too big for him. Rooms along -x: `viking_hall`, `viking_cave`, `viking_dock`.
+- Feasting hall: shields (painted in quarters, hang them so touching edges match), loom (each pedal lifts some of the threads; which pedals weave each row of the pattern?), tafl (move your men to trap every raider in so many moves; needs the other two) -> the carved plank wall opens, every other plank up and the rest down.
+- Ice cave: snowflake (six lines of four numbers, all with the same total), rings (rings of carved ice that drag each other round), blocks (cut the ice wall into blocks, each with one number that says how many squares it has; needs the other two) -> the ice wall comes apart block by block.
+- Dock: paint (colour the dragon so no two parts that touch match), oars (lift the one with nothing on top of it), channel (break a way through the ice floes; numbers at the edges say how many in each line; needs the other two) -> the great boathouse doors open on a fjord under the aurora. The ship stays still.
+
 ### Voices (Piper: `make.py <voice> <lines.json> docs/voice/<room> <pitch> [pace]`)
 Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Airship: cori 1.06 pace 1.04. Only changed lines are recorded again.
 

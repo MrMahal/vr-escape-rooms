@@ -165,7 +165,7 @@ def glass():
     a = np.asarray(im.transpose(Image.FLIP_LEFT_RIGHT)).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); Image.fromarray(a).save(f'{G}/west_glass.png')
 
 
-def damask2(): damask((54, 76, 98), (84, 108, 130), (212, 172, 100), 'west_paper2.jpg')      # the same pattern in dusky blue, for the office
+def damask2(): damask((84, 112, 138), (118, 146, 168), (232, 196, 124), 'west_paper2.jpg')      # the same pattern in dusky blue, for the office
 
 
 def cowhide():

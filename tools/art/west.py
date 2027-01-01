@@ -26,8 +26,8 @@ def backcloth(name, v, f, uv, mat):
 
 
 def mats():
-    M = dict(wood=tex('fine_grained_wood', 1.3, tint=(.215, .104, .052), key='weswood', nor=.45), oak=tex('fine_grained_wood', 1.2, tint=(.40, .205, .098), key='wesoak', nor=.4), floor=tex('old_wooden_floor_02', 2.4, tint=(.42, .235, .120), key='wesfloor', nor=.5), plank=tex('weathered_planks', 1.6, tint=(.40, .255, .160), key='wesplank', nor=.8), pine=tex('stained_pine', 1.6, tint=(.50, .290, .150), key='wespine', nor=.6), barn=tex('weathered_planks', 1.5, tint=(.44, .118, .068), key='wesbarn', nor=.8),
-        block=tex('red_sandstone_wall', 2.0, tint=(.62, .44, .30), key='wesblock', nor=.9), rock=tex('rock_wall_10', 2.2, tint=(.66, .38, .235), key='wesrock', nor=1.0), dirt=tex('cracked_red_ground', 2.2, tint=(.58, .335, .205), key='wesdirt', nor=.8), sand=tex('red_sand', 3.0, tint=(.66, .36, .20), key='wessand', nor=.5),
+    M = dict(wood=tex('fine_grained_wood', 1.3, tint=(.305, .150, .076), key='weswood', nor=.45), oak=tex('fine_grained_wood', 1.2, tint=(.40, .205, .098), key='wesoak', nor=.4), floor=tex('old_wooden_floor_02', 2.4, tint=(.42, .235, .120), key='wesfloor', nor=.5), plank=tex('weathered_planks', 1.6, tint=(.40, .255, .160), key='wesplank', nor=.8), pine=tex('stained_pine', 1.6, tint=(.50, .290, .150), key='wespine', nor=.6), barn=tex('weathered_planks', 1.5, tint=(.46, .150, .095), key='wesbarn', nor=.8),
+        block=tex('red_sandstone_wall', 2.0, tint=(.62, .44, .30), key='wesblock', nor=.9), rock=tex('rock_wall_10', 2.2, tint=(.64, .455, .325), key='wesrock', nor=1.0), dirt=tex('cracked_red_ground', 2.2, tint=(.56, .415, .295), key='wesdirt', nor=.8), sand=tex('red_sand', 3.0, tint=(.66, .36, .20), key='wessand', nor=.5),
         plaster=flat('wescream', (.80, .70, .52), .7), gold=flat('wesbrass', (.86, .59, .22), .25, 1.0), bar=flat('wesgold', (1.0, .68, .16), .22, 1.0), copper=flat('wescopper', (.80, .36, .19), .28, 1.0), iron=flat('wesiron', (.050, .048, .050), .42, .7), steel=flat('wessteel', (.52, .52, .53), .28, 1.0), dark=flat('wesdark', (.105, .100, .105), .36, .85), green=flat('wesgreen', (.030, .120, .080), .5), red=flat('wesred', (.42, .045, .028), .55), navy=flat('wesnavy', (.040, .075, .125), .6), leather=flat('wesleather', (.235, .085, .035), .5), cloth=flat('wescloth', (.70, .60, .42), .95), rope=flat('wesrope', (.55, .39, .20), .95), straw=flat('wesstraw', (.80, .58, .22), .95), black=flat('wesblack', (.012, .011, .012), .5), pane=flat('wespane', (.030, .026, .030), .08), bone=flat('wesbone', (.84, .76, .60), .6), leaf=flat('wesleaf', (.100, .230, .085), .6), clay=flat('wesclay', (.60, .245, .120), .8),
         glow=flat('wesglow', (1, .82, .52), .5, 0, (1, .66, .30), 5.0), ember=flat('wesember', (1, .32, .08), .6, 0, (1, .22, .04), 6.0), milk=flat('wesmilk', (1, .90, .74), .4, 0, (1, .74, .42), 2.4))
     for k, n, t in (('paper', 'paper.jpg', .46), ('paper2', 'paper2.jpg', .46), ('cow', 'hide.jpg', 1.5), ('cameo', 'cameo.jpg', 0), ('tin', 'tin.jpg', .75), ('mural', 'mural.jpg', 0), ('signs', 'signs.jpg', 0), ('notices', 'notices.jpg', 0), ('rug', 'rug.jpg', 0), ('mat', 'mat.jpg', 0), ('boxes', 'boxes.jpg', 1.32)): M[k] = picture('wes' + k, f'{G}/west_{n}', .85); M[k]['tile'] = t
@@ -285,12 +285,12 @@ def cliff(M, x0=-18.84, seed=5):
         for y in Y: d = abs(y) - 3.0; q = min(1, d / 1.2); h = sum(math.sin(a * y + c) * math.sin(b * z + e) / (1 + .6 * i) for i, (a, b, c, e) in enumerate(k)); ledge = .34 * (math.floor(z / 1.35 + .25 * math.sin(y * .4)) % 2) + .10 * math.sin(z * 5.2 + .5 * math.sin(y)); v.append((x0 - q * (.05 + .46 * abs(h) + ledge * .8 + .020 * d ** 1.75 + .16 * max(0, 1.5 - (z - GROUND)) ** 1.5), y, z))
     f = [(j * ny + i, j * ny + i + 1, (j + 1) * ny + i + 1, (j + 1) * ny + i) for j in range(nz - 1) for i in range(ny - 1)]; V = np.array(v).reshape(nz, ny, 3); arc = np.zeros((nz, ny)); arc[:, 1:] = np.cumsum(np.hypot(np.diff(V[..., 0], axis=1), np.diff(V[..., 1], axis=1)), 1); arc = np.median(arc, 0); mat = strata_(); me = bpy.data.meshes.new('cliff'); me.from_pydata(v, [], [q[::-1] for q in f]); l = me.uv_layers.new(name='UV0')
     for i, q in enumerate(me.loops): l.data[i].uv = (arc[q.vertex_index % ny] / 10, (v[q.vertex_index][2] + 5) / 16 + .03 * math.sin(arc[q.vertex_index % ny] * .25))
-    return _finish(obj('cliff', me), mat, 'static', 0, None, 50)
+    o = _finish(obj('cliff', me), mat, 'move', 0, None, 50); return o
 
 
 def brush(M, seed=6):
     """Real boulders and sagebrush between the porch and the painted ground."""
-    r = random.Random(seed); sage = flat('wessage', (.215, .200, .095), .95)
+    r = random.Random(seed); sage = flat('wessage', (.215, .200, .095), .95); made = []
     for i, (x, y, s) in enumerate(clumps(seed)):
         big = i < 12
         for k in range(1 if big else 4):
@@ -299,3 +299,5 @@ def brush(M, seed=6):
             o.scale = (1.3, 1.0, .75) if big else (1, 1, .8); _finish(o, strata_('_pale') if big else sage, 'static', 0, 'box', 30)
             if big:
                 for l in o.data.uv_layers.active.data: l.uv = (l.uv[0] * .2 + i * .13, l.uv[1] * .125 + i * .07)
+            made.append(o)
+    return join('brush', made, 'move', (0, 0, 0))

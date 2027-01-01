@@ -54,7 +54,7 @@ for (const name of names) {
     if (own || prop) { t.setImage(await toKtx(t.getImage(), { srgb, normal, size: own ? (wide >= 4096 ? 4096 : 2048) : srgb ? 2048 : 512 })).setMimeType('image/ktx2'); return; }
     t.setImage(await toKtx(t.getImage(), { srgb, normal, size: /lake|garden|jungle|sunset|dawn|vista|saturn|earth/.test(n) ? 4096 : srgb ? (big ? 2048 : 1024) : (big ? 1024 : 512) })).setMimeType('image/ktx2');
   });
-  await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 }));
+  await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 16, quantizeTexcoord: 14, quantizeNormal: 10 }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   await io.write(path.join(out, name + '.glb'), doc);
   await fs.writeFile(path.join(out, name + '_lm.ktx2'), await toKtx(await fs.readFile(path.join(raw, name + '_lm.png')), { srgb: false, size: 2048, uastc: true }));
