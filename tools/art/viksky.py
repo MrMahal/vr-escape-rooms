@@ -9,7 +9,8 @@ from mathutils import Vector
 from PIL import Image, ImageFilter
 from westsky import tri, add, fbm
 A = os.environ['ASSETS']; G = A + '/gen'; rad = math.radians
-A0, A1, E0, E1 = 78, 282, -36, 62; PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 6; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); SEA = -1.0
+FOOT = 'foot' in sys.argv      # the piece of ice straight below, for the floor outside the boathouse
+A0, A1, E0, E1 = (78, 282, -89, -35) if FOOT else (78, 282, -36, 62); PPD = float(sys.argv[1]) if len(sys.argv) > 1 else 6; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; W, H = round((A1 - A0) * PPD), round((E1 - E0) * PPD); SEA = -1.0
 
 
 def soft(a, s):
@@ -83,4 +84,6 @@ def scene():
 
 
 if __name__ == '__main__':
-    print('sky', W, H, flush=True); scene(); L = np.asarray(Image.open(f'{G}/_vik_land.png').convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = np.clip(lights(W, H, A0, A1, E0, E1), 0, None); s = np.clip(np.where(s < .0031, s * 12.9, 1.055 * np.clip(s, 1e-6, None) ** (1 / 2.4) - .055), 0, 1); out = s * (1 - al) + L[..., :3] * al; Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(f'{G}/vik_sky.jpg', quality=95); print('sky done', flush=True)
+    print('sky', W, H, flush=True); scene()
+    if FOOT: Image.open(f'{G}/_vik_land.png').convert('RGB').save(f'{G}/vik_foot.jpg', quality=95); sys.exit()
+    L = np.asarray(Image.open(f'{G}/_vik_land.png').convert('RGBA'), 'f4') / 255; al = L[..., 3:]; s = np.clip(lights(W, H, A0, A1, E0, E1), 0, None); s = np.clip(np.where(s < .0031, s * 12.9, 1.055 * np.clip(s, 1e-6, None) ** (1 / 2.4) - .055), 0, 1); out = s * (1 - al) + L[..., :3] * al; Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(f'{G}/vik_sky.jpg', quality=95); print('sky done', flush=True)

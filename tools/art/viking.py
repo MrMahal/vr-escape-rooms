@@ -331,3 +331,78 @@ def runestone(x, y, rot, M, w=1.34, h=1.86, d=.24, seed=2):
 
 
 def glance(name, v, M, u0, v0, u1, v1, flip=False): return backcloth(name, v, [(0, 1, 2, 3) if not flip else (3, 2, 1, 0)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], picture('vikglimpse', f'{G}/vik_sky.jpg', 1))
+
+
+# ---------------------------------------------------------------- the boathouse
+def floes(M, at=(-19.5, 0, 1.6), x0=-18.8, r1=58.0):
+    """The ice outside, laid flat with the painted picture on it, so that it has depth. Right underfoot it's a second picture."""
+    A0, A1, E0, E1 = SKY; h = at[2] - SEA
+    def ring(name, E, pic, e0, e1, m, a0=94, a1=266, n=90):
+        v, uv, f = [], [], []
+        for j in range(m + 1):
+            r = h / math.tan(rad(-e0)) * ((h / math.tan(rad(-e1))) / (h / math.tan(rad(-e0)))) ** (j / m); e = -math.degrees(math.atan2(h, r))
+            for i in range(n + 1): a = a1 + (a0 - a1) * i / n; x, y = at[0] + r * math.cos(rad(a)), at[1] + r * math.sin(rad(a)); v.append((x, y, SEA)); uv.append(((A1 - a) / (A1 - A0), (e - E[0]) / (E[1] - E[0])))
+        for j in range(m):
+            for i in range(n): k = j * (n + 1) + i; f.append((k, k + 1, k + n + 2, k + n + 1))
+        return backcloth(name, v, f, uv, pic)
+    ring('floe', (E0, E1), picture('vikvista_floe', f'{G}/vik_sky.jpg', 1), -35.2, -math.degrees(math.atan2(h, r1)), 24); ring('foot', (-89, -35), picture('vikvista_foot', f'{G}/vik_foot.jpg', 1), -88, -35.2, 12, 80, 280)
+
+
+def longship(x0, x1, cy, M, B=.95, sheer=-.22, seed=3):
+    """A small longship lying with her prow at x1. Overlapping planks, benches, a mast, shields along the side and a dragon at the front."""
+    L = x1 - x0; N = 46; K = 8; O = []; beam_ = lambda t: B * max(0, math.sin(math.pi * (.03 + .94 * t))) ** .58 * (.94 + .06 * math.sin(math.pi * t)) if 0 < t < 1 else .03; gz = lambda t: sheer + .95 * abs(2 * t - 1) ** 3.2; kz = lambda t: SEA - .36 + (1.05 * max(0, abs(2 * t - 1) - .55) ** 1.35 / .45 ** 1.35 * .72)
+    def sec(t, u, off=0): b, g, k = beam_(t), gz(t), min(kz(t), gz(t) - .12); a = u * math.pi / 2; return max(.0, b * math.sin(a) ** .72 + off), k + (g - k) * (1 - math.cos(a) ** 1.15)
+    T = [i / N for i in range(N + 1)]
+    for q in (-1, 1):
+        for s in range(K):      # each plank laps over the one below it
+            u0, u1 = s / K, min(1, (s + 1.22) / K); v = []; f = []
+            for t in T:
+                for u, o in ((u0, .020), (u1, .004)): y, z = sec(t, u, o if beam_(t) > .06 else .002); v.append((x0 + L * t, cy + q * y, z))
+            for i in range(N): a = 2 * i; fc = (a, a + 2, a + 3, a + 1); f.append(fc if (q > 0) == (L < 0) else fc[::-1])
+            n = len(v); v += [(x, y + 0, z - .010) if i % 2 == 0 else (x, y, z) for i, (x, y, z) in enumerate(v)]; O.append(mesh('hp', v[:n], f, M['hull'], smooth=40))
+            e = []; ev = []
+            for t in T: y, z = sec(t, u0, .020 if beam_(t) > .06 else .002); y2, z2 = sec(t, u0, 0); ev += [(x0 + L * t, cy + q * y, z), (x0 + L * t, cy + q * y2, z + .002)]
+            for i in range(N): a = 2 * i; fc = (a, a + 1, a + 3, a + 2); e.append(fc if (q > 0) == (L < 0) else fc[::-1])
+            O.append(mesh('he', ev, e, M['wood'], smooth=40))
+        v = []; f = []; m = 9
+        for t in T:
+            for j in range(m + 1): y, z = sec(t, j / m, -.028 if beam_(t) > .09 else -.004); v.append((x0 + L * t, cy + q * y, z + .012))
+        for i in range(N):
+            for j in range(m): k = i * (m + 1) + j; fc = (k, k + 1, k + m + 2, k + m + 1); f.append(fc if (q > 0) == (L < 0) else fc[::-1])
+        O.append(mesh('hi', v, f, M['hull'], smooth=60))
+        P = [(x0 + L * t, cy + q * (sec(t, 1)[0] - .006), gz(t) + .006) for t in T[1:-1]]; O.append(tube('gw', P, .032, M['wood'], seg=2))
+        for i in range(7):      # ribs
+            t = .17 + .66 * i / 6; O.append(tube('rb', [(x0 + L * t, cy + q * sec(t, j / 7, -.045)[0], sec(t, j / 7, 0)[1] + .03) for j in range(8)], .022, M['wood'], seg=1))
+    # keel and stems: one long curve, rising into the dragon at the front and a curl at the back
+    st = [(x0 + L * t, cy, min(kz(t), gz(t) - .12) - .02) for t in np.linspace(.05, .95, 20)]; d = 1 if L > 0 else -1; front = [(x1 - d * .02, cy, .25), (x1 + d * .13, cy, .62), (x1 + d * .17, cy, 1.02)]; back = [(x0 - d * .15, cy, 1.10), (x0 - d * .13, cy, .66), (x0 + d * .02, cy, .25)]; O.append(tube('kl', back + st + front, .052, M['wood'], seg=3))
+    cz = [(x0 - d * .15 + d * (.20 - .20 * (1 - k) * math.cos(a)) , cy, 1.20 + .20 * (1 - k) * math.sin(a) + .06) for k, a in [(i / 20 * .86, i / 20 * 8.6) for i in range(21)]]; O.append(tube('cu', [(x0 - d * .15, cy, 1.05)] + cz, .048, M['wood'], seg=3)); O.append(sphere('cb', .062, cz[-1], M['gold'], seg=14))
+    for t in np.linspace(.20, .84, 6):      # benches
+        b = sec(t, .86)[0] - .02; O.append(box('th', (.20, 2 * b, .036), (x0 + L * t, cy, gz(t) - .24), M['pale'], bevel=.006))
+    dk = [t for t in T if .10 <= t <= .90]
+    for j in range(7): w = .15; y = (j - 3) * w; ts = [t for t in dk if sec(t, .52)[0] > abs(y) + w / 2]; O.append(box('dk', (abs(L) * (ts[-1] - ts[0]), w - .006, .022), (x0 + L * (ts[0] + ts[-1]) / 2, cy + y, SEA + .20), M['floor'], bevel=.003)) if len(ts) > 2 else None
+    join('ship', O, 'static'); e = []
+    for q in (-1, 1):
+        for i in range(7): t = .17 + .655 * i / 6; roundel('ss', (i * 3 + (q > 0)) % 8, (x0 + L * t, cy + q * (sec(t, .97, .02)[0] + .035), gz(t) - .15), (-7 * q if q > 0 else 7, 0, 180 if q > 0 else 0), .255, M)
+    beast('prow', x1 + d * .19, cy, .98, 180 if d < 0 else 0, 1.06, M, 'static', 'red', 'gold', t=.19); return sec, gz
+
+
+def sailrig(x, y, M, top=3.52, yaw=18, w=2.55, h=2.25, foot=SEA + .2):
+    """Mast, yard and sail. The rolled-up sail is `furl`, and the open one is `sail`, hung from its top edge."""
+    lathe('ms', [(0, 0), (.085, 0), (.080, .8), (.058, top - foot + .20), (0, top - foot + .24)], (x, y, foot), M['pale'], seg=18); sphere('mt', .075, (x, y, top + .28), M['gold'], seg=14); box('mf', (.42, .30, .16), (x, y, foot + .08), M['wood'], bevel=.02); c, s = math.cos(rad(yaw)), math.sin(rad(yaw)); Y_ = y + .12 * c; X_ = x - .12 * s; yd = cyl('yd', .040, w + .26, (X_, Y_, top - .02), M['pale'], seg=14, rot=(0, 90, yaw)); lathe('yr', [(.075, -.03), (.10, -.03), (.10, .03), (.075, .03)], (x, y, top - .02), M['rope'], seg=14)
+    F = [tube('fu', [(-w / 2 + .05 + (w - .1) * i / 14, .01 * math.sin(i * 2.1), -.115 + .012 * math.sin(i * 1.7)) for i in range(15)], .088, M['linen'], 'move', seg=3)] + [lathe('ft', [(.086, -.014), (.100, 0), (.086, .014)], (-w / 2 + .18 + (w - .36) * i / 6, 0, -.113), M['rope'], 'move', seg=16, rot=(0, 90, 0)) for i in range(7)]; f = join('furl', F, 'move', (0, 0, 0)); f.location = (X_, Y_, top - .02); f.rotation_euler = (0, 0, rad(yaw))
+    n, m = 22, 16; G_ = []
+    for side in (0, 1):
+        v = []; fc = []; uv = []
+        for j in range(m + 1):
+            t = j / m
+            for i in range(n + 1): u = i / n * 2 - 1; bl = .30 * (1 - u * u * .85) * math.sin(math.pi * (.10 + .80 * t)) ; v.append((u * w / 2 * (1 - .05 * math.sin(math.pi * t)), bl + (.004 if side else 0), -.05 - h * t + .05 * (1 - u * u) * t)); uv.append(((1 - i / n) if True else i / n, 1 - t))
+        for j in range(m):
+            for i in range(n): k = j * (n + 1) + i; q = (k, k + 1, k + n + 2, k + n + 1); fc.append(q if side else q[::-1])
+        me = bpy.data.meshes.new('sl'); me.from_pydata(v, [], fc); l = me.uv_layers.new(name='UV0')
+        for i, q in enumerate(me.loops): l.data[i].uv = uv[q.vertex_index]
+        G_.append(_finish(obj('sl', me), M['sail'], 'move', 0, None, 80))
+    G_ += [tube('sb', [(u * w / 2, .006, -.05), (u * w / 2 * .95, .03, -.05 - h * .5), (u * w / 2, .012, -.05 - h)], .012, M['rope'], 'move', seg=1) for u in (-1, 1)]; o = join('sail', G_, 'move', (0, 0, 0)); o.location = (X_, Y_, top - .02); o.rotation_euler = (0, 0, rad(yaw)); bpy.context.view_layer.update(); return X_, Y_
+
+
+def line(p, q, M, r=.009, sag=.08): return tube('ln', [tuple(np.array(p) * (1 - t) + np.array(q) * t - np.array((0, 0, sag * 4 * t * (1 - t)))) for t in np.linspace(0, 1, 7)], r, M['rope'], seg=1)
+def bollard(x, y, M, h=.42): lathe('bo', [(0, 0), (.10, 0), (.095, h * .6), (.115, h * .72), (.120, h * .92), (.09, h), (0, h)], (x, y, 0), M['wood'], seg=18); tube('br', [(x + .108 * math.cos(a), y + .108 * math.sin(a), .14 + a * .0085) for a in np.linspace(0, 6.28 * 3, 50)], .016, M['rope'], seg=1)
