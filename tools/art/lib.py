@@ -79,12 +79,17 @@ def tex(name, tile=1.0, tint=None, key=None, rough=None, nor=1.0):
     return m
 
 
+UNEVEN = ('old_wooden_floor_02', 'dark_planks')
+
+
 def tinted(path, tint, key):
     """Recolour a texture: keep its light and dark detail, replace its hue."""
     from PIL import Image
     out = f'{ASSETS}/tex/_{key}.jpg'
     a = np.asarray(Image.open(path).convert('RGB'), np.float32) / 255
     g = a.mean(2, keepdims=True); g = g / max(g.mean(), 1e-3)
+    if any(q in path for q in UNEVEN):  # darker at one end than the other, so you'd see a line wherever it starts again
+        y = np.linspace(-1, 1, g.shape[0]); g = g / np.polyval(np.polyfit(y, g.mean((1, 2)), 1), y)[:, None, None]
     r = np.clip(g ** 1.1 * np.array(tint, np.float32), 0, 1)
     Image.fromarray((r * 255).astype(np.uint8)).save(out, quality=92)
     return img(out)

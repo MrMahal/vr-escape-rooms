@@ -12,10 +12,13 @@ def parapet(a, b, axis, pos, face):
     d = PT; z = PH; c = (a + b) / 2; L = b - a; mid = pos - face * d / 2; box('pw', SZ(axis, d, L, z), AX(axis, mid, 1, 0, c, z / 2), brick, bevel=0, grain=False); box('pc', SZ(axis, d + .12, L + (.12 if axis == 'x' else .0), .075), AX(axis, mid, 1, 0, c, z + .0375), stone, bevel=.014, grain=False); box('pb', SZ(axis, d + .05, L, .06), AX(axis, mid, 1, 0, c, z - .03), stone, bevel=.008, grain=False); box('pf', SZ(axis, .012, L, .15), AX(axis, pos, face, .0062, c, .075), M['lead'], bevel=0, grain=False)
 parapet(X0 - PT, X1, 'y', W, -1); parapet(X0 - PT, X1, 'y', -W, 1); parapet(-W, W, 'x', X0, 1)
 # east: the gable end of the house, with the door from the loft, and the slates going up behind
-wall('x', X1, -W - PT, W + PT, 0, HE, M['brick'], [(-HF, HF, -1, TOP)], face=-1); box('ec', (.34, 2 * W + 2 * PT + .14, .09), (X1 + .10, 0, HE + .045), stone, bevel=.014, grain=False); ry, rz = 5.2, 5.4
-mesh('es', [(X1 + .20, -W - PT - .05, HE + .08), (X1 + .20, W + PT + .05, HE + .08), (X1 + 4.4, W + PT + .05, rz), (X1 + 4.4, -W - PT - .05, rz)], [(0, 3, 2, 1)], M['slate']); cyl('er', .07, 2 * W + 2 * PT + .2, (X1 + 4.4, 0, rz + .01), M['pot'], rot=(90, 0, 0), seg=14)
-for s in (-1, 1): y = s * (W + PT + .045); mesh('eg', [(X1 + .002, y, 0), (X1 + 4.5, y, 0), (X1 + 4.5, y, rz - .03), (X1 + .20, y, HE + .05), (X1 + .002, y, HE + .05)], [(0, 1, 2, 3, 4) if s < 0 else (4, 3, 2, 1, 0)], brick); mesh('eh', [(X1 + .002, s * (W + PT), 0), (X1 + .002, y, 0), (X1 + .002, y, HE), (X1 + .002, s * (W + PT), HE)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], brick)
-stack(X1 + 1.05, -2.35, HE - .2, .80, 1.30, 1.75, M, 3, 'y'); stack(X1 + 1.05, 2.35, HE - .2, .80, 1.30, 1.45, M, 3, 'y')
+wall('x', X1, -W - PT, W + PT, 0, HE, M['brick'], [(-HF, HF, -1, TOP)], face=-1); RZ = 4.46; YE = W + PT
+mesh('gg', [(X1, -YE, HE), (X1, 0, RZ), (X1, YE, HE)], [(0, 1, 2)], M['brick'])      # the gable, with a stone coping up each side and a ball on top
+for s in (-1, 1): beam3('ec', (X1 + .14, s * (YE + .07), HE + .030), (X1 + .14, 0, RZ + .070), .34, .090, stone, up=(0, 0, 1), bevel=.010); box('ek', (.36, .34, .16), (X1 + .14, s * (YE - .02), HE + .02), stone, bevel=.014, grain=False)
+box('ep', (.38, .30, .22), (X1 + .14, 0, RZ + .10), stone, bevel=.016, grain=False); lathe('eb', [(0, 0), (.10, 0), (.07, .05), (.05, .09), (.115, .16), (.135, .24), (.115, .32), (.05, .37), (0, .385)], (X1 + .14, 0, RZ + .209), stone, seg=22)
+for s in (-1, 1): mesh('eh', [(X1 + .002, s * (W + PT), 0), (X1 + .002, s * (W + PT + .05), 0), (X1 + .002, s * (W + PT + .05), HE), (X1 + .002, s * (W + PT), HE)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], brick)
+stack(X1 + .44, -2.15, HE - .1, .40, 1.10, 1.60, M, 3, 'y'); stack(X1 + .44, 2.15, HE - .1, .40, 1.10, 1.35, M, 3, 'y')
+plane('er', .70, .70, (X1 - .020, 0, 3.42), M['dead'], rot=(0, 0, -90)) if False else roundel(X1 - .018, 0, 3.42, .36, M, -1, 'dead')
 for s in (-1, 1): box('jb', (.050, .115, TOP + .115), (X1 - .010, s * (HF + .0575), (TOP + .115) / 2), M['beam'], bevel=.006, grain=False); wall('y', s * HF, X1, XE, 0, TOP, M['brick'], face=-s)
 box('jh', (.050, 2 * HF, .115), (X1 - .010, 0, TOP + .0575), M['beam'], bevel=.006, grain=False); slab(X1, XE, -HF, HF, TOP, wood, up=False); slab(X1, XE, -HF, HF, 0, M['boards']); box('st', (.30, 2 * HF - .04, .040), (X1 - .155, 0, .020), stone, bevel=.006, grain=False) if False else None
 # two big stacks in the far corners, and low ones beside them for looking over

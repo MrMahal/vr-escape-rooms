@@ -1,4 +1,5 @@
 """Set pieces for the Victorian Detective: a bow window on a foggy street, a fireside, coats and hats, lanterns by the hundred, a slate roof and London laid out below it."""
+import sys
 from candy import *
 from santa import _I, _finish, place, taper
 from airship import opal, bracket, girder
@@ -197,31 +198,38 @@ def shell(name, pic, a0, a1, e0, e1, r, n=40, m=24, kind='dyn', at=SKY_AT, key=N
         for i in range(n + 1): a = rad(a1 + (a0 - a1) * i / n); v.append((at[0] + r * math.cos(e) * math.cos(a), at[1] + r * math.cos(e) * math.sin(a), at[2] + r * math.sin(e))); uv.append((i / n, j / m))
     for j in range(m):
         for i in range(n): q = j * (n + 1) + i; f.append((q, q + 1, q + n + 2, q + n + 1))
-    o = backcloth(name, v, f, uv, mat); o['a0'], o['a1'], o['e0'], o['e1'] = float(a0), float(a1), float(e0), float(e1); return o
+    o = backcloth(name, v, f, uv, mat); o['a0'], o['a1'], o['e0'], o['e1'] = float(a0), float(a1), float(e0), float(e1); o.hide_render = name[:4] == 'lit_' and 'look' in sys.argv[0]; return o
 
 
-def eastsky():
-    """The bit of sky behind the chimneys, which nobody painted: the two ends of the big picture carried on round till they meet. And the top of the sky, which fades to plain night."""
-    src = f'{G}/slu_sky.jpg'; p, t = f'{G}/slu_vista_east.jpg', f'{G}/slu_vista_top.jpg'
-    if os.path.exists(p) and os.path.getmtime(p) > os.path.getmtime(src): return p, t
-    _I.MAX_IMAGE_PIXELS = None; im = np.asarray(_I.open(src).convert('RGB').resize((2820, 1000), _I.LANCZOS), 'f4'); H_, W_, _ = im.shape; A0, A1, E0, E1 = SA; w, h = 1024, 512; e = np.linspace(58, 0, h); a = np.linspace(84, 6, w); row = np.clip((E1 - e) / (E1 - E0) * (H_ - 1), 0, H_ - 1).astype(int); col = lambda az: np.clip((A1 - az) / (A1 - A0) * (W_ - 1), 0, W_ - 1).astype(int); L = im[row][:, col(168 - a)]; Rr = im[row][:, col(732 - a - 360)]; k = np.clip((a - 30) / 30, 0, 1); k = (k * k * (3 - 2 * k))[None, :, None]; _I.fromarray((L * k + Rr * (1 - k)).astype('u1')).save(p, quality=94)
-    n = 1024; y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n * 2 - 1; y = 1 - (y + .5) / n * 2; r = np.hypot(x, y); az = np.degrees(np.arctan2(y, x)) % 360; az = np.where(az < 6, az + 360, az); top = np.asarray(_I.open(src).convert('RGB').resize((1410, 500), _I.LANCZOS), 'f4'); rim = top[1:4].mean(0); from_ = lambda az: rim[np.clip((A1 - az) / (A1 - A0) * 1409, 0, 1409).astype(int)]; east = np.asarray(_I.open(p).convert('RGB'), 'f4')[1:4].mean(0); c = np.where((az >= 84)[..., None], from_(az), east[np.clip((84 - az) / 78 * 1023, 0, 1023).astype(int)]); from PIL import ImageFilter as IF
-    c = np.asarray(_I.fromarray(c.clip(0, 255).astype('u1')).filter(IF.GaussianBlur(5)), 'f4'); mean = np.median(rim, 0) * .86; k = np.clip(1 - r, 0, 1)[..., None] ** .7; c = c * (1 - k) + mean * k; q = np.random.default_rng(4); s = np.zeros((n, n), 'f4'); m = 620; s[q.integers(0, n, m), q.integers(0, n, m)] = q.random(m) ** 2.5 * 900 + 60; s = np.asarray(_I.fromarray(s).filter(IF.GaussianBlur(.8)), 'f4'); _I.fromarray((c + s[..., None] * (.9, .95, 1)).clip(0, 255).astype('u1')).save(t, quality=94); return p, t
+def _east(src, p, e0, e1, w):
+    """The piece behind the house, which nobody painted: each end of the big picture folded back on itself, and the two joined where the chimneys hide it."""
+    if os.path.exists(p) and os.path.getmtime(p) > os.path.getmtime(src): return p
+    _I.MAX_IMAGE_PIXELS = None; A0, A1, E0, E1 = SA; f = _I.open(src).convert('RGB'); k = w / 78 * (A1 - A0) / f.size[0]; f = f.resize((round(f.size[0] * k), round(f.size[1] * k)), _I.LANCZOS) if k < 1 else f; im = np.asarray(f, 'f4'); H_, W_, _ = im.shape; h = round(w / 78 * (e1 - e0) / 4) * 4; e = np.linspace(e1, e0, h); a = np.linspace(84, 6, w); row = np.clip((E1 - e) / (E1 - E0) * (H_ - 1), 0, H_ - 1).astype(int); col = lambda az: np.clip((A1 - az) / (A1 - A0) * (W_ - 1), 0, W_ - 1).astype(int); L = im[row][:, col(168 - a)]; Rr = im[row][:, col(372 - a)]; k = np.clip((a - 9) / 7, 0, 1); k = (k * k * (3 - 2 * k))[None, :, None]; _I.fromarray((L * k + Rr * (1 - k)).astype('u1')).save(p, quality=94); return p
+
+
+def topsky(east):
+    """The top of the sky, which fades to plain night."""
+    src = f'{G}/slu_sky.jpg'; t = f'{G}/slu_vista_top.jpg'; A0, A1, E0, E1 = SA
+    if os.path.exists(t) and os.path.getmtime(t) > os.path.getmtime(src): return t
+    n = 1024; y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n * 2 - 1; y = 1 - (y + .5) / n * 2; r = np.hypot(x, y); az = np.degrees(np.arctan2(y, x)) % 360; az = np.where(az < 6, az + 360, az); top = np.asarray(_I.open(src).convert('RGB').resize((1410, 500), _I.LANCZOS), 'f4'); rim = top[1:4].mean(0); from_ = lambda az: rim[np.clip((A1 - az) / (A1 - A0) * 1409, 0, 1409).astype(int)]; east = np.asarray(_I.open(east).convert('RGB').resize((1024, 1312)), 'f4')[1:4].mean(0); c = np.where((az >= 84)[..., None], from_(az), east[np.clip((84 - az) / 78 * 1023, 0, 1023).astype(int)]); from PIL import ImageFilter as IF
+    c = np.asarray(_I.fromarray(c.clip(0, 255).astype('u1')).filter(IF.GaussianBlur(5)), 'f4'); mean = np.median(rim, 0) * .86; k = np.clip(1 - r, 0, 1)[..., None] ** .7; c = c * (1 - k) + mean * k; q = np.random.default_rng(4); s = np.zeros((n, n), 'f4'); m = 620; sy, sx, sv = q.integers(1, n - 1, m), q.integers(1, n - 1, m), q.random(m) ** 2.5 * 200 + 16
+    for dy, dx, w in ((0, 0, 1), (0, 1, .45), (0, -1, .45), (1, 0, .45), (-1, 0, .45), (1, 1, .15), (-1, 1, .15), (1, -1, .15), (-1, -1, .15)): np.add.at(s, (sy + dy, sx + dx), sv * w)
+    _I.fromarray((c + s[..., None] * (.9, .95, 1)).clip(0, 255).astype('u1')).save(t, quality=94); return t
 
 
 def london(r=66.0):
     """The whole view: the sky and the dark city in four pieces, its lamps in two more just inside them, and the top of the sky."""
     src = f'{G}/slu_sky.jpg'; cuts = [84, 155, 226, 297, 366]
-    for i, (a, b) in enumerate(zip(cuts, cuts[1:])): shell(f'vista{i}', _cut(src, f'{G}/slu_vista_{i}.jpg', a, b, -42, 58, 2048), a, b, -42, 58, r, 24, 30)
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])): shell(f'sky_{i}', _cut(src, f'{G}/slu_vista_{i}.jpg', a, b, -42, 58, 2048), a, b, -42, 58, r, 24, 30)
     for i, (a, b) in enumerate(((84, 225), (225, 366))): shell(f'lit_{i}', _cut(f'{G}/slu_lit.jpg', f'{G}/slu_vista_lit{i}.jpg', a, b, -42, 22, 2048), a, b, -42, 22, r * .985, 44, 20)
-    e, t = eastsky(); shell('vista_e', e, 6, 84, 0, 58, r, 24, 16); n, m = 48, 8; v, uv, f = [(SKY_AT[0], SKY_AT[1], SKY_AT[2] + r)], [(.5, .5)], []
+    e = _east(src, f'{G}/slu_vista_east.jpg', -42, 58, 1536); shell('sky_e', e, 6, 84, -42, 58, r, 24, 30); shell('lit_2', _east(f'{G}/slu_lit.jpg', f'{G}/slu_vista_lit2.jpg', -42, 22, 1024), 6, 84, -42, 22, r * .985, 24, 20); t = topsky(e); n, m, R = 48, 8, r * 1.008; v, uv, f = [(SKY_AT[0], SKY_AT[1], SKY_AT[2] + R)], [(.5, .5)], []
     for j in range(1, m + 1):
-        el = rad(90 - 32.0 * j / m)
-        for i in range(n): a = 2 * math.pi * i / n; v.append((SKY_AT[0] + r * math.cos(el) * math.cos(a), SKY_AT[1] + r * math.cos(el) * math.sin(a), SKY_AT[2] + r * math.sin(el))); uv.append((.5 + .498 * j / m * math.cos(a), .5 + .498 * j / m * math.sin(a)))
+        el = rad(90 - 33.4 * j / m)
+        for i in range(n): a = 2 * math.pi * i / n; v.append((SKY_AT[0] + R * math.cos(el) * math.cos(a), SKY_AT[1] + R * math.cos(el) * math.sin(a), SKY_AT[2] + R * math.sin(el))); uv.append((.5 + .498 * j / m * math.cos(a), .5 + .498 * j / m * math.sin(a)))
     for i in range(n): f.append((0, 1 + (i + 1) % n, 1 + i))
     for j in range(m - 1):
         for i in range(n): a, b = 1 + j * n + i, 1 + j * n + (i + 1) % n; f.append((a, b, b + n, a + n))
-    backcloth('vista_top', v, f, uv, picture('sluvtop', t, 1))
+    backcloth('sky_top', v, f, uv, picture('sluvtop', t, 1))
 
 
 def stack(x, y, z, w, d, h, M, pots=3, along='x', smoke=False):
