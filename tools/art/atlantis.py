@@ -1,5 +1,6 @@
 """Set pieces for the Lost City of Atlantis: marble halls with mosaic in them, shells, corals, sea windows, and lamps like jellyfish."""
 from airship import *; from airship import _finish
+from mathutils import Matrix
 import atlart; atlart.make()
 from PIL import Image as _I
 from viking import backcloth
@@ -235,10 +236,16 @@ def marbletable(x, y, w, d, top, M, rot=0, legs=.74):
 
 
 def clam(x, y, z, r, M, rot=0, gape=48, mat='cream', pearl=.20):
-    """A giant clam, open, with a pearl in it."""
-    c, s = math.sin(rad(rot)), -math.cos(rad(rot)); B = fan('cl', (x - c * r * .55, y - s * r * .55, z + .16 * r), r, M[mat], (82, 0, rot), 78, 7, .26, k=7, m=9); T_ = fan('cl', (x - c * r * .55, y - s * r * .55, z + .20 * r), r, M[mat], (82 - gape, 0, rot), 78, 7, .26, k=7, m=9); [o for o in (B, T_)]
-    for o in (B, T_): w = o.copy(); w.data = o.data.copy(); w.data.flip_normals(); bpy.context.collection.objects.link(w); w.data.materials[0] = M['pearl']; w.scale = (.985, .90, .985); w.location.z += .004
-    (sphere('cp', r * pearl, (x + c * r * .05, y + s * r * .05, z + r * .30), M['pearl'], seg=24) if pearl else None)
+    """A giant clam, open, with a pearl in it. Each half is a real shell with a thickness, pearly on the inside."""
+    c, s = math.sin(rad(rot)), -math.cos(rad(rot)); at = lambda h: (x - c * r * .55, y - s * r * .55, z + h * r)
+    for up in (0, 1):
+        o = fan('cl', at(.20 + lift / r if up else .16), r, M[mat], (82 - gape * up, 0, rot), 78, 7, .26 * r / .42, k=7, m=9)
+        if up: o.data.transform(Matrix.Scale(-1, 4, (0, 1, 0))); o.data.flip_normals()
+        o.data.materials.clear(); o.data.materials.append(M[mat]); o.data.materials.append(M['pearl']); [setattr(q, 'material_index', 0) for q in o.data.polygons]
+        bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .030 * r; m.offset = -1; m.material_offset = 1; m.use_even_offset = False; bpy.ops.object.modifier_apply(modifier='s')
+        if not up: bpy.context.view_layer.update(); lift = z - .003 - min((o.matrix_world @ v.co).z for v in o.data.vertices); o.location.z += lift  # its belly rests on the floor
+    sphere('ch', r * .13, (x - c * r * .55, y - s * r * .55, z + .19 * r + lift), M[mat], seg=20, scale=(1, 1, .8))
+    if pearl: sphere('cp', r * pearl, (x + c * r * .05, y + s * r * .05, z + r * (.085 + pearl)), M['pearl'], seg=24)
 
 
 # ---- scenery outside the glass: no baked light. Each corner carries its own colour, with the blue of the water getting thicker further off
@@ -261,7 +268,7 @@ def facade(x, s, M, W=4.3, H=4.55, hole=2.58, z1=2.34, rise=1.12):
     n = 24; I = [(-hole, -.6), (-hole, z1)] + [(hole * math.cos(math.pi * i / n), z1 + rise * math.sin(math.pi * i / n)) for i in range(n - 1, 0, -1)] + [(hole, z1), (hole, -.6)]; extrude('fc', [(-W, -.6), *I, (W, -.6), (W, H), (-W, H)], .02, (x - s * .01, 0, 0), M['stone'], rot=(90, 0, 90), smooth=30); R = W - .5
     box('fe', (.46, 2 * W + .36, .24), (x + s * .05, 0, H + .02), M['marble'], bevel=.03, grain=False); box('fe', (.34, 2 * W + .16, .12), (x + s * .04, 0, H - .15), M['gold'], bevel=.02, grain=False); v = [(x + s * .02, 0, H + .1)] + [(x + s * .02, R * math.cos(math.pi * i / 40), H + .1 + R * .78 * math.sin(math.pi * i / 40)) for i in range(41)]; _finish(mesh('fp', v, [(0, i + 1, i + 2)[::s] for i in range(40)], M['sea']), M['sea'], 'static', 0, 'box')
     O = lambda r: [(r * math.cos(math.pi * i / 40), H + .1 + r * .78 * math.sin(math.pi * i / 40)) for i in range(41)]; extrude('fr', O(R + .16) + O(R - .16)[::-1], .30, (x + s * .06, 0, 0), M['marble'], rot=(90, 0, 90), bevel=.02); fan('fs', (x + s * .03, 0, H + .22), R * .68, M['cream'], (0, 0, 90 * s), 78, 13, .16, edge=M['gold'], m=10, k=5)
-    for q in (-1, 1): y = q * (W - .42); box('fq', (.20, .52, H - .2), (x + s * .10, y, (H - .6) / 2), M['marble'], bevel=.02, grain=False); [box('fq', (.28, .66, h), (x + s * .12, y, z), M['marble'], bevel=.02, grain=False) for z, h in ((.05, .5), (H - .28, .16))]; fan('fq', (x + s * .22, y, H - .86), .24, M['gold'], (0, 0, 90 * s), 66, 9, .03, m=5, k=4)
+    for q in (-1, 1): y = q * (W - .42); box('fq', (.20, .52, H - .2), (x + s * .10, y, (H - .6) / 2), M['marble'], bevel=.02, grain=False); [box('fq', (.28, .66, h), (x + s * .12, y, z), M['marble'], bevel=.02, grain=False) for z, h in ((.05, .5), (H - .28, .16))]; fan('fq', (x + s * .213, y, H - .86), .24, M['gold'], (0, 0, 90 * s), 66, 9, .03, m=5, k=4)
 
 
 # ---- the sleeping city
