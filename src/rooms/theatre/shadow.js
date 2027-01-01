@@ -22,10 +22,10 @@ export function paperScreen(w, h) {
   const m = new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, vertexShader: 'varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: `uniform sampler2D map; uniform float lit, show, size, morph, arms, ears, bow, sway, asp; varying vec2 q;
     void main() {
       vec2 p = vec2( ( q.x - .5 ) * asp, q.y - .035 ) / max( size, .05 ); p.x += sway * p.y; float hip = .40; if ( p.y > hip ) p.y = hip + ( p.y - hip ) / ( 1.0 - .46 * bow ); p.x += .02 * bow * ( p.y - hip );
-      vec2 k = vec2( p.x + .5, p.y + .02 ); vec4 a = texture2D( map, clamp( k, 0.0, 1.0 ) ); float out_ = step( 0.0, k.x ) * step( k.x, 1.0 ) * step( k.y, 1.0 ); float d = mix( a.r, mix( a.g, a.b, arms ), morph ); d -= .035 * sin( morph * 3.14159 );
+      vec2 k = vec2( p.x + .5, p.y + .02 ); vec4 a = texture2D( map, clamp( k, 0.0, 1.0 ) ); float out_ = step( 0.0, k.x ) * step( k.x, 1.0 ) * step( k.y, 1.0 ); float d = mix( a.r, mix( a.g, a.b, arms ), morph ); float mid = sin( morph * 3.14159 ); d += .045 * mid;
       vec2 e = vec2( k.x, .76 + ( k.y - .76 ) / max( ears, .02 ) ); float er = texture2D( map, clamp( e, 0.0, 1.0 ) ).a; if ( k.y > .76 && ears > .03 && e.y < 1.0 ) d = max( d, er );
-      float soft = mix( .030, .012, size ), s = smoothstep( .5 - soft, .5 + soft, d ) * show * out_ * step( -.02, p.y );
-      float r = length( ( q - vec2( .5, .52 ) ) * vec2( asp, 1.0 ) ), g = exp( -r * r * 2.6 ), f = .96 + .04 * sin( q.y * 260.0 ) * sin( q.x * 190.0 ); vec3 c = mix( vec3( .62, .50, .34 ), vec3( 1.0, .80, .48 ) * ( .55 + .62 * g ), clamp( lit, 0.0, 1.0 ) ) * f * ( .45 + .55 * lit ); gl_FragColor = vec4( mix( c, c * vec3( .10, .065, .060 ), s ), 1.0 );
+      float soft = mix( .040, .026, size ) + .085 * mid, s = smoothstep( .5 - soft, .5 + soft, d ) * show * out_ * step( -.02, p.y );
+      float r = length( ( q - vec2( .5, .52 ) ) * vec2( asp, 1.0 ) ), g = exp( -r * r * 2.6 ), f = .96 + .04 * sin( q.y * 260.0 ) * sin( q.x * 190.0 ); vec3 c = mix( vec3( .62, .50, .34 ), vec3( 1.0, .80, .48 ) * ( .55 + .62 * g ), clamp( lit, 0.0, 1.0 ) ) * f * ( .45 + .55 * lit ); gl_FragColor = vec4( mix( c, c * vec3( .075, .045, .045 ), s ), 1.0 );
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
