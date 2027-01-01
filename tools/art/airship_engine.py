@@ -10,9 +10,11 @@ R = (.10, .92, 2.50); PH = ((-10.18, 1.55), (-5.22, 1.55))
 # south: the drive belts between two portholes
 wall('y', -W, X0, X1, 0, H, M['canvas'], [(x - .46, x + .46, z - .46, z + .46) for x, z in PH], face=1); box('db', (X1 - X0, .020, .84), (CX, -W + .010, .44), M['teal'], bevel=0, grain=False)
 for z, h in ((.10, .20), (.92, .11), (2.50, .11), (H - .05, .10)): box('rl', (X1 - X0, .052, h), (CX, -W + .026, z), alu, bevel=.006, grain=False)
-for x in (X0 + .055, *RX, X1 - .055): box('pt', (.105, .080, H), (x, -W + .040, H / 2), alu, bevel=.008, grain=False); [stud('y', -W + .080, x, z, M, 1) for z in (.92, 2.50)]
-for x, z in PH: extrude('pp', [(-.62, -.56), (.62, -.56), (.62, .56), (-.62, .56)], .024, (x, -W + .024, z), alu, rot=(90, 0, 0), holes=[circle(.42, 40)], smooth=30); lathe('pr', [(.405, -.05), (.405, .040), (.425, .052), (.50, .040), (.505, .030)], (x, -W + .036, z), gold, seg=44, rot=(-90, 0, 0)); [sphere('pb', .015, (x + .462 * math.sin(rad(30 * i)), -W + .080, z + .462 * math.cos(rad(30 * i))), gold, seg=8) for i in range(12)]; lathe('pi', [(.42, -.30), (.42, .02)], (x, -W + .01, z), M['black'], seg=40, rot=(-90, 0, 0))
-board('y', -W, CX, 1.60, 2.34, 1.40, M, 1, mat='teal'); empty('belts', (CX, -W + .0455, 1.60), (0, 0, 180)); pod(-10.9, -7.2, 1.75, M, turn=14); pod(-6.1, -7.0, 1.65, M, turn=44)
+for x in (X0 + .055, *RX, X1 - .055):
+    for a, b in (((0, .865), (2.435, H)) if x == RX[1] else ((0, H),)): box('pt', (.105, .080, b - a), (x, -W + .040, (a + b) / 2), alu, bevel=.008, grain=False)     # the middle one stops for the board
+    [stud('y', -W + .080, x, z, M, 1) for z in ((2.50,) if x == RX[1] else (.92, 2.50))]
+for x, z in PH: extrude('pp', [(-.62, -.56), (.62, -.56), (.62, .56), (-.62, .56)], .024, (x, -W + .024, z), alu, rot=(90, 0, 0), holes=[circle(.42, 40)], smooth=30); lathe('pr', [(.405, -.05), (.405, .040), (.425, .052), (.50, .040), (.505, .030)], (x, -W + .036, z), gold, seg=44, rot=(-90, 0, 0)); [sphere('pb', .015, (x + .462 * math.sin(rad(30 * i)), -W + .080, z + .462 * math.cos(rad(30 * i))), gold, seg=8) for i in range(12)]; lathe('pi', [(.42, -.16), (.42, .02)], (x, -W + .01, z), alu, seg=40, rot=(-90, 0, 0))
+board('y', -W, CX, 1.66, 2.34, 1.40, M, 1, mat='teal'); empty('belts', (CX, -W + .0625, 1.66), (0, 0, 180)); pod(-10.9, -7.2, 1.75, M, turn=14); pod(-6.1, -7.0, 1.65, M, turn=44)
 # north: the engine
 framed('y', W, X0, X1, H, E, -1, posts=(X0 + .055, *RX, X1 - .055), rails=R)
 GX, GW, GY, GT = -8.65, 2.50, 2.26, 2.14; box('en', (GW, W - GY - .06, GT - .16), (GX, (W - .06 + GY) / 2, .16 + (GT - .16) / 2), M['teal'], bevel=.030); box('enf', (GW + .12, W - GY, .16), (GX, (W + GY) / 2 - .04, .08), M['iron'], bevel=.012, grain=False)
@@ -42,7 +44,7 @@ for i in range(N):
     D = [extrude('bl', O, .012, (x, 0, MZ), M['steel'] if i % 2 else gold, 'move', rot=(90, 0, 90), smooth=30), tube('bt', [(x + .008, *(np.array(P(*q)) * .985 + np.array((0, MZ)))) for q in E1[1:]], .0060, M['copper'], 8, 'move')]
     o = join(f'blade{i}', D, 'move', (x, cy, MZ + cz)); o['out'] = (cy, cz)
 empty('steps', (X0 + .0125, -2.13, 1.72), (0, 0, 90))
-for x, y in ((X0 + 2.62, 0), (X0 + 4.38, 0), (X0 + .875, 0), (X1 - .875, 0)): opal(x, y, H - .34, M, .11, 17, .14)
+for x, y in ((X0 + 2.62, 0), (X0 + 4.38, 0), (X0 + .875, 0), (X1 - .875, 0)): opal(x, y, H - .34, M, .11, 30, .14)
 heavens('south', 180, 360, r=34.4); envelope(M, -30.1, 14.1)
-sunlight(4.4); [lamp('AREA', (x, -W - .30, z), (.80, .86, 1.0), 14, .9, (84, 0, 0), .9) for x, z in PH]; lamp('AREA', (CX, -W + 1.0, 2.85), (1, .82, .58), 26, 2.4, (32, 0, 0), .15); lamp('AREA', (GX, 1.25, 2.85), (1, .82, .58), 26, 2.4, (-40, 0, 0), .15); lamp('AREA', (BX, 1.30, 2.85), (1, .82, .58), 13, 1.2, (-20, 0, 0), .15); lamp('AREA', (X0 + 1.1, 0, 2.80), (1, .82, .58), 16, .15, (0, 38, 0), 3.0)
+sunlight(4.4); [lamp('AREA', (x, -W - .30, z), (.80, .86, 1.0), 30, .9, (84, 0, 0), .9) for x, z in PH]; lamp('AREA', (CX, -W + 1.0, 2.85), (1, .86, .66), 46, 2.4, (32, 0, 0), .15); lamp('AREA', (GX, 1.25, 2.85), (1, .86, .66), 46, 2.4, (-40, 0, 0), .15); lamp('AREA', (BX, 1.30, 2.85), (1, .86, .66), 24, 1.2, (-20, 0, 0), .15); lamp('AREA', (X0 + 1.1, 0, 2.80), (1, .86, .66), 30, .15, (0, 38, 0), 3.0)
 finish_room('airship_engine', 2048, 192)

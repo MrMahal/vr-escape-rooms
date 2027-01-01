@@ -23,7 +23,7 @@ def heavens(name, a0, a1, e0=-58, e1=50, r=34.0, at=(-11, 0, 1.6), px=4096, n=48
 
 
 def mats():
-    M = dict(wood=tex('lacquered_cherry_wood', 1.3, tint=(.235, .105, .050), key='airdark', nor=.4), honey=tex('lacquered_cherry_wood', 1.2, tint=(.62, .375, .180), key='airhoney', nor=.35), boards=tex('lacquered_cherry_wood', 1.2, tint=(.47, .255, .115), key='airboards', nor=.35), floor=tex('herringbone_parquet', 1.9, tint=(.50, .325, .19), key='airfloor', nor=.5), alu=tex('metal_plate', 1.5, tint=(.60, .62, .62), key='airalu', nor=.4), deck=tex('metal_plate', 1.2, tint=(.225, .255, .265), key='airdeck', nor=.8), velvet=tex('velour_velvet', .7, tint=(.050, .245, .265), key='airvelvet', nor=.6), hide=tex('brown_leather', .8, tint=(.42, .20, .10), key='airhide', nor=.8), trunk=tex('brown_leather', .9, tint=(.30, .155, .085), key='airtrunk', nor=.8), rope=flat('airrope', (.58, .45, .27), .9), sack=tex('hessian_230', .5, tint=(.64, .54, .38), key='airsack', nor=.9),
+    M = dict(wood=tex('lacquered_cherry_wood', 1.3, tint=(.235, .105, .050), key='airdark', nor=.4), honey=tex('lacquered_cherry_wood', 1.2, tint=(.62, .375, .180), key='airhoney', nor=.35), boards=tex('lacquered_cherry_wood', 1.2, tint=(.47, .255, .115), key='airboards', nor=.35), floor=tex('herringbone_parquet', 1.9, tint=(.50, .325, .19), key='airfloor', nor=.5), alu=flat('airalum', (.60, .625, .61), .36, .5), deck=tex('metal_plate', 1.2, tint=(.225, .255, .265), key='airdeck', nor=.8), velvet=tex('velour_velvet', .7, tint=(.050, .245, .265), key='airvelvet', nor=.6), hide=tex('brown_leather', .8, tint=(.42, .20, .10), key='airhide', nor=.8), trunk=tex('brown_leather', .9, tint=(.30, .155, .085), key='airtrunk', nor=.8), rope=flat('airrope', (.58, .45, .27), .9), sack=tex('hessian_230', .5, tint=(.64, .54, .38), key='airsack', nor=.9),
         plaster=flat('aircream', (.86, .80, .665), .55), white=flat('airwhite', (.90, .87, .79), .4), gold=flat('airbrass', (.84, .57, .22), .24, 1.0), copper=flat('aircopper', (.82, .38, .21), .24, 1.0), teal=flat('airteal', (.024, .135, .160), .22), coral=flat('aircoral', (.60, .135, .075), .28), black=flat('airblack', (.020, .022, .026), .3), iron=flat('airiron', (.075, .080, .088), .4, .8), steel=flat('airsteel', (.52, .54, .55), .3, 1.0), glow=flat('airglow', (1, .90, .70), .5, 0, (1, .76, .44), 2.4), dusk=flat('airdusk', (.50, .36, .42), .2, 0, (.86, .58, .56), .8), glass=flat('airglass', (.7, .85, .9), .05), leafy=flat('airleaf', (.10, .25, .085), .6), tan=flat('airtan', (.56, .37, .20), .7))
     M['canvas'] = picture('aircanvas', f'{G}/air_canvas.png', .9); M['canvas']['tile'] = 1.6; M['carpet'] = picture('aircarpet', f'{G}/air_carpet.jpg', .95); M['labels'] = picture('airlabels', f'{G}/air_labels.png', .7); M['plate'] = picture('airplate', f'{G}/air_plate.png', .35, .6); M['poster'] = picture('airposter', f'{G}/air_poster.jpg', .6); M['map0'] = picture('airmap0', f'{G}/air_map0.jpg', .6); M['map1'] = picture('airmap1', f'{G}/air_map1.jpg', .6)
     M['spar'] = M['wood']; M['brass'] = M['gold']; return M
@@ -41,7 +41,7 @@ def promenade(x0, x1, n, M, s=-1, W=W3, frame='wood', rail=True, z0=Z0, z1=Z1, l
     for i in range(n + 1): x = x0 + (x1 - x0) * i / n; w = .085 if i in (0, n) else .055; x = min(max(x, x0 + w / 2), x1 - w / 2); beam3('mul', P(x, 0), P(x, 1), w, .075, m, up=(1, 0, 0)); beam3('mub', tuple(np.array(P(x, .02)) - np.array((0, s * .042, 0))), tuple(np.array(P(x, .985)) - np.array((0, s * .042, 0))), .010, .012, M['gold'], up=(1, 0, 0), bevel=.002)
     for t, w in ((.012, .05), (.70, .032), (.985, .06)): beam3('hrz', P(x0, t), P(x1, t), .055, w, m, up=(0, -(z1 - z0), s * lean) if s > 0 else (0, (z1 - z0), lean))
     if ends:
-        for x, f in ((x0, 1), (x1, -1)): v = [(x, y0, z0), (x, y0, z1), (x, y1, z1)]; mesh('tri', v, [(0, 1, 2) if (f * s > 0) else (0, 2, 1)], M['plaster'])
+        for x, f in ((x0, 1), (x1, -1)): v = [(x, y0, z0), (x, y0, z1), (x, y1, z1)]; mesh('tri', v, [(0, 1, 2) if (f * s > 0) else (0, 2, 1)], m)
     if rail:
         k = max(2, round((x1 - x0) / 1.2)); cyl('hr', .017, x1 - x0 - .16, ((x0 + x1) / 2, y0 - s * .125, z0 + .105), M['gold'], seg=14, rot=(0, 90, 0))
         for i in range(k + 1): x = x0 + .12 + (x1 - x0 - .24) * i / k; cyl('hp', .010, .11, (x, y0 - s * .125, z0 + .052), M['gold'], seg=10); lathe('hpb', [(0, 0), (.026, 0), (.020, .012), (0, .014)], (x, y0 - s * .125, z0 + .008), M['gold'], seg=14)
@@ -127,7 +127,7 @@ def pod(x, y, z, M, L=1.9, r=.42, blade=1.15, turn=20):
     for a, b in ((-.5, 1.6), (.5, 1.6)): beam3('pst', (x + L * .45 + a * .5, y, z + r * .8), (x + L * .45 + a, y + (.9 if y < 0 else -.9) * .8, z + b + .9), .05, .05, M['steel'])
 
 
-def board(axis, pos, a, z, w, h, M, face, d=.045, mat='wood', edge='gold'):
+def board(axis, pos, a, z, w, h, M, face, d=.062, mat='wood', edge='gold'):
     """A backing board for a puzzle that the game draws. Returns how far out its front is."""
     box('bb', SZ(axis, d, w, h), AX(axis, pos, face, d / 2, a, z), M[mat], bevel=.010, grain=False)
     for q in (-1, 1): box('be', SZ(axis, d + .010, w + .04, .030), AX(axis, pos, face, (d + .010) / 2, a, z + q * h / 2), M[edge], bevel=.005, grain=False); box('be', SZ(axis, d + .009, .030, h), AX(axis, pos, face, (d + .009) / 2, a + q * w / 2, z), M[edge], bevel=.005, grain=False)

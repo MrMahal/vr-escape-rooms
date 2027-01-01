@@ -72,7 +72,7 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - Bridge: bearings (point at landmarks outside, read the sight, set the rulers on the chart, find where they cross), cells (gas cells, two kinds, never three together), winds (each height has its own wind: climb, stay or sink each hour and reach the field; needs the other two) -> hundreds of balloons at sunset.
 
 ### Voices (Piper: `make.py <voice> <lines.json> docs/voice/<room> <pitch> [pace]`)
-Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Only changed lines are recorded again.
+Mansion, temple, wizard, palace, space, museum: cori 1. Galleon: norman 1. Train: john 1.28. Apartment: norman 1.06. Pharaoh: cori .92 pace 1.02. Giant: cori 1.25 pace 1.0. Samurai: cori 1.12. Airship: cori 1.06 pace 1.04. Only changed lines are recorded again.
 
 ### Lessons from themes 7 to 12
 - **Passing remarks used to swallow presses** (found 31 Dec by a two-player game: "Phone has joined you" floated over the puzzle). `speech.thru` lets aim and presses straight through a `toast`, and working something through it clears it (`Interact.brush`). The guide's words with OK still block and wait. The robot now leaves remarks up, so it meets what a person meets; `story.mjs` checks it on a phone and in the headset.

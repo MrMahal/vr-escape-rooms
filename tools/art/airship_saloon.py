@@ -10,7 +10,7 @@ R = (.10, .92, 2.34)
 # north: panelled, with the signalman, the poster and the rigging board
 framed('y', W, X0, X1, H, M, -1, posts=(X0 + .055, -2.33, -.48, .60, 2.33, X1 - .055), rails=R)
 for a, b in ((-3.36, -2.40), (-2.26, -.55), (-.41, .53), (.67, 2.26), (2.40, 3.36)): box('dp', (b - a - .16, .012, .52), ((a + b) / 2, W - .026, .50), honey, bevel=.004, grain=False); box('dq', (b - a - .28, .012, .40), ((a + b) / 2, W - .034, .50), M['boards'], bevel=.004, grain=False)
-board('y', W, -1.40, 1.60, 1.40, 1.40, M, -1); empty('rigging', (-1.40, W - .0455, 1.60))
+board('y', W, -1.40, 1.60, 1.40, 1.40, M, -1); empty('rigging', (-1.40, W - .0625, 1.60))
 board('y', W, 1.46, 1.90, 1.40, .78, M, -1, d=.035); empty('chart', (1.46, W - .0355, 1.90))
 box('pf', (.72, .030, .98), (.06, W - .015, 1.68), wood, bevel=.008, grain=False); plane('pp', .63, .882, (.06, W - .0305, 1.68), M['poster'], rot=(0, 0, 0)); [box('pe', (.66, .010, .010), (.06, W - .032, 1.68 + q * .448), gold, bevel=0, grain=False) for q in (-1, 1)]; [box('pe', (.010, .010, .905), (.06 + q * .322, W - .032, 1.68), gold, bevel=0, grain=False) for q in (-1, 1)]
 # the signalman's cabinet
