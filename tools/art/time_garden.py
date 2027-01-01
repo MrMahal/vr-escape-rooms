@@ -14,7 +14,7 @@ CX = -14.75
 for r0, r1, m in ((.50, .54, 'gold'), (1.20, 1.26, 'gold'), (1.34, 1.36, 'copper')): lathe('fr', [(r0, 0), (r1, 0), (r1, .0035), (r0, .0035), (r0, 0)], (CX, 0, 0), M[m], seg=96, smooth=10)
 for i in range(60):
     a = 2 * math.pi * i / 60; L = .17 if i % 15 == 0 else .12 if i % 5 == 0 else .05; box('ft', (L, .042 if i % 15 == 0 else .026 if i % 5 == 0 else .009, .0070), (CX + (1.17 - L / 2) * math.cos(a), (1.17 - L / 2) * math.sin(a), 0), M['copper' if i % 5 == 0 else 'gold'], bevel=.001, rot=(0, 0, math.degrees(a)), grain=False)
-for i in range(8): a = 2 * math.pi * i / 8; q = .46 if i % 2 == 0 else .30; extrude('fs', [(.07, -.040), (q, 0), (.07, .040)], .0070, (CX, 0, 0), M['gold' if i % 2 == 0 else 'copper'], rot=(0, 0, math.degrees(a)))
+for i in range(8): a = 2 * math.pi * i / 8; q = .46 if i % 2 == 0 else .30; extrude('fs', [(.07, -.027), (q, 0), (.07, .027)], .0070, (CX, 0, 0), M['gold' if i % 2 == 0 else 'copper'], rot=(0, 0, math.degrees(a)))
 # ---- north: two brass posts with a sheet of glass between them, for the picture in lights
 MX = -14.75; empty('mosaic', (MX, 2.52, 1.56))
 for s in (-1, 1): x = MX + s * 1.245; lathe('mp', [(0, 0), (.15, 0), (.15, .025), (.07, .060), (.034, .14), (.034, 2.36), (.050, 2.38), (.034, 2.42), (0, 2.45)], (x, 2.575, 0), gold, seg=26); sphere('mq', .060, (x, 2.575, 2.49), M['aqua'], seg=18)

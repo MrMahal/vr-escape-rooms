@@ -8,3 +8,9 @@ sleuth_study sluchar    # the coals, behind the flames
 sleuth_study sluvelvet  # the outside edge of a curtain fold, lit from the front
 mansion_study curtain  # the window side of the curtains, only seen with your head behind them
 mansion_tower brass  # the inside of the bells
+time_cabin chrblack  # the black plates behind the portholes, black on both sides
+time_garden chrpetrol  # the machine's own hull seen from inside: the cabin's walls are in front of it
+theatre_stage theavelvet  # the far edges of curtain folds and the undersides of the balconies' velvet, lit and only slivers
+theatre_stage theagilt  # the insides of the footlight shells and the balcony scrolls, slivers
+theatre_wings theavelvet  # the far edges of the folds in the hanging borders
+theatre_wings theastars  # the same

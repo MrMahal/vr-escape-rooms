@@ -6,14 +6,14 @@ def lamp(k, at, col, power, *a, **q): return _lamp(k, at, col, power * 1.9, *a, 
 airship.lamp = lamp
 random.seed(211); reset(); X0, X1, W, H = -3.5, 3.5, W3, 3.15; M = mats(); wood, gold, oak = M['wood'], M['gold'], M['oak']; HF, TOP = .96, 2.32; XM = -3.85
 slab(X0, X1, -W, W, 0, M['floor']); slab(X0, X1, -W, W, H, M['plaster'], up=False)
-papered('y', W, X0, X1, H, M, -1); papered('y', -W, X0, X1, H, M, 1); papered('x', X0, -W, W, H, M, 1, gaps=((-HF, HF, TOP),)); papered('x', X1, -W, W, H, M, -1)
+papered('y', W, X0, X1, H, M, -1); papered('y', -W, X0, X1, H, M, 1); papered('x', X0, -W, W, H, M, 1, gaps=((-HF, HF, TOP),), bare=((-HF - .005, HF + .005),)); papered('x', X1, -W, W, H, M, -1)
 # ---- north: the looking glass and everything on the table in front of it
 mx, tz = .70, .76; tw, td = 2.10, .56; ty = W - .035 - td / 2; box('dt', (tw, td, .036), (mx, ty, tz - .018), wood, bevel=.010); box('dr', (tw - .06, td - .05, .13), (mx, ty, tz - .101), wood, bevel=.004, grain=False)
 for q in (-1, 1):
     box('dp', (.50, td - .05, tz - .166), (mx + q * (tw / 2 - .29), ty, (tz - .166) / 2), wood, bevel=.006, grain=False)
     for k in range(3): z = .115 + k * .172; box('dd', (.42, .018, .145), (mx + q * (tw / 2 - .29), ty - td / 2 + .020, z), oak, bevel=.006, grain=False); sphere('dk', .014, (mx + q * (tw / 2 - .29), ty - td / 2 + .004, z), gold, seg=12)
 box('dd', (.92, .018, .090), (mx, ty - td / 2 + .020, tz - .101), oak, bevel=.006, grain=False); [sphere('dk', .013, (mx + q * .28, ty - td / 2 + .004, tz - .101), gold, seg=12) for q in (-1, 1)]
-mw, mh, mz = 1.62, 1.10, 1.52; box('mf', (mw + .26, .050, mh + .26), (mx, W - .025, mz), oak, bevel=.012, grain=False); box('mi', (mw + .030, .056, mh + .030), (mx, W - .028, mz), gold, bevel=.006, grain=False); g_ = box('mirror', (mw, .010, mh), (mx, W - .0560, mz), M['mirror'], 'dyn', bevel=0, grain=False)
+mw, mh, mz = 1.62, 1.10, 1.52; box('mf', (mw + .26, .053, mh + .26), (mx, W - .0265, mz), oak, bevel=.012, grain=False); box('mi', (mw + .030, .056, mh + .030), (mx, W - .028, mz), gold, bevel=.006, grain=False); g_ = box('mirror', (mw, .010, mh), (mx, W - .0560, mz), M['mirror'], 'dyn', bevel=0, grain=False)
 B = [(mx + (mw / 2 + .065) * (2 * i / 9 - 1), mz + q * (mh / 2 + .065)) for i in range(10) for q in (-1, 1)] + [(mx + q * (mw / 2 + .065), mz + (mh / 2 + .065) * (2 * i / 7 - 1)) for i in range(1, 7) for q in (-1, 1)]
 for a, b in B: sphere('mb', .034, (a, W - .078, b), M['glow'], seg=14).visible_shadow = False; cyl('mc', .022, .016, (a, W - .056, b), gold, seg=14, rot=(90, 0, 0))
 # what's on it: pots, brushes in a mug, powder, a wig stand, roses somebody threw

@@ -1,0 +1,8 @@
+// Move a few small pieces inside a raw Blender export without baking the room again (the light on them stays as it was). Make the same change in the art too. Pack the room afterwards.
+// usage: node tools/nudge.mjs <raw.glb> "<material>|<x,y,z lowest corner>|<highest corner>|<dx,dy,dz>" ...   (x, y up, z, as in the game; everything of that material wholly inside the box moves)
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import fs from 'node:fs/promises';
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; const [f, ...jobs] = process.argv.slice(2); const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); const doc = await io.read(f);
+for (const j of jobs) { const [mat, a, b, d] = j.split('|'), [lo, hi, by] = [a, b, d].map(s => s.split(',').map(Number)); let n = 0;
+  for (const node of doc.getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) { if (p.getMaterial()?.getName() !== mat) continue; const P = p.getAttribute('POSITION'), t = node.getWorldTranslation(), v = [0, 0, 0]; if (!node.getWorldRotation().every((q, i) => Math.abs(q - (i === 3 ? 1 : 0)) < 1e-4)) continue; for (let i = 0; i < P.getCount(); i++) { P.getElement(i, v); if (v.every((q, k) => q + t[k] >= lo[k] && q + t[k] <= hi[k])) { P.setElement(i, v.map((q, k) => q + by[k])); n++; } } }
+  console.log(n ? `moved ${n} corners of ${mat}` : `NOTHING MOVED: ${j}`); }
+await fs.writeFile(f, await io.writeBinary(doc));
