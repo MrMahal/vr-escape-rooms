@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 /** Everything written in the game is semi-bold or heavier: thin strokes shimmer and vanish in a headset. Asking for a lighter weight gives the lightest one named here. */
-export const FONTS = [['Cinzel', 'Cinzel.ttf', '600 900'], ['Fell', 'Lora.woff2', '600 700'], ['FellItalic', 'Lora-Italic.woff2', '600 700'], ['Script', 'PinyonScript-Regular.ttf'], ['Chakra', 'ChakraPetch-Bold.woff2']];
+export const FONTS = [['Cinzel', 'Cinzel.ttf', '600 900'], ['Fell', 'Lora.woff2', '600 700'], ['FellItalic', 'Lora-Italic.woff2', '600 700'], ['Script', 'PinyonScript-Regular.ttf'], ['Chakra', 'ChakraPetch-Bold.woff2'], ['Rye', 'Rye.woff2']];
 export const loadFonts = () => Promise.all(FONTS.map(([n, f, weight = 'normal']) => new FontFace(n, `url(fonts/${f})`, { weight }).load().then(x => document.fonts.add(x)).catch(() => {})));
 
 /** Canvas texture helper: draw(ctx, w, h). Call .redraw() after state changes. `k` makes it that many times finer without changing what draw() sees. */

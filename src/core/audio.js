@@ -66,6 +66,8 @@ function whistle(o, t, d) { for (const [f, a, w] of [[466, .20, 'triangle'], [58
 export function play(name, at, vol = 1, delay = 0) { if (!ctx || ctx.state !== 'running') return; S[name](out(at, vol), ctx.currentTime + .005 + delay); }
 export function bell(note, at, vol = 1, dur = 2.2, delay = 0) { if (!ctx) return; const o = out(at, vol, 2.5), t = ctx.currentTime + .005 + delay, f = NOTE(note); for (const [r, a, d] of bellP) tone(o, f * r, t, a * .2, dur * d, { at: .002 }); hiss(o, t, .25, .02, { f: 5000, q: 1 }); }
 export function pluck(note, at, vol = 1, delay = 0) { if (!ctx) return; const o = out(at, vol, 1.5), t = ctx.currentTime + .005 + delay, f = NOTE(note); tone(o, f, t, .3, 1.1); tone(o, f * 3.98, t, .09, .35); tone(o, f * 2, t, .08, .7); hiss(o, t, .12, .01, { f: 7000 }); }
+/** A dull old bell off a cow: two notes that don't quite agree, and a short clank. */
+export function cowbell(note, at, vol = 1, delay = 0) { if (!ctx) return; const o = out(at, vol, 2), t = ctx.currentTime + .005 + delay, f = NOTE(note); tone(o, f, t, .34, .85, { at: .002 }); tone(o, f * 1.503, t, .17, .42, { at: .002, type: 'triangle' }); tone(o, f * 2.71, t, .09, .20, { at: .002 }); tone(o, f * 4.07, t, .05, .11, { at: .002 }); hiss(o, t, .20, .018, { f: 3600, q: 1.2 }); }
 /** Looping beds. Returns { stop, gain }. */
 export function loop(kind, at, vol = 1) {
   if (!ctx) return { stop() {}, set() {} }; const o = out(at, 0, 1.4); const nodes = []; let timer;
@@ -73,6 +75,7 @@ export function loop(kind, at, vol = 1) {
   const hum = (f, a, type = 'sine') => { const s = ctx.createOscillator(); s.type = type; s.frequency.value = f; const g = ctx.createGain(); g.gain.value = a; s.connect(g).connect(o); s.start(); nodes.push(s); };
   if (kind === 'fire') { bed('lowpass', 420, .4, .22, .31); timer = setInterval(() => { if (Math.random() < .55) hiss(o, ctx.currentTime, .10 + Math.random() * .35, .008 + Math.random() * .03, { f: 1200 + Math.random() * 3500, q: 1.5 }); }, 130); }
   if (kind === 'wind') { bed('bandpass', 330, 1.6, .20, .07); bed('bandpass', 620, 3, .06, .13); }
+  if (kind === 'hooves') { bed('lowpass', 110, .8, .22, .9); timer = setInterval(() => { const t = ctx.currentTime + .02; for (const d of [0, .09, .20]) hiss(o, t + d + Math.random() * .03, .16 + .10 * Math.random(), .05, { type: 'lowpass', f: 170 + 90 * Math.random(), q: 1.4 }); }, 380); }
   if (kind === 'clock') { let k = 0; timer = setInterval(() => S[k++ % 2 ? 'tock' : 'tick'](o, ctx.currentTime + .01), 1000); }
   if (kind === 'machine') { bed('lowpass', 150, .7, .35, .5); let k = 0; timer = setInterval(() => { (k++ % 2 ? S.tock : S.ratchet)(o, ctx.currentTime + .01); }, 500); }
   if (kind === 'water') { bed('lowpass', 700, .5, .16, .21); bed('bandpass', 1900, 1, .03, .33); }

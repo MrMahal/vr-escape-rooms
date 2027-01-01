@@ -1,0 +1,13 @@
+/** What Biscuit the armadillo says. Also shown as subtitles. */
+export const LINES = {
+  intro: "Well, howdy! You made it. I'm Biscuit. I'm an armadillo, in case you were wondering, and I'm in charge of the doormat. Now listen. Miss Clementine Hart owns this bank, and she's stuck out on the road with a broken wagon wheel. There's a fellow called Silas Crabtree who means to fence off Mustang Canyon at sundown, and shut all the wild horses in. The paper that says he can't is at the back of her vault. She's hidden the way there behind puzzles, because that's the kind of banker she is. Have a look at the big tally board, or sit down at the card table. And don't worry about the sun. I asked it to wait.",
+  brands: "That's the lot added up, right down to the last dollar! Miss Clementine never writes a number down if she can draw a cow instead.",
+  cards: "Five good hands, and nobody had to cheat. I used to play a little. I've got a very good poker face. It's mostly shell.",
+  corral: "Every horse in a pen of its own, and nobody treading on anybody's tail. And would you look at that, the painting's opening up! I always thought there was a draught. That's Miss Clementine's own office through there. Wipe your feet. I'll know.",
+  fold: "There's the star! It was there the whole time, all folded up in the wrong places. I have days like that.",
+  wanted: "That's him! That's the man who tried to sell Silas Crabtree the canyon. And nobody ever noticed he was wearing the moustache upside down.",
+  trail: "All the way home, and not one step taken twice. That's good cattle driving. Oh, now cover your ears, that's the vault! She had that door sent by train from Chicago, and it took forty mules to get it up the hill. Nobody told the mules it was round.",
+  lamp: "Everybody out, and a drop of oil to spare. Well, no, there isn't. Not a drop. But that's what I call good planning.",
+  bells: "Oh, that's pretty. That's every cow from the smallest to the biggest. You should hear it when they're all hungry.",
+  ending: "You did it! They're through the gate, the pair of them, neck and neck. And there's the paper, signed and sealed, and it says the canyon belongs to the horses, for ever and ever. Now open those ears. Can you hear it? That's not thunder. Go on, go out and see. There they go! Look at them run! Pepper's in front, he always is, and that'll be Salt right behind him. No fences, and no Silas Crabtree. Just the whole wide canyon, and the sun going down on it. Miss Clementine says you can have a job here any day you like. I'd take it. The pay's not much, but you can't beat the view.",
+};

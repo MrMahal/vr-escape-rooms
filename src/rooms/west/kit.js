@@ -1,0 +1,62 @@
+import * as THREE from 'three';
+import { canvasTex } from '../../core/ui.js';
+import { mat, hoverable, fuse, cyl, box } from '../../core/props.js';
+import { lit, cin, tap } from '../train/kit.js';
+import { say } from '../pharaoh/kit.js';
+export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM, ORD } from '../train/kit.js'; export { say, range, big, and } from '../pharaoh/kit.js'; export { many, ease } from '../giant/kit.js'; export { mat, hoverable, fuse, cyl, box };
+export const INK = '#2a180e', RUST = '#a8391c', TAN = '#edd7a6', SKY = '#1d6a74', GOLD = '#f0c265', CREAM = '#fbf0d2', GREEN = '#2c7440', LIME = '#a5ef9c', HIDE = '#5a2f18';
+export const brass = () => mat(0xd6993f, .28, 1), oak = () => mat(0x4a2812, .45), iron = () => mat(0x2c2b2e, .4, .8);
+/** Fairground lettering, as big as fits. */
+export function rye(c, t, x, y, s, col, max, align = 'center') { c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillStyle = col; do c.font = `${s--}px Rye`; while (max && c.measureText(t).width > max && s > 10); c.fillText(t, x, y); }
+/** Old yellow paper, browner towards the edges, like something nailed to a fence. */
+export function poster(c, w, h, tone = TAN) {
+  c.fillStyle = tone; c.fillRect(0, 0, w, h); const k = Math.min(w, h); for (let i = 0; i < Math.min(300, w * h / 6000); i++) { c.fillStyle = i % 2 ? 'rgba(126,78,28,.055)' : 'rgba(255,250,226,.20)'; c.fillRect(Math.random() * w, Math.random() * h, 20 + 80 * Math.random(), 2); }
+  for (const [x0, y0, x1, y1] of [[0, 0, k * .16, 0], [w, 0, w - k * .16, 0], [0, 0, 0, k * .16], [0, h, 0, h - k * .16]]) { const q = c.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, 'rgba(120,66,20,.42)'); q.addColorStop(.35, 'rgba(140,84,30,.16)'); q.addColorStop(1, 'rgba(140,84,30,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); }
+  const m = Math.max(10, Math.min(30, k * .036)); c.strokeStyle = RUST; c.lineWidth = m * .30; c.strokeRect(m, m, w - 2 * m, h - 2 * m); c.lineWidth = m * .12; c.strokeRect(m * 1.6, m * 1.6, w - 3.2 * m, h - 3.2 * m);
+}
+/** Tooled leather with a line of stitches round it. */
+export function hide(c, w, h, tone = HIDE) {
+  c.fillStyle = tone; c.fillRect(0, 0, w, h); for (let i = 0; i < Math.min(1400, w * h / 1500); i++) { c.fillStyle = i % 2 ? 'rgba(20,6,0,.10)' : 'rgba(255,196,130,.055)'; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 6 + 16 * Math.random(), 4 + 8 * Math.random(), Math.random() * 3, 0, 7); c.fill(); } const q = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .72); q.addColorStop(0, 'rgba(255,190,120,.08)'); q.addColorStop(1, 'rgba(20,6,0,.38)'); c.fillStyle = q; c.fillRect(0, 0, w, h);
+  const m = Math.max(10, Math.min(28, Math.min(w, h) * .028)); c.strokeStyle = 'rgba(20,6,0,.5)'; c.lineWidth = m * .5; c.strokeRect(m * 1.1, m * 1.1, w - 2.2 * m, h - 2.2 * m); c.setLineDash([m * .9, m * .6]); c.strokeStyle = '#f2d6a0'; c.lineWidth = m * .22; c.strokeRect(m * 1.1, m * 1.1, w - 2.2 * m, h - 2.2 * m); c.setLineDash([]);
+}
+/** A sign in a plain oak frame with brass corners, w by h metres. */
+export function sign(w, h, draw, { px = 1800, k = .96 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .036, h + .036, .020, oak()); b.position.z = -.0112; m.add(b); const br = brass(), g = new THREE.Group(); for (const x of [-1, 1]) for (const y of [-1, 1]) { const s = new THREE.Mesh(new THREE.SphereGeometry(.0085, 14, 10), br); s.position.set(x * (w / 2 + .008), y * (h / 2 + .008), 0); s.scale.z = .6; g.add(s); } m.add(fuse(g)); m.tex = t; return m; }
+/** Two turned legs so a sign can stand on a table. */
+export function legs(o, w, h, drop) { const g = new THREE.Group(), m = oak(); for (const s of [-1, 1]) { const c = cyl(.011, drop + h * .6, m, .011, 12); c.position.set(s * w * .36, -h / 2 - drop / 2 + h * .30, -.030); const f = cyl(.034, .012, m, .028, 20); f.position.set(s * w * .36, -h / 2 - drop + .006, -.030); g.add(c, f); } o.add(fuse(g)); return o; }
+const ARROW = { '<': Math.PI, '>': 0, '^': -Math.PI / 2, v: Math.PI / 2 };
+/** A painted button with a brass edge. '+', '-' and the four arrows are drawn rather than written. */
+export function plate(T, parent, x, y, w, h, text, onPress, { z = 0, col = RUST, ink = '#fff3d2', px = 1900 } = {}) {
+  const b = box(w + .014, h + .014, .018, brass()), f = lit(w, h, canvasTex(Math.round(w * px), Math.round(h * px), (c, a, d) => {
+    c.fillStyle = col; c.fillRect(0, 0, a, d); const q = c.createLinearGradient(0, 0, 0, d); q.addColorStop(0, 'rgba(255,255,255,.20)'); q.addColorStop(.5, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(0,0,0,.24)'); c.fillStyle = q; c.fillRect(0, 0, a, d); c.strokeStyle = 'rgba(255,226,160,.65)'; c.lineWidth = 5; c.strokeRect(11, 11, a - 22, d - 22); c.fillStyle = ink;
+    if (text in ARROW) { const k = Math.min(a, d) * .32; c.save(); c.translate(a / 2, d / 2); c.rotate(ARROW[text]); c.beginPath(); c.moveTo(k, 0); c.lineTo(-k * .75, -k); c.lineTo(-k * .75, k); c.closePath(); c.fill(); c.restore(); } else if (text === '+' || text === '-') { const k = Math.min(a, d); c.fillRect(a / 2 - k * .28, d * .43, k * .56, d * .14); if (text === '+') c.fillRect(a / 2 - k * .07, d / 2 - k * .28, k * .14, k * .56); } else rye(c, text, a / 2, d * .68, d * .52, ink, a * .84);
+  }), .98); b.position.set(x, y, z - .0095); f.position.set(x, y, z + .0006); parent.add(b, f); return tap(T, parent, x, y, w, h, onPress, { z: z + .004, op: .42 });
+}
+/** What's still to do in a room. */
+export function steps(T, title, L) { const m = sign(.90, 1.10, (c, a, b) => { poster(c, a, b); rye(c, 'TO DO IN', a / 2, b * .135, b * .050, SKY, a * .7); rye(c, title, a / 2, b * .225, b * .086, RUST, a * .82); c.fillStyle = RUST; c.fillRect(a * .12, b * .255, a * .76, b * .006); L.forEach(([id, s], i) => { const y = b * (.385 + i * .20), done = T.solved.has(id), k = b * .070; c.strokeStyle = INK; c.lineWidth = k * .10; c.strokeRect(a * .11, y - k * .84, k, k); if (done) { c.strokeStyle = GREEN; c.lineWidth = k * .22; c.beginPath(); c.moveTo(a * .11 + k * .18, y - k * .38); c.lineTo(a * .11 + k * .42, y - k * .06); c.lineTo(a * .11 + k * 1.05, y - k * .96); c.stroke(); } c.textAlign = 'left'; c.fillStyle = done ? GREEN : INK; const W = s.split('|'); let q = b * .066; do c.font = `${q--}px Fell`; while (W.some(w => c.measureText(w).width > a * .84 - k * 1.5)); W.forEach((w, j) => c.fillText(w, a * .11 + k * 1.5, y + j * b * .072)); }); }); T.texts.push(m.tex); return m; }
+
+/** A horseshoe, an arrow and so on: the marks ranchers burn on their cattle. Drawn in a box r either way round the middle. */
+export const BRANDS = [
+  (c, r) => { c.beginPath(); c.arc(0, -r * .08, r * .58, Math.PI * .80, Math.PI * 2.20); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * r * .47, r * .27); c.lineTo(s * r * .40, r * .66); c.stroke(); c.beginPath(); c.moveTo(s * r * .22, r * .66); c.lineTo(s * r * .58, r * .66); c.stroke(); } },
+  (c, r) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r * .33 : r * .80; c[i ? 'lineTo' : 'moveTo'](q * Math.sin(a), -q * Math.cos(a)); } c.closePath(); c.stroke(); },
+  (c, r) => { c.beginPath(); c.moveTo(0, r * .78); c.lineTo(0, -r * .70); c.moveTo(-r * .42, -r * .24); c.lineTo(0, -r * .74); c.lineTo(r * .42, -r * .24); c.moveTo(-r * .32, r * .78); c.lineTo(0, r * .46); c.lineTo(r * .32, r * .78); c.stroke(); },
+  (c, r) => { c.beginPath(); c.moveTo(-r * .70, -r * .56); c.quadraticCurveTo(-r * .46, -r * .10, -r * .20, -r * .22); c.lineTo(r * .20, -r * .22); c.quadraticCurveTo(r * .46, -r * .10, r * .70, -r * .56); c.moveTo(-r * .22, -r * .20); c.lineTo(-r * .12, r * .62); c.lineTo(r * .12, r * .62); c.lineTo(r * .22, -r * .20); c.stroke(); },
+  (c, r) => { c.beginPath(); c.moveTo(0, r * .74); c.lineTo(0, -r * .70); c.moveTo(-r * .48, -r * .34); c.lineTo(-r * .48, r * .10); c.lineTo(0, r * .10); c.moveTo(r * .48, -r * .12); c.lineTo(r * .48, r * .32); c.lineTo(0, r * .32); c.stroke(); },
+  (c, r) => { c.beginPath(); c.arc(0, 0, r * .66, 0, 7); c.moveTo(-r * .66, 0); c.lineTo(r * .66, 0); c.moveTo(0, -r * .66); c.lineTo(0, r * .66); c.moveTo(-r * .47, -r * .47); c.lineTo(r * .47, r * .47); c.moveTo(r * .47, -r * .47); c.lineTo(-r * .47, r * .47); c.stroke(); },
+];
+export const BRAND = ['horseshoe', 'star', 'arrow', "bull's head", 'cactus', 'wagon wheel'];
+export const brand = (c, i, x, y, r, col) => { c.save(); c.translate(x, y); c.strokeStyle = col; c.lineWidth = r * .20; c.lineCap = c.lineJoin = 'round'; BRANDS[i](c, r); c.restore(); };
+
+// ---- playing cards
+const PIP = [(c, r) => { c.beginPath(); c.moveTo(0, -r); c.bezierCurveTo(r * .5, -r * .38, r, -r * .1, r * .92, r * .32); c.bezierCurveTo(r * .84, r * .76, r * .28, r * .72, r * .10, r * .30); c.lineTo(r * .26, r * .96); c.lineTo(-r * .26, r * .96); c.lineTo(-r * .10, r * .30); c.bezierCurveTo(-r * .28, r * .72, -r * .84, r * .76, -r * .92, r * .32); c.bezierCurveTo(-r, -r * .1, -r * .5, -r * .38, 0, -r); c.fill(); }, (c, r) => { c.beginPath(); c.moveTo(0, r * .96); c.bezierCurveTo(-r * .44, r * .36, -r, r * .06, -r * .94, -r * .40); c.bezierCurveTo(-r * .88, -r * .86, -r * .22, -r * .92, 0, -r * .36); c.bezierCurveTo(r * .22, -r * .92, r * .88, -r * .86, r * .94, -r * .40); c.bezierCurveTo(r, r * .06, r * .44, r * .36, 0, r * .96); c.fill(); }, (c, r) => { c.beginPath(); for (const [x, y] of [[0, -.48], [-.50, .16], [.50, .16]]) { c.moveTo(x * r + r * .46, y * r); c.arc(x * r, y * r, r * .46, 0, 7); } c.fill(); c.beginPath(); c.moveTo(-r * .10, 0); c.lineTo(-r * .28, r * .96); c.lineTo(r * .28, r * .96); c.lineTo(r * .10, 0); c.fill(); }, (c, r) => { c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .74, 0); c.lineTo(0, r); c.lineTo(-r * .74, 0); c.closePath(); c.fill(); }];
+export const SUIT = ['spades', 'hearts', 'clubs', 'diamonds'], FACE = v => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[v] ?? String(v), CARD = ([v, s]) => `the ${{ 1: 'ace', 11: 'jack', 12: 'queen', 13: 'king' }[v] ?? ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][v - 2]} of ${SUIT[s]}`;
+/** One card, filling a w by h box at x, y. Big corners, one big mark: readable from across a table. */
+export function playing(c, x, y, w, h, [v, s]) { const red = s % 2, col = red ? '#b3201a' : '#191412', r = w * .085; c.save(); c.translate(x, y); c.fillStyle = '#fffaf0'; c.beginPath(); c.roundRect(0, 0, w, h, r); c.fill(); c.strokeStyle = '#7a6444'; c.lineWidth = w * .016; c.stroke(); c.fillStyle = col; c.textAlign = 'center'; const t = FACE(v); c.font = `800 ${w * (t.length > 1 ? .36 : .44)}px Cinzel`; c.fillText(t, w * .25, h * .285); c.save(); c.translate(w * .74, h * .175); PIP[s](c, w * .145); c.restore(); c.save(); c.translate(w * .5, h * .655); PIP[s](c, w * .31); c.restore(); c.restore(); }
+
+/** A little wooden horse, about 7 cm long and standing on y = 0, looking along +x. */
+export function pony(body = 0xa8632e, mane = 0x3a2012) {
+  const o = new THREE.Group(), b = mat(body, .6), d = mat(mane, .7), ink = mat(0x100a08, .3), S = new THREE.SphereGeometry(1, 20, 14), G = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, ry = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.scale.set(sx, sy, sz); q.rotation.set(0, ry, rz); o.add(q); return q; };
+  G(new THREE.CapsuleGeometry(.0125, .026, 8, 18), b, 0, .0365, 0, 1, 1, .86, Math.PI / 2); G(S, b, -.017, .0385, 0, .0140, .0135, .0115); G(S, b, .016, .0380, 0, .0125, .0135, .0108);
+  for (const [x, z, a] of [[.019, .0062, .10], [.017, -.0062, -.05], [-.020, .0065, -.12], [-.018, -.0065, .06]]) { G(new THREE.CylinderGeometry(.0042, .0030, .028, 10), b, x + a * .012, .0165, z, 1, 1, 1, a); G(new THREE.CylinderGeometry(.0034, .0040, .0055, 10), d, x + a * .026, .0028, z); }
+  G(new THREE.CylinderGeometry(.0058, .0098, .030, 14), b, .0275, .0560, 0, 1, 1, .78, -.62); G(new THREE.CapsuleGeometry(.0058, .0140, 8, 14), b, .0430, .0660, 0, 1, 1, .82, 1.02); for (const s of [-1, 1]) { G(new THREE.ConeGeometry(.0024, .0080, 8), b, .0350, .0770, s * .0034); G(S, ink, .0415, .0690, s * .0046, .0012, .0014, .0008); }
+  for (let i = 0; i < 6; i++) G(S, d, .0180 + i * .0030, .0565 + i * .0036, 0, .0046, .0052, .0028, -.6); G(S, d, .0375, .0752, 0, .0040, .0032, .0024); G(new THREE.CapsuleGeometry(.0036, .020, 6, 10), d, -.0325, .0330, 0, 1, 1, .8, -.30); return fuse(o);
+}
