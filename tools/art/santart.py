@@ -17,14 +17,14 @@ def speckle(im, amt=.10, seed=3, cells=(260, 80, 22, 6)):
     w, h = im.size; a = np.asarray(im.convert('RGB'), 'f4') / 255; return rgb(a * (1 - amt / 2 + amt * cloudy(w, h, cells, seed))[..., None])
 
 
-def sprig(d, x, y, s, rot=0, berries=True, leaf=GREEN, edge=(18, 66, 40)):
+def sprig(d, x, y, s, rot=0, berries=True, leaf=GREEN, edge=(18, 66, 40), ways=(-1.05, 1.05), fat=.125):
     """Two holly leaves and three berries."""
-    for q in (-1, 1):
-        a = math.radians(rot) + (math.pi / 2 + q * 1.05); P = []; c, n = math.cos(a), math.sin(a)
+    for q in ways:
+        a = math.radians(rot) + (math.pi / 2 + q); P = []; c, n = math.cos(a), math.sin(a)
         for i in range(13): t = i / 12; w = s * .24 * math.sin(math.pi * t) * (1 if i % 2 else .62); P.append((t * s, w))
         L = [(x + (u * c - v * n), y - (u * n + v * c)) for u, v in P + [(u, -v) for u, v in P[::-1]]]; d.polygon(L, fill=leaf, outline=edge); d.line([(x + .08 * s * c, y - .08 * s * n), (x + .92 * s * c, y - .92 * s * n)], fill=(120, 170, 110), width=max(1, int(s * .03)))
     if berries:
-        for k in range(3): b = math.radians(rot + 90 + 120 * k); r = s * .125; X, Y = x + r * .95 * math.cos(b), y - r * .95 * math.sin(b); d.ellipse([X - r, Y - r, X + r, Y + r], fill=(200, 30, 38), outline=(110, 12, 20)); d.ellipse([X - r * .5, Y - r * .6, X, Y - r * .1], fill=(255, 190, 180))
+        for k in range(3): b = math.radians(rot + 90 + 120 * k); r = s * fat; X, Y = x + r * .95 * math.cos(b), y - r * .95 * math.sin(b); d.ellipse([X - r, Y - r, X + r, Y + r], fill=(200, 30, 38), outline=(110, 12, 20)); d.ellipse([X - r * .5, Y - r * .6, X, Y - r * .1], fill=(255, 190, 180))
 
 
 def flake(d, x, y, r, col, w, arms=6):
@@ -88,7 +88,7 @@ def papers():
         for j in range(5):
             x, y = i * 256 + (160 if j % 2 else 32), j * 256 - 0 + (0)
             for dx in (-s, 0, s):
-                for dy in (-s, 0, s): sprig(d, x + dx, y + dy, 58, (-18, 22)[(i + j) % 2])
+                for dy in (-s, 0, s): sprig(d, x + dx, y + dy, 60, (-14, 18)[(i + j) % 2], leaf=(74, 140, 82), edge=(38, 92, 52), ways=(0, 2.15, -2.15), fat=.18)
             y += 128; x = (x + 128) % s
             for dx in (-s, 0, s): P = [(x + dx + (26 if k % 2 == 0 else 11) * math.sin(k * math.pi / 5), y - (26 if k % 2 == 0 else 11) * math.cos(k * math.pi / 5)) for k in range(10)]; d.polygon(P, fill=(206, 152, 62))
     a = np.asarray(im, 'f4') / 255; rgb(a * (.96 + .07 * cloudy(s, s, (256, 64, 16), 3, True))[..., None]).save(f'{G}/santa_paper.jpg', quality=94)

@@ -16,7 +16,7 @@ export default class Apartment extends Theme {
   async load(progress) {
     const names = ['apartment_lounge', 'apartment_kitchen', 'apartment_dressing'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
-    this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(0, 2.5, 0); B?.key.value.set(-7.7, 2.4, 0); C?.key.value.set(-15.3, 2.4, 0);
+    this.wide = true; /* parts of the other rooms show over the walls or through the windows, so never skip them */ this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(0, 2.5, 0); B?.key.value.set(-7.7, 2.4, 0); C?.key.value.set(-15.3, 2.4, 0);
     this.lights = [new THREE.HemisphereLight(0xffead0, 0x34303c, 1.10), new THREE.PointLight(0xffd09a, 9, 11, 1.5), new THREE.PointLight(0x98a8ff, 3, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(-.1, 2.3, -.2), V(.2, 1.8, 2.5)], [V(-7.5, 2.3, -.2), V(-9.3, 1.8, 2.4)], [V(-14.4, 2.3, 0), V(-17.6, 1.9, 0)]]; this.portals = [door(-3.52, .62, 2.10), door(-11.22, .62, 2.10)];
     [buildLounge, buildKitchen, buildDressing].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });

@@ -16,7 +16,7 @@ export default class Airship extends Theme {
   async load(progress) {
     const names = ['airship_saloon', 'airship_engine', 'airship_bridge'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
-    this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(-2.5, 2.3, 4.6); B?.key.value.set(-9.0, 2.9, 1.5); C?.key.value.set(-21.5, 2.6, 2.0);
+    this.wide = true; /* parts of the other rooms show over the walls or through the windows, so never skip them */ this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(-2.5, 2.3, 4.6); B?.key.value.set(-9.0, 2.9, 1.5); C?.key.value.set(-21.5, 2.6, 2.0);
     this.lights = [new THREE.HemisphereLight(0xffead0, 0x4a3a30, 1.25), new THREE.PointLight(0xffd9a0, 9, 11, 1.5), new THREE.PointLight(0xffb477, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(0, 2.4, 0), V(-1.2, 1.9, 2.6)], [V(-7.7, 2.6, 0), V(-8.6, 2.2, -1.4)], [V(-14.6, 2.4, 0), V(-18.0, 2.0, .8)]]; this.portals = [door(-3.80, .66, 2.16), door(-11.52, 1.0, 2.14)];
     [buildSaloon, buildEngine, buildBridge].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
