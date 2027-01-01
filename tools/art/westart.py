@@ -66,9 +66,9 @@ def mural():
     a = np.asarray(im, 'f4') / 255 * grain(w, h, 9, .16); pw = w * .62 / 3 / 3.44; xc = xx - w / 2 + 40 * pw; seam = np.minimum(np.mod(xc, pw), pw - np.mod(xc, pw)); a *= (1 - .55 * np.exp(-(seam / 3.2) ** 2))[..., None]; a *= (1 + .06 * (np.sin(np.floor(xc / pw) * 12.9) * 43758.5 % 1 - .5))[..., None]; fib = np.asarray(Image.fromarray((np.random.default_rng(2).random((h // 40, w // 2)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC), 'f4') / 255; a *= (.955 + .09 * fib)[..., None]; rgb(a).save(f'{G}/west_mural.jpg', quality=94)
 
 
-def damask():
+def damask(base=(104, 122, 92), pale=(146, 160, 122), gold=(196, 170, 104), out='west_paper.jpg'):
     """Sage green wallpaper with a paler leafy pattern. Repeats every way."""
-    n = 1024; base, pale, gold = (104, 122, 92), (146, 160, 122), (196, 170, 104); im = Image.new('RGB', (n * 2, n * 2), base); d = ImageDraw.Draw(im)
+    n = 1024; im = Image.new('RGB', (n * 2, n * 2), base); d = ImageDraw.Draw(im)
     def leaf(x, y, a, L, w, c): P = [(x, y)] + [(x + math.cos(a) * L * t - math.sin(a) * w * s * math.sin(math.pi * t) ** .8, y + math.sin(a) * L * t + math.cos(a) * w * s * math.sin(math.pi * t) ** .8) for s, T in ((1, np.linspace(.1, 1, 9)), (-1, np.linspace(1, .1, 9))) for t in T]; d.polygon(P, fill=c)
     def motif(cx, cy):
         for s in (-1, 1):
@@ -77,7 +77,7 @@ def damask():
             leaf(cx, cy + 90, math.pi / 2 - s * .62, 210, 46, pale); leaf(cx, cy + 90, math.pi / 2 - s * .62, 150, 16, base)
         leaf(cx, cy + 60, -math.pi / 2, 330, 74, pale); leaf(cx, cy + 40, -math.pi / 2, 240, 34, base); leaf(cx, cy + 20, -math.pi / 2, 180, 15, gold); leaf(cx, cy + 90, math.pi / 2, 250, 44, pale); d.ellipse([cx - 34, cy + 40, cx + 34, cy + 108], fill=gold); d.ellipse([cx - 18, cy + 56, cx + 18, cy + 92], fill=base)
     for cx, cy in ((n, n), (0, 0), (2 * n, 0), (0, 2 * n), (2 * n, 2 * n)): motif(cx, cy)
-    im = im.resize((n, n), Image.LANCZOS); a = np.asarray(im, 'f4') / 255 * (.96 + .08 * cloudy(n, n, (256, 64, 16), 3, True))[..., None]; x = np.arange(n)[None, :]; a *= (1 + .012 * np.sin(x / n * 2 * np.pi * 128))[..., None]; rgb(a).save(f'{G}/west_paper.jpg', quality=93)
+    im = im.resize((n, n), Image.LANCZOS); a = np.asarray(im, 'f4') / 255 * (.96 + .08 * cloudy(n, n, (256, 64, 16), 3, True))[..., None]; x = np.arange(n)[None, :]; a *= (1 + .012 * np.sin(x / n * 2 * np.pi * 128))[..., None]; rgb(a).save(f'{G}/{out}', quality=93)
 
 
 def tin():
@@ -95,7 +95,7 @@ def boards(w, h, col, seed, planks=5):
 
 def signs():
     """Six shop fronts down one picture, each 2048 by 512: what the town across the street is called."""
-    im = Image.new('RGB', (2048, 3072)); rows = (('SALOON', 'SARSAPARILLA AND SONGS', (128, 36, 24), (250, 214, 130)), ('GENERAL STORE', 'BEANS, BOOTS AND BUTTONS', (36, 84, 88), (248, 232, 190)), ('SHERIFF', 'BACK SOON', (222, 200, 150), (96, 34, 18)), ('GRAND HOTEL', 'THE BATH IS ON TUESDAYS', (70, 84, 52), (248, 226, 170)), ('BLACKSMITH', 'SHOES FOR HORSES ONLY', (60, 50, 46), (236, 176, 88)), ('COPPER CREEK BANK', 'MISS C. HART', (64, 30, 18), (244, 200, 104)))
+    im = Image.new('RGB', (2048, 3072)); rows = (('SALOON', 'SARSAPARILLA AND SONGS', (128, 36, 24), (250, 214, 130)), ('GENERAL STORE', 'BEANS, BOOTS AND BUTTONS', (36, 84, 88), (248, 232, 190)), ('SHERIFF', 'BACK SOON', (222, 200, 150), (96, 34, 18)), ('GRAND HOTEL', 'THE BATH IS ON TUESDAYS', (70, 84, 52), (248, 226, 170)), ('BLACKSMITH', 'SHOES FOR HORSES ONLY', (60, 50, 46), (236, 176, 88)), ('TELEGRAPH', 'DOT DOT DASH', (64, 30, 18), (244, 200, 104)))
     for i, (t, u, bg, fg) in enumerate(rows):
         b = boards(2048, 512, bg, 20 + i); d = ImageDraw.Draw(b); dk = tuple(int(v * .42) for v in bg); d.rectangle([22, 22, 2025, 489], outline=fg, width=9); d.rectangle([40, 40, 2007, 471], outline=fg, width=3); s = fit(d, 1030, 222, t, 262, dk, 1800); d.text((1022, 212), t, font=font('Rye', s), fill=fg, anchor='mm'); fit(d, 1024, 410, u, 78, fg, 1500, 'Rye')
         for x in (120, 1928): d.regular_polygon((x, 410, 32), 5, rotation=0, fill=fg)
@@ -165,8 +165,27 @@ def glass():
     a = np.asarray(im.transpose(Image.FLIP_LEFT_RIGHT)).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); Image.fromarray(a).save(f'{G}/west_glass.png')
 
 
+def damask2(): damask((54, 76, 98), (84, 108, 130), (212, 172, 100), 'west_paper2.jpg')      # the same pattern in dusky blue, for the office
+
+
+def cowhide():
+    """Big soft-edged patches of brown on cream, with the hair showing."""
+    n = 1024; z = cloudy(n, n, (512, 256, 128), 12, True); k = 1 / (1 + np.exp(-(z - .50) * 95)); r = np.random.default_rng(4); hair = np.asarray(Image.fromarray((r.random((n // 10, n)) * 255).astype('uint8')).resize((n, n), Image.BICUBIC), 'f4') / 255; a = lerp(np.array((.86, .78, .64)), np.array((.30, .135, .06)), k[..., None]) * (.80 + .36 * hair)[..., None] * grain(n, n, 8, .16); rgb(a).save(f'{G}/west_hide.jpg', quality=92)
+
+
+def cameo():
+    """Miss Clementine Hart, cut out of black paper, in an oval. 4 by 5."""
+    w, h = 1024, 1280; im = paper(w, h, 44, (240, 224, 186)); d = ImageDraw.Draw(im); cx, cy = w / 2, h * .46; P = [(-.02, -.60), (.10, -.585), (.20, -.53), (.265, -.45), (.285, -.36), (.283, -.30), (.300, -.255), (.345, -.185), (.352, -.165), (.335, -.150), (.303, -.145), (.300, -.125), (.318, -.100), (.312, -.082), (.298, -.074), (.308, -.055), (.300, -.034), (.278, -.022), (.276, .010), (.262, .046), (.225, .062), (.170, .050), (.125, .055), (.110, .110), (.120, .190), (.160, .235), (.270, .300), (.350, .390), (.390, .500), (.420, .90), (-.46, .90), (-.42, .46), (-.36, .34), (-.24, .255), (-.145, .20), (-.110, .12), (-.120, .03), (-.170, -.03), (-.235, -.12), (-.262, -.24), (-.245, -.36), (-.19, -.47), (-.11, -.56)]
+    Q = []; n = len(P)
+    for i in range(n):      # smooth the corners a little
+        for t in np.linspace(0, 1, 6)[:-1]: p0, p1, p2, p3 = (P[(i + k) % n] for k in (-1, 0, 1, 2)); Q.append(tuple(.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t ** 3) for c in (0, 1)))
+    m = Image.new('L', (w, h), 0); e = ImageDraw.Draw(m); S = 620; e.polygon([(cx - 20 + x * S, cy + 30 + y * S) for x, y in Q], fill=255); e.ellipse([cx - 20 - .33 * S, cy + 30 - .66 * S, cx - 20 - .02 * S, cy + 30 - .38 * S], fill=255); ov = Image.new('L', (w, h), 0); ImageDraw.Draw(ov).ellipse([cx - 400, cy - 470, cx + 400, cy + 470], fill=255); im.paste(INK, (0, 0), Image.fromarray(np.minimum(np.asarray(m), np.asarray(ov))))
+    for i in range(7): x, y = cx - 20 - .175 * S + 60 * math.cos(i * .9), cy + 30 - .52 * S + 50 * math.sin(i * .9); d.arc([x - 40, y - 34, x + 40, y + 34], 200, 330, fill=(96, 62, 40), width=4)
+    d.ellipse([cx - 404, cy - 474, cx + 404, cy + 474], outline=RUST, width=10); d.ellipse([cx - 424, cy - 494, cx + 424, cy + 494], outline=INK, width=3); fit(d, cx, h * .905, 'MISS CLEMENTINE HART', 74, INK, w * .80); im.save(f'{G}/west_cameo.jpg', quality=93)
+
+
 def make():
-    for n, f in (('mural.jpg', mural), ('paper.jpg', damask), ('tin.jpg', tin), ('signs.jpg', signs), ('notices.jpg', notices), ('rug.jpg', rug), ('mat.jpg', mat_), ('boxes.jpg', boxes), ('glass.png', glass)):
+    for n, f in (('mural.jpg', mural), ('paper.jpg', damask), ('paper2.jpg', damask2), ('hide.jpg', cowhide), ('cameo.jpg', cameo), ('tin.jpg', tin), ('signs.jpg', signs), ('notices.jpg', notices), ('rug.jpg', rug), ('mat.jpg', mat_), ('boxes.jpg', boxes), ('glass.png', glass)):
         if not os.path.exists(f'{G}/west_{n}'): f()
 
 

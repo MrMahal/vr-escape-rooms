@@ -27,20 +27,20 @@ def backcloth(name, v, f, uv, mat):
 
 def mats():
     M = dict(wood=tex('fine_grained_wood', 1.3, tint=(.215, .104, .052), key='weswood', nor=.45), oak=tex('fine_grained_wood', 1.2, tint=(.40, .205, .098), key='wesoak', nor=.4), floor=tex('old_wooden_floor_02', 2.4, tint=(.42, .235, .120), key='wesfloor', nor=.5), plank=tex('weathered_planks', 1.6, tint=(.40, .255, .160), key='wesplank', nor=.8), pine=tex('stained_pine', 1.6, tint=(.50, .290, .150), key='wespine', nor=.6), barn=tex('weathered_planks', 1.5, tint=(.44, .118, .068), key='wesbarn', nor=.8),
-        block=tex('red_sandstone_wall', 2.0, tint=(.58, .295, .180), key='wesblock', nor=.9), rock=tex('rock_wall_10', 2.2, tint=(.47, .225, .130), key='wesrock', nor=1.0), dirt=tex('cracked_red_ground', 2.2, tint=(.47, .245, .145), key='wesdirt', nor=.8), sand=tex('red_sand', 3.0, tint=(.66, .36, .20), key='wessand', nor=.5),
+        block=tex('red_sandstone_wall', 2.0, tint=(.62, .44, .30), key='wesblock', nor=.9), rock=tex('rock_wall_10', 2.2, tint=(.66, .38, .235), key='wesrock', nor=1.0), dirt=tex('cracked_red_ground', 2.2, tint=(.58, .335, .205), key='wesdirt', nor=.8), sand=tex('red_sand', 3.0, tint=(.66, .36, .20), key='wessand', nor=.5),
         plaster=flat('wescream', (.80, .70, .52), .7), gold=flat('wesbrass', (.86, .59, .22), .25, 1.0), bar=flat('wesgold', (1.0, .68, .16), .22, 1.0), copper=flat('wescopper', (.80, .36, .19), .28, 1.0), iron=flat('wesiron', (.050, .048, .050), .42, .7), steel=flat('wessteel', (.52, .52, .53), .28, 1.0), dark=flat('wesdark', (.105, .100, .105), .36, .85), green=flat('wesgreen', (.030, .120, .080), .5), red=flat('wesred', (.42, .045, .028), .55), navy=flat('wesnavy', (.040, .075, .125), .6), leather=flat('wesleather', (.235, .085, .035), .5), cloth=flat('wescloth', (.70, .60, .42), .95), rope=flat('wesrope', (.55, .39, .20), .95), straw=flat('wesstraw', (.80, .58, .22), .95), black=flat('wesblack', (.012, .011, .012), .5), pane=flat('wespane', (.030, .026, .030), .08), bone=flat('wesbone', (.84, .76, .60), .6), leaf=flat('wesleaf', (.100, .230, .085), .6), clay=flat('wesclay', (.60, .245, .120), .8),
         glow=flat('wesglow', (1, .82, .52), .5, 0, (1, .66, .30), 5.0), ember=flat('wesember', (1, .32, .08), .6, 0, (1, .22, .04), 6.0), milk=flat('wesmilk', (1, .90, .74), .4, 0, (1, .74, .42), 2.4))
-    for k, n, t in (('paper', 'paper.jpg', .62), ('tin', 'tin.jpg', .75), ('mural', 'mural.jpg', 0), ('signs', 'signs.jpg', 0), ('notices', 'notices.jpg', 0), ('rug', 'rug.jpg', 0), ('mat', 'mat.jpg', 0), ('boxes', 'boxes.jpg', 1.32)): M[k] = picture('wes' + k, f'{G}/west_{n}', .85); M[k]['tile'] = t
-    M['glass'] = leafy('wesglass', f'{G}/west_glass.png'); M['hide'] = M['leather']; M['brass'] = M['gold']; M['honey'] = M['oak']; M['board'] = M['plank']; return M
+    for k, n, t in (('paper', 'paper.jpg', .46), ('paper2', 'paper2.jpg', .46), ('cow', 'hide.jpg', 1.5), ('cameo', 'cameo.jpg', 0), ('tin', 'tin.jpg', .75), ('mural', 'mural.jpg', 0), ('signs', 'signs.jpg', 0), ('notices', 'notices.jpg', 0), ('rug', 'rug.jpg', 0), ('mat', 'mat.jpg', 0), ('boxes', 'boxes.jpg', 1.32)): M[k] = picture('wes' + k, f'{G}/west_{n}', .85); M[k]['tile'] = t
+    M['glass'] = leafy('wesglass', f'{G}/west_glass.png'); M['hide'] = M['leather']; M['brass'] = M['gold']; M['honey'] = M['oak']; M['spar'] = M['oak']; M['sack'] = M['cloth']; M['board'] = M['plank']; return M
 
 
-def papered(axis, pos, a0, a1, H, M, face, gaps=(), top=.98, holes=()):
+def papered(axis, pos, a0, a1, H, M, face, gaps=(), top=.98, holes=(), bare=(), paper='paper'):
     """Wallpaper over oak panelling, with a picture rail and a carved cornice. Gaps are (from, to, height) of doorways; holes are windows."""
-    wall(axis, pos, a0, a1, 0, H, M['paper'], [(g0, g1, -1, h) for g0, g1, h in gaps] + list(holes), face=face); G_ = [g[:2] for g in gaps]; low = [g[:2] for g in gaps] + [h[:2] for h in holes if h[2] < top]; panelling(axis, pos, a0, a1, face, M['wood'], top, low)
+    wall(axis, pos, a0, a1, 0, H, M[paper], [(g0, g1, -1, h) for g0, g1, h in gaps] + list(holes), face=face); G_ = [g[:2] for g in gaps]; low = [g[:2] for g in gaps] + [h[:2] for h in holes if h[2] < top] + list(bare); panelling(axis, pos, a0, a1, face, M['wood'], top, low)
     hi = [g[:2] for g in gaps if g[2] > 2.5]; run(axis, pos, a0, a1, H - .035, .07, .090, M['wood'], face, .012, hi); run(axis, pos, a0, a1, H - .095, .05, .055, M['wood'], face, .010, hi); run(axis, pos, a0, a1, H - .135, .020, .030, M['gold'], face, .004, hi)
     for s0, s1 in runs(a0, a1, hi):
-        n = max(2, round((s1 - s0) / .20))
-        for i in range(n): a = s0 + (s1 - s0) * (i + .5) / n; box('dn', SZ(axis, .030, .055, .045), AX(axis, pos, face, .015, a, H - .172), M['wood'], bevel=.004, grain=False)
+        n = max(2, round((s1 - s0) / .125))
+        for i in range(n): a = s0 + (s1 - s0) * (i + .5) / n; box('dn', SZ(axis, .032, .060, .046), AX(axis, pos, face, .016, a, H - .166), M['wood'], bevel=0, grain=False)
 
 
 def tinned(x0, x1, W, H, M):
@@ -151,3 +151,101 @@ def spokes(name, x, face, M, r=.36):
 def sundown(power=5.0, soft=1.4):
     """The low sun in the south-west, the same way the canyon is lit."""
     o = lamp('SUN', (0, 0, 5), (1, .62, .32), power, angle=soft); aim(o, tuple(np.array((0, 0, 5)) - np.array((math.cos(rad(215)) * math.cos(rad(15)), math.sin(rad(215)) * math.cos(rad(15)), math.sin(rad(15)))))); return o
+
+
+def street(M, at=(1.65, -2.55, 1.62), part=None):
+    """The town across the way, laid back on to its flat fronts and the dusty ground so that it has depth."""
+    import weststreet as w
+    a0, a1, e0, e1 = w.SEE; n, m = 110, 48; cap = 52.0; src = f'{G}/west_street.png'
+    if part:      # only the piece that shows from another window, so as not to carry the whole picture twice
+        im = _I.open(src); W_, H_ = im.size; k = lambda a: round((a1 - a) / (a1 - a0) * W_ / 4) * 4; p = f'{G}/west_street_{part[0]}-{part[1]}.png'; im.crop((k(part[1]), 0, k(part[0]), H_)).save(p); a0, a1, src = part[0], part[1], p; n = round(n * (a1 - a0) / 172)
+    mat = leafy('westtown' + ('' if not part else str(part[0])), src); v, uv, f, far = [], [], [], []
+    for j in range(m + 1):
+        t = j / m; e = rad(e0 + (e1 - e0) * t)
+        for i in range(n + 1):
+            a = rad(a1 + (a0 - a1) * i / n); d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))); k = cap / math.cos(e)
+            if d.y < -1e-4: k = min(k, (w.YF + 1.0 - at[1]) / d.y)
+            if d.z < -1e-4: k = min(k, (w.GZ - at[2]) / d.z)
+            v.append(tuple(Vector(at) + d * k)); uv.append((i / n, t))
+    for j in range(m):
+        for i in range(n): q = j * (n + 1) + i; f.append((q, q + 1, q + n + 2, q + n + 1))
+    return backcloth('town', v, f, uv, mat)
+
+
+def hat(x, y, z, rot, M, mat='leather', s=1.0, tip=(0, 0), band='gold'):
+    """A cowboy hat with its brim curled up at the sides."""
+    R = [(0, .118), (.035, .122), (.070, .128), (.088, .116), (.094, .085), (.100, .030), (.104, .012), (.150, .006), (.190, .004), (.192, -.002), (.150, 0), (.100, .002), (0, .004)][::-1]; o = lathe('hat', R, (0, 0, 0), M[mat], seg=40, smooth=80); b = lathe('hb', [(.1015, .014), (.1045, .014), (.1020, .034), (.0990, .034)], (0, 0, 0), M[band], seg=40, smooth=80)
+    for q in (o, b):
+        for v in q.data.vertices:
+            r = math.hypot(v.co.x, v.co.y); k = max(0, (r - .105) / .09); v.co.z += .070 * k ** 1.4 * (v.co.y / max(r, .01)) ** 2 - .020 * k * (v.co.x / max(r, .01)) ** 2; v.co.x *= 1.10; v.co.y *= .92 - .10 * k
+            if v.co.z > .09: v.co.z -= .030 * math.exp(-(v.co.y / .024) ** 2) * min(1, (v.co.z - .09) / .02)
+    h = join('hat', [o, b], 'static'); h.scale = (s, s, s); h.location = (x, y, z); h.rotation_euler = (rad(tip[0]), rad(tip[1]), rad(rot)); return h
+
+
+def register(x, y, z, rot, M):
+    """A big brass cash register with rows of round keys."""
+    c, s = math.cos(rad(rot)), math.sin(rad(rot)); P = []; A = lambda o: P.append(o)
+    A(box('rb', (.46, .42, .15), (0, 0, .085), M['wood'], bevel=.012)); A(box('rd', (.40, .012, .09), (0, -.214, .085), M['oak'], bevel=.005, grain=False)); A(sphere('rk', .015, (0, -.230, .085), M['gold'], seg=14)); A(box('rt', (.50, .46, .018), (0, 0, .167), M['gold'], bevel=.006, grain=False))
+    prof = [(-.19, .176), (-.19, .22), (-.06, .32), (-.02, .42), (-.02, .50), (.17, .50), (.19, .47), (.19, .176)]; o = extrude('rc', prof, .42, (-.21, 0, 0), M['gold'], rot=(90, 0, 90)); A(o)
+    for i in range(7):
+        for j in range(4): u = (j + .5) / 4; A(lathe('ry', [(0, .012), (.014, .012), (.016, .006), (.016, 0), (0, 0)][::-1], (-.165 + i * .055, -.19 + .13 * u - .008, .22 + .10 * u + .010), M['bone' if j % 2 else 'black'], seg=14, rot=(30, 0, 0)))
+    A(box('rw', (.36, .012, .085), (0, -.024, .455), M['black'], bevel=.003, grain=False)); [A(box('rn', (.060, .006, .062), (-.12 + i * .08, -.032, .455), M['bone'], bevel=.002, grain=False)) for i in range(4)]
+    A(lathe('rx', [(0, 0), (.030, 0), (.030, .02), (.010, .03), (.010, .09), (0, .09)], (.215, .05, .30), M['gold'], seg=16, rot=(0, 90, 0))); A(box('rx', (.014, .020, .14), (.305, .05, .355), M['gold'], bevel=.004, grain=False)); A(sphere('rx', .022, (.325, .05, .425), M['red'], seg=14)); A(extrude('rs', [(-.20, .50), (-.16, .56), (-.06, .575), (0, .61), (.06, .575), (.16, .56), (.20, .50)], .03, (0, .09, 0), M['gold'], rot=(90, 0, 0)))
+    o = join('register', P, 'static', (0, 0, 0)); o.location = (x, y, z); o.rotation_euler = (0, 0, rad(rot)); return o
+
+
+def strongbox(x, y, rot, M, w=.80, d=.74, h=1.16):
+    """An iron safe lined out in gold, with a brass dial and a wheel."""
+    P = []; A = lambda o: P.append(o); A(box('sb', (w, d, h - .10), (0, 0, .10 + (h - .10) / 2), M['green'], bevel=.022, grain=False)); [A(lathe('sw', [(0, 0), (.055, 0), (.055, .05), (0, .05)], (i * (w / 2 - .11), j * (d / 2 - .11) + .025, .055), M['iron'], seg=18, rot=(90, 0, 0))) for i in (-1, 1) for j in (-1, 1)]; A(box('sf', (w - .02, d - .02, .05), (0, 0, .11), M['iron'], bevel=.008, grain=False))
+    F = -d / 2; A(box('sd', (w - .15, .030, h - .32), (0, F - .012, .13 + (h - .10) / 2), M['green'], bevel=.010, grain=False)); zc = .13 + (h - .10) / 2
+    for a, b, e in ((w / 2 - .11, (h - .32) / 2 - .035, .007), (w / 2 - .135, (h - .32) / 2 - .060, .004)):
+        for q in (-1, 1): A(box('sg', (2 * a, .004, e), (0, F - .0285, zc + q * b), M['gold'], bevel=0, grain=False)); A(box('sg', (e, .004, 2 * b), (q * a, F - .0285, zc), M['gold'], bevel=0, grain=False))
+    for q in (-1, 1): A(cyl('sh', .020, .16, (-w / 2 + .055, F - .014, zc + q * .26), M['gold'], seg=14))
+    A(lathe('sk', [(0, .05), (.026, .05), (.030, .03), (.055, .028), (.060, .006), (.075, .004), (.075, 0), (0, 0)][::-1], (.06, F - .027, zc + .16), M['gold'], seg=32, rot=(90, 0, 0))); [A(box('st', (.003, .003, .012), (.06 + .066 * math.sin(rad(a)), F - .032, zc + .16 + .066 * math.cos(rad(a))), M['black'], bevel=0, grain=False, rot=(0, a, 0))) for a in range(0, 360, 20)]
+    A(cyl('sx', .016, .05, (.06, F - .05, zc - .09), M['gold'], seg=14, rot=(90, 0, 0))); [A(box('sy', (.20, .016, .018), (.06, F - .072, zc - .09), M['gold'], bevel=.005, grain=False, rot=(0, a, 0))) for a in (0, 60, 120)]; [A(sphere('sz', .016, (.06 + .10 * math.cos(rad(a)), F - .072, zc - .09 + .10 * math.sin(rad(a))), M['gold'], seg=12)) for a in range(0, 360, 60)]
+    o = join('safe', P, 'static', (0, 0, 0)); o.location = (x, y, 0); o.rotation_euler = (0, 0, rad(rot)); return o
+
+
+def wallclock(axis, pos, a, z, M, face, r=.20):
+    """A round wooden wall clock with Roman hour marks. It says seven o'clock: sundown."""
+    A = lambda d, u, v: AX(axis, pos, face, d, a + u, z + v); R = (-90 * face, 0, 0) if axis == 'y' else (0, 90 * face, 0); lathe('cw', [(0, 0), (r, 0), (r, .030), (r - .012, .046), (r - .036, .046), (r - .044, .034), (r - .044, .026), (0, .026)], A(0, 0, 0), M['wood'], seg=44, rot=R); lathe('cf', [(0, 0), (r - .044, 0)][::1], A(.0275, 0, 0), M['bone'], seg=40, rot=R); q = 1 if (axis == 'x') == (face > 0) else -1
+    for i in range(12): t = rad(i * 30); box('cm', SZ(axis, .002, .006 if i % 3 else .011, .026), A(.0285, q * (r - .066) * math.sin(t), (r - .066) * math.cos(t)), M['black'], bevel=0, grain=False, rot=(0, math.degrees(t) * q, 0) if axis == 'y' else (-math.degrees(t) * q, 0, 0))
+    for t, L, w_ in ((210, .070, .011), (0, .108, .007)): b = rad(t); box('ch', SZ(axis, .003, w_, L), A(.031, q * L * .42 * math.sin(b), L * .42 * math.cos(b)), M['black'], bevel=0, grain=False, rot=(0, t * q, 0) if axis == 'y' else (-t * q, 0, 0))
+    sphere('cc', .010, A(.032, 0, 0), M['gold'], seg=12)
+
+
+def vaultway(x, M, W, H, face=1):
+    """The wall with the round hole in it, on the office side: stone blocks, a steel ring and the dark slot the door rolls into. x is the face of the wall; the slot is behind it."""
+    roundwall(x, 1, -W, W, H, M['block']); S = 1.20 / 1.14; hoop(x - .020, x + .050, MR - .002, MR + .17, M['dark']); hoop(x + .048, x + .064, MR + .010, MR + .034, M['gold']); hoop(x + .048, x + .064, MR + .134, MR + .158, M['gold'])
+    A = arc(48); L = [(y, z) for y, z in A]
+    for i in range(23):
+        t = -2.48 + 4.96 * i / 22; y, z = (MR + .085) * math.sin(t), MZ + (MR + .085) * math.cos(t)
+        if z > .06: lathe('rv', [(0, .026), (.018, .022), (.028, .008), (.030, 0), (0, 0)][::-1], (x + .049, y, z), M['steel'], seg=14, rot=(0, 90, 0))
+    lathe('tn', [(1.20, 0), (1.20, .145)], (x - .165, 0, MZ), M['dark'], seg=72, rot=(0, 90, 0)); t = bpy.context.scene.objects[-1]
+    X0, X1, Y0, Y1, Z0, Z1 = x - .66, x - .16, -1.25, 3.85, -.205, 2.25; slab(X0, X1, Y0, Y1, Z0, M['dark']); slab(X0, X1, Y0, Y1, Z1, M['dark'], up=False); wall('y', Y0, X0, X1, Z0, Z1, M['dark'], face=1); wall('y', Y1, X0, X1, Z0, Z1, M['dark'], face=-1)
+    return X0, X1
+
+
+def cowskin(x, y, rot, M, s=1.0):
+    """A cowhide on the floor."""
+    P = [(0, .98), (.16, .96), (.24, .80), (.34, .70), (.56, .86), (.68, .80), (.60, .58), (.48, .40), (.50, .10), (.52, -.20), (.50, -.42), (.66, -.66), (.74, -.86), (.60, -.92), (.42, -.72), (.24, -.74), (.07, -.80), (.03, -1.16)]; P = P + [(-a, b) for a, b in P[::-1] if a > 0]; n = len(P); Q = []
+    for i in range(n):
+        for t in (0, .25, .5, .75): p = [P[(i + k) % n] for k in (-1, 0, 1, 2)]; Q.append(tuple(.5 * (2 * p[1][c] + (p[2][c] - p[0][c]) * t + (2 * p[0][c] - 5 * p[1][c] + 4 * p[2][c] - p[3][c]) * t * t + (3 * p[1][c] - p[0][c] - 3 * p[2][c] + p[3][c]) * t ** 3) * s for c in (0, 1)))
+    o = extrude('cow', Q[::-1], .008, (x, y, .0045), M['cow'], rot=(0, 0, rot)); return o
+
+
+def chair(x, y, rot, M, m='oak'):
+    """A plain spindle-back chair."""
+    P = []; A = P.append; A(extrude('cs', [(.21 * math.copysign(abs(math.cos(t)) ** .55, math.cos(t)), .205 * math.copysign(abs(math.sin(t)) ** .55, math.sin(t))) for t in np.linspace(0, 2 * math.pi, 37)[:-1]], .032, (0, 0, .445), M[m], bevel=.006))
+    for i in (-1, 1):
+        for j in (-1, 1): a, b = Vector((i * .145, j * .145, .435)), Vector((i * .195, j * .200, 0)); A(beam3('cl', tuple(a), tuple(b), .032, .032, M[m]))
+        A(cyl('cr', .010, .34, (i * .172, 0, .20), M[m], seg=10, rot=(90, 0, 0)))
+    A(cyl('cr', .010, .34, (0, .01, .20), M[m], seg=10, rot=(0, 90, 0)))
+    for i in range(-3, 4): u = i / 3; A(beam3('ck', (u * .150, .165, .455), (u * .185, .245, .880), .016 if abs(i) < 3 else .028, .016 if abs(i) < 3 else .028, M[m]))
+    v = []; f = []
+    for i in range(13):
+        u = i / 12 * 2 - 1; z0, z1 = .860, .955 - .035 * u * u; yb = .245 + .012 - .030 * u * u * 0
+        for d, z in ((-.013, z0), (.013, z0), (.013, z1), (-.013, z1)): v.append((u * .215, yb + d + .018 * (z - z0) / .09 - .02 * (1 - u * u) * -1, z))
+    for i in range(12): f += [(4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k) for k in range(4)]
+    f += [(3, 2, 1, 0), (48, 49, 50, 51)]; t = mesh('ct', v, f, M[m], smooth=50); bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(t.data); bm.free(); A(t)
+    o = join('chair', P, 'static', (0, 0, 0)); o.location = (x, y, 0); o.rotation_euler = (0, 0, rad(rot)); return o
