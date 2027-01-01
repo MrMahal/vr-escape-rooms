@@ -48,10 +48,10 @@ export function baked(src, lightMap, room, floor = 0) {
 }
 
 /** The same, for several plain colours drawn at once. Each vertex carries its own colour, roughness and metal. */
-export function bakedFlat(lightMap, room, floor, side) {
+export function bakedFlat(lightMap, room, floor, side, glowin) {
   const m = baked(new THREE.MeshStandardMaterial({ vertexColors: true, side }), lightMap, room, floor), was = m.onBeforeCompile;
-  m.onBeforeCompile = s => { was(s); s.vertexShader = 'attribute vec2 rm; varying vec2 vRM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRM = rm;'); s.fragmentShader = 'varying vec2 vRM;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('metalnessFactor *= 0.72;', 'metalnessFactor = 0.72 * vRM.y;'); };
-  m.customProgramCacheKey = () => 'bakedflat'; return m;
+  m.onBeforeCompile = s => { was(s); s.vertexShader = 'attribute vec2 rm; varying vec2 vRM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRM = rm;'); s.fragmentShader = 'varying vec2 vRM;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('metalnessFactor *= 0.72;', 'metalnessFactor = 0.72 * vRM.y;'); if (glowin) { s.vertexShader = 'attribute vec3 em; varying vec3 vEm;\n' + s.vertexShader.replace('vRM = rm;', 'vRM = rm; vEm = em;'); s.fragmentShader = 'varying vec3 vEm;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vEm;'); } };
+  m.customProgramCacheKey = () => glowin ? 'bakedflatglow' : 'bakedflat'; return m;
 }
 
 /** Held or turning things: lit live by a few cheap lights plus the probe. */
