@@ -194,7 +194,7 @@ def hammock(p, q, sag, M, w=.62, cloth=None, kind='static'):
     for i in range(n + 1):
         t = i / n; s = math.sin(math.pi * t); c = p + d * (a + (b - a) * t) - Vector((0, 0, sag * (.35 + .65 * s ** .7))); wd = w * (.30 + .70 * s ** .55)
         for j in range(m + 1): u = j / m * 2 - 1; g = .20 * (1 - u * u) * (.35 + .65 * s); v.append(tuple(c + sd * wd / 2 * u - Vector((0, 0, g)) + Vector((0, 0, .07))))
-    f = [(i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j) for i in range(n) for j in range(m)]; k = len(v); v2 = [(x, y, z - .012) for x, y, z in v]; f2 = [tuple(k + i for i in reversed(g)) for g in f]; o = mesh('hammock', v + v2, f + f2, cloth or M['sack'], kind, 70)
+    f = [(i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j) for i in range(n) for j in range(m)]; k = len(v); v2 = [(x, y, z - .012) for x, y, z in v]; f2 = [tuple(k + i for i in g) for g in f]; f = [g[::-1] for g in f]; o = mesh('hammock', v + v2, f + f2, cloth or M['sack'], kind, 70)
     for e, i in ((p, 0), (q, n)):
         for j in range(0, m + 1, 2): u = v[i * (m + 1) + j]; tube('hs', [tuple(e), tuple((e + Vector(u)) / 2 + Vector((0, 0, -.01))), u], .006, M['rope'], seg=1, order=2)
         lathe('hr', [(.028 + .006 * math.cos(t), .006 * math.sin(t)) for t in [k2 * math.pi / 3 for k2 in range(7)]], tuple(e), M['iron'], seg=12, rot=(90, 0, math.degrees(math.atan2(ax.y, ax.x))))

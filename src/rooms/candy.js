@@ -21,7 +21,7 @@ export default class Candy extends Theme {
     this.lightAt = [[V(-.4, 2.7, 0), V(1.3, 1.9, 2.0)], [V(-7.7, 2.7, 0), V(-9.4, 2.2, 1.6)], [V(-14.0, 3.0, .6), V(-17.6, 2.4, -.8)]]; this.portals = [door(-3.85, .95, 2.46), door(-11.55, .80, 2.32)];
     [buildShop, buildWorks, buildGarden].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
     this.owls = this.sections.map((s, i) => { const o = hoverable(bumblebee(), true); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.5); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
-    this.sections.forEach((s, i) => { s.probe([V(.2, 1.7, 1.3), V(-7.7, 1.7, .2), V(-14.4, 1.9, 1.6)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
+    this.sections.forEach((s, i) => { s.probe([V(.2, 1.7, 1.3), V(-5.9, 1.75, 1.0), V(-14.4, 1.9, 1.6)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
     this.map(); this.enter(0); progress(1);
   }
   /** Every board that shows progress is drawn again after a puzzle is solved. */

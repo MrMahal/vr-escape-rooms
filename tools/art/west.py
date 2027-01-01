@@ -208,7 +208,7 @@ def strongbox(x, y, rot, M, w=.80, d=.74, h=1.16):
 
 def wallclock(axis, pos, a, z, M, face, r=.20):
     """A round wooden wall clock with Roman hour marks. It says seven o'clock: sundown."""
-    A = lambda d, u, v: AX(axis, pos, face, d, a + u, z + v); R = (-90 * face, 0, 0) if axis == 'y' else (0, 90 * face, 0); lathe('cw', [(0, 0), (r, 0), (r, .030), (r - .012, .046), (r - .036, .046), (r - .044, .034), (r - .044, .026), (0, .026)], A(0, 0, 0), M['wood'], seg=44, rot=R); lathe('cf', [(0, 0), (r - .044, 0)][::1], A(.0275, 0, 0), M['bone'], seg=40, rot=R); q = 1 if (axis == 'x') == (face > 0) else -1
+    A = lambda d, u, v: AX(axis, pos, face, d, a + u, z + v); R = (-90 * face, 0, 0) if axis == 'y' else (0, 90 * face, 0); lathe('cw', [(0, 0), (r, 0), (r, .030), (r - .012, .046), (r - .036, .046), (r - .044, .034), (r - .044, .026), (0, .026)], A(0, 0, 0), M['wood'], seg=44, rot=R); lathe('cf', [(0, -.004), (r - .0445, -.004), (r - .0445, 0), (0, 0)], A(.0275, 0, 0), M['bone'], seg=40, rot=R); q = 1 if (axis == 'x') == (face > 0) else -1
     for i in range(12): t = rad(i * 30); box('cm', SZ(axis, .002, .006 if i % 3 else .011, .026), A(.0285, q * (r - .066) * math.sin(t), (r - .066) * math.cos(t)), M['black'], bevel=0, grain=False, rot=(0, math.degrees(t) * q, 0) if axis == 'y' else (-math.degrees(t) * q, 0, 0))
     for t, L, w_ in ((210, .070, .011), (0, .108, .007)): b = rad(t); box('ch', SZ(axis, .003, w_, L), A(.031, q * L * .42 * math.sin(b), L * .42 * math.cos(b)), M['black'], bevel=0, grain=False, rot=(0, t * q, 0) if axis == 'y' else (-t * q, 0, 0))
     sphere('cc', .010, A(.032, 0, 0), M['gold'], seg=12)

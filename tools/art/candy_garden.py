@@ -4,6 +4,7 @@ random.seed(173); reset(); X0, X1, W = -18.8, -11.9, W3; M = mats(); wood, teal,
 M['brick'] = picture('canpinkbrick', f'{G}/candy_pinkbrick.jpg', .30); M['brick']['tile'] = .60
 slab(X0, X1, -W, W, 0, M['biscuit']); glasshouse(X0, X1, M); from viking import gable as gable_
 wall('x', X1, -W, W, 0, EAVE, M['brick'], [(-LH, LH, -1, LT)], face=-1); gable_(X1, M, -1, W, EAVE, RIDGE, 'brick'); run('x', X1, -W, W, .06, .12, .022, teal, -1, .006, [(-LH, LH)]); run('x', X1, -W, W, EAVE, .05, .05, wood, -1, .010)
+wall('x', X1 + .02, -W - .55, W + .55, EAVE - .10, 4.35, M['brick'], face=-1); box('cp', (.16, 2 * W + 1.26, .07), (X1 + .06, 0, 4.38), M['marble'], bevel=.01)  # the factory goes on up behind the glass
 for s in (-1, 1): beam3('gt', (X1 - .024, s * W, EAVE), (X1 - .024, 0, RIDGE), .048, .070, wood)
 for s in (-1, 1): wall('y', s * LH, X1, XE, 0, LT, M['choc'], face=-s); rockstick('rk', (X1 - .075, s * (LH + .085), 0), (X1 - .075, s * (LH + .085), LT + .02), .062, M, 'mint', turns=6, seg=20)
 slab(X1, XE, -LH, LH, 0, M['biscuit']); slab(X1, XE, -LH, LH, LT, M['choc'], up=False); box('lh', (.15, 2 * LH + .40, .15), (X1 - .075, 0, LT + .09), M['mint'], bevel=.030, grain=False); [sphere('lk', .060, (X1 - .075, s * (LH + .20), LT + .09), M['lemon'], seg=20) for s in (-1, 1)]; box('ll', (.15, 2 * LH - .01, .060), (-11.325 - .15, 0, LT - .0305), gold, bevel=.010, grain=False)

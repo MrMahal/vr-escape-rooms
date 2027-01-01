@@ -148,7 +148,7 @@ def advert(axis, pos, a, z, k, M, face, w=.62, h=.84, mat='print'):
 
 def street(M, y=-9.9, cx=1.25):
     """The road outside, and the houses over the way."""
-    h = 8.5; w = 15; z = GROUND + .02; v = [(cx + w / 2, y, z), (cx - w / 2, y, z), (cx - w / 2, y, z + h), (cx + w / 2, y, z + h)]; backcloth('terrace', v, [(0, 1, 2, 3)[::-1]], [(1, 0), (0, 0), (0, 1), (1, 1)], leafy('canterrace_vista', f'{G}/candy_street.png')); p = f'{G}/candy_road_vista.jpg'
+    h = 8.5; w = 15; z = GROUND + .02; v = [(cx + w / 2, y, z), (cx - w / 2, y, z), (cx - w / 2, y, z + h), (cx + w / 2, y, z + h)]; backcloth('terrace', v, [(0, 1, 2, 3)[::-1]], [(0, 0), (1, 0), (1, 1), (0, 1)], leafy('canterrace_vista', f'{G}/candy_street.png')); p = f'{G}/candy_road_vista.jpg'
     if not os.path.exists(p):
         W_, H_ = 2048, 1024; t = _I.open(f"{os.environ['ASSETS']}/tex/stone_pathway_02_diff.jpg").convert('RGB').resize((340, 340), _I.LANCZOS); im = _I.new('RGB', (W_, H_)); [im.paste(t, (i, j)) for i in range(0, W_, 340) for j in range(0, H_, 340)]; a = np.asarray(im, 'f4') / 255; a = a / a.mean() * .50; q = np.linspace(0, 1, H_)[:, None, None]; x = np.linspace(0, 1, W_)[None, :, None]; a = a * np.array((1.14, .94, .88)); flag = ((q < .20) | (q > .86)) * 1.0; a = a * (1 - flag) + flag * (np.array((.72, .62, .58)) * (.92 + .16 * candyart.cloudy(W_, H_, (200, 60, 20), 3)[..., None]) * (1 - .30 * ((np.abs((x * 24) % 1 - .5) > .478) | (np.abs((q * 30) % 1 - .5) > .46)))); kerb = ((np.abs(q - .205) < .006) | (np.abs(q - .855) < .006)) * 1.0; a = a * (1 - kerb) + np.array((.84, .76, .70)) * kerb
         for c in (.13, .36, .52, .77, .92): a = a + np.exp(-(((x - c) / .045) ** 2 + ((q - .10) / .16) ** 2)) * np.array((.34, .20, .06))
@@ -254,7 +254,8 @@ def kettle(x, y, M, r=.60, h=.94, H=3.4):
     Z = H; box('ge', (.34, .24, .20), (x, y, Z - .10), M['iron2'], bevel=.018, grain=False); cyl('gf', .10, .06, (x, y, Z - .225), M['gold'], seg=26, bevel=.006); cyl('gm', .085, .30, (x + .30, y, Z - .11), M['steel'], seg=26, rot=(0, 90, 0), bevel=.012)
     O = [cyl('ps', .020, Z - .25 - h + .12, (x, y, (Z - .25 + h - .12) / 2), M['steel'], seg=16), cyl('pc', .042, .10, (x, y, h + .46), M['gold'], seg=20, bevel=.006)]
     for s in (-1, 1): O += [tube('pa', [(x, y, h + .46), (x + s * r * .42, y, h + .40), (x + s * r * .66, y, h + .16), (x + s * r * .68, y, h - .09)], .014, M['steel'], seg=4), box('pb', (.16, .024, .10), (x + s * r * .56, y, h - .095), M['plank'], bevel=.005, rot=(0, 0, 12 * s))]
-    o = join('paddle', O, 'move', (x, y, h + .46)); return o
+    o = join('paddle', O, 'move', (x, y, h + .46)); o.visible_shadow = o.visible_diffuse = False  # it goes round, so it mustn't leave its shadow behind
+    return o
 
 
 def rollers(x0, x1, y, z, w, M, h=.88):
@@ -380,7 +381,7 @@ def flower(i, x, y, z, s, lean, rot, M):
                 q = j / 6; e = math.sin(math.pi * min(.97, q * .9 + .06)) ** .8
                 for e2 in (-e, 0, e): c = pt(q, e2); v.append((c[0], c[1], c[2] + (.002 if side > 0 else -.002)))
             for j in range(6):
-                for g in (0, 1): a0 = m + j * 3 + g; f.append((a0, a0 + 1, a0 + 4, a0 + 3) if side > 0 else (a0 + 3, a0 + 4, a0 + 1, a0))
+                for g in (0, 1): a0 = m + j * 3 + g; f.append((a0 + 3, a0 + 4, a0 + 1, a0) if side > 0 else (a0, a0 + 1, a0 + 4, a0 + 3))
         o = mesh('fl', v, f, M['mint'], 'static', 70)
     e = empty(f'flower{i}', tip, (lean * 60 * math.cos(a), lean * 60 * math.sin(a), rot)); e.scale = (s, s, s); return e
 
@@ -391,7 +392,7 @@ def chocfount(x, y, M, TIER=((.045, 2.70), (.300, 2.08), (.520, 1.34), (.860, .5
     for i in range(20): a = 2 * math.pi * i / 20; O.append(sphere('fs', .038, (x + (R0 + .016) * math.cos(a), y + (R0 + .016) * math.sin(a), .240), M[('lemon', 'mint', 'white', 'lilac')[i % 4]], seg=14))
     [join('gems', [o for i, o in enumerate(O) if i % 4 == k]) for k in range(4)]
     for (r, h), (rl, hl), s in ((TIER[2], TIER[3], .130), (TIER[1], TIER[2], .085)):
-        b = hl - .135 if hl < 1 else hl - .10; lathe('fp', [(s * 1.5, b), (s * 1.5, b + .03), (s * .95, b + .07), (s * .62, (b + h) / 2 - .03), (s * .95, (b + h) / 2), (s * .62, (b + h) / 2 + .03), (s * .70, h - .20), (s * 1.3, h - .135)], (x, y, 0), M['white'], seg=36, smooth=50)
+        b = hl - .135 if hl < 1 else hl - .10; lathe('fp', [(0, b), (s * 1.5, b), (s * 1.5, b + .03), (s * .95, b + .07), (s * .62, (b + h) / 2 - .03), (s * .95, (b + h) / 2), (s * .62, (b + h) / 2 + .03), (s * .70, h - .20), (s * 1.3, h - .135), (0, h - .135)], (x, y, 0), M['white'], seg=36, smooth=50)
         lathe('fq', [(s * .6, h - .15), (s * 1.6, h - .135), (r * .62, h - .105), (r * .90, h - .050), (r + .014, h - .006), (r + .016, h + .004), (r + .006, h + .010), (r - .004, h + .004), (r - .014, h - .016), (r * .84, h - .055), (r * .5, h - .085), (0, h - .092)], (x, y, 0), M['pink'], seg=56, smooth=55); lathe('fr', [(r + .012, h - .014), (r + .022, h - .008), (r + .022, h + .006), (r + .013, h + .011)], (x, y, 0), M['gold'], seg=56)
     h1 = TIER[1][1]; h0 = TIER[0][1]; lathe('ft', [(.075, h1 - .095), (.075, h1 - .07), (.040, h1 - .03), (.026, h1 + .15), (.044, h1 + .20), (.024, h1 + .25), (.022, h0 - .09), (.040, h0 - .045), (.045, h0 - .006), (.040, h0), (.030, h0 - .012), (0, h0 - .014)], (x, y, 0), M['gold'], seg=30, smooth=50); empty('fountop', (x, y, 0))
 

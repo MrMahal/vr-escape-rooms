@@ -59,7 +59,7 @@ def rafters(x0, x1, M, W=W3, z0=EAVE, z1=RIDGE, n=6, ties=(), hole=None):
     """A steep boarded roof on rafters. `hole` is (x0, x1, half width): a gap at the ridge that lets the smoke out and the stars in."""
     s = (z1 - z0) / W; Z = lambda y: z1 - abs(y) * s
     for q in (-1, 1):
-        def sheet(a, b, y0, y1): v = [(a, q * y0, Z(y0)), (b, q * y0, Z(y0)), (b, q * y1, Z(y1)), (a, q * y1, Z(y1))]; mesh('rf', v, [(0, 1, 2, 3) if q > 0 else (3, 2, 1, 0)], M['roof'])
+        def sheet(a, b, y0, y1): v = [(a, q * y0, Z(y0)), (b, q * y0, Z(y0)), (b, q * y1, Z(y1)), (a, q * y1, Z(y1))]; mesh('rf', v, [(3, 2, 1, 0) if q > 0 else (0, 1, 2, 3)], M['roof'])  # facing down into the room, or it's lit by the sky and looks black from inside
         if hole: h0, h1, hw = hole; sheet(x0, h0, 0, W); sheet(h1, x1, 0, W); sheet(h0, h1, hw, W)
         else: sheet(x0, x1, 0, W)
         for i in range(n + 1): x = x0 + .09 + (x1 - x0 - .18) * i / n; beam3('raf', (x, q * W, Z(W) - .065), (x, 0, Z(0) - .065), .085, .125, M['wood'], up=(1, 0, 0), bevel=.008)
