@@ -190,7 +190,7 @@ def strata():
     x = np.arange(w) / w * 2 * np.pi; wob = sum(r.uniform(4, 15) / k * np.sin(k * x + r.uniform(0, 6.28)) for k in range(1, 7)); rows = np.arange(h)[:, None] + wob[None]
     def layers(n, lo): q = np.sort(r.uniform(0, h, n)); v = r.random(n + 1); i = np.searchsorted(q, rows); return lo + (1 - lo) * v[i]
     a = layers(26, 0) * .55 + layers(110, 0) * .30 + .15 * np.sin(rows * .21) ** 2; lo, hi = np.array([.50, .245, .150]), np.array([.90, .57, .37]); c = lo + (hi - lo) * np.clip(a, 0, 1)[..., None]; edge = np.abs(np.diff(layers(26, 0), axis=0, prepend=0)) > .05; dark = np.asarray(Image.fromarray((edge * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5)), 'f4') / 255; c = c * (1 - .9 * dark[..., None]) * (d ** .75)[..., None] * (1 + (e - 1) * .25)[..., None]
-    Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).save(f'{G}/west_strata.jpg', quality=93); Image.fromarray((np.clip(c * np.array([1.02, 1.16, 1.22]) + .09, 0, 1) * 255).astype('uint8')).resize((512, 768), Image.LANCZOS).save(f'{G}/west_strata_pale.jpg', quality=92)
+    Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).save(f'{G}/west_strata.jpg', quality=93); c = c * .55 + c.mean(-1, keepdims=True) * .45; Image.fromarray((np.clip(c * np.array([1.06, 1.06, 1.04]) + .12, 0, 1) * 255).astype('uint8')).resize((512, 768), Image.LANCZOS).save(f'{G}/west_strata_pale.jpg', quality=92)
 
 
 def make():

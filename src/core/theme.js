@@ -48,6 +48,8 @@ export class Section {
     const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false }); const cam = new THREE.CubeCamera(.05, 60, rt); cam.position.copy(at); g.scene.add(cam); const xr = r.xr.enabled; r.xr.enabled = false; const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; cam.update(r, g.scene); r.toneMapping = tm; const pm = new THREE.PMREMGenerator(r); this.envRT = pm.fromCubemap(rt.texture); const env = this.envRT.texture; r.xr.enabled = xr; g.scene.remove(cam); rt.dispose(); pm.dispose(); others.forEach(c => c.visible = true); this.group.visible = was; this.env = env;
     this.group.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.needsUpdate = true; } });
   }
+  /** A sky is far bigger than its room. Seen from next door, only the part on the other side of the doorway may show. `side` is 1 to keep what's east of x, -1 for west, 0 for all of it. */
+  beyond(x, side, extra) { const p = this.sky ??= new THREE.Plane(); if (!this._skies) { this._skies = this.parts(extra).filter(m => m.material.isMeshBasicMaterial && m.geometry.boundingBox.getSize(MC).applyMatrix3(new THREE.Matrix3().setFromMatrix4(m.matrixWorld)).length() > 20); this._skies.forEach(m => { m.material.clippingPlanes = [p]; m.material.needsUpdate = true; }); this.game.renderer.localClippingEnabled = true; } if (side) p.set(MC.set(side, 0, 0), -side * x); else p.set(MC.set(0, 1, 0), 1e4); }
   /** Draw only what can be seen through a doorway. `quad` is its four corners; null draws everything. */
   through(eye, quad, extra) {
     const P = this.parts(extra); if (!quad) { if (this.cut) { this.cut = false; P.forEach(m => { m.layers.mask = 1; }); } return; }
@@ -67,7 +69,7 @@ export class Theme {
   /** Cut each other room down to what shows through its doorway. A room two doors away only shows if the doors line up. */
   peek(e, i) {
     this.sections.forEach((s, k) => {
-      if (!s.group.visible) return; if (k === i) return s.through(e, null, this.view[k]); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
+      if (!s.group.visible) return; if (this.trim) s.beyond(k === i ? 0 : this.portals[k < i ? i - 1 : i][0].x, Math.sign(i - k), this.view[k]); if (k === i) return s.through(e, null, this.view[k]); const far = this.portals[k < i ? k : k - 1]; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k]);
       const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
     }); this.tidy(e, i);
   }
