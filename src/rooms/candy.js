@@ -11,7 +11,7 @@ import { buildGarden } from './candy/garden.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Candy extends Theme {
-  static id = 'candy'; static lines = LINES; static voice = 'Humbug'; static title = 'The Sweet Factory'; static guide = 'Humbug the bumblebee'; static guideName = 'the bumblebee'; static endsAfter = 50; static when = { flowers: 6.5, lamps: 17, house: 28 };
+  static id = 'candy'; static lines = LINES; static voice = 'Humbug'; static title = 'The Sweet Factory'; static guide = 'Humbug the bumblebee'; static guideName = 'the bumblebee'; static endsAfter = 47; static when = { flowers: 5, lamps: 13.5, house: 21.5 };
   static blurb = "Butterworth's has been shut for thirty years. The jars are still full and the kettles still shine, and Miss Butterworth, who's ninety-three, would like to hand over the keys. There's one condition: you've got to get the chocolate running again. A stripy bumblebee called Humbug will show you round. It's the chief taster, and it takes the job very seriously.";
   async load(progress) {
     const names = ['candy_shop', 'candy_works', 'candy_garden'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
