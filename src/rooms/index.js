@@ -14,4 +14,5 @@ export const ROOMS = [
   { id: 'airship', short: 'A festival above the clouds', title: 'The Sky Airship', sub: 'A festival above the clouds, and a hedgehog in flying goggles.', load: () => import('./airship.js') },
   { id: 'west', short: 'Wild horses, and an armadillo', title: 'The Wild West Bank', sub: 'A round steel door, a stampede, and an armadillo in charge of the doormat.', load: () => import('./west.js') },
   { id: 'viking', short: 'A frozen ship, and a puffin', title: 'The Viking Ice Hall', sub: 'A longship stuck in the ice, and a puffin in a helmet much too big for him.', load: () => import('./viking.js') },
+  { id: 'atlantis', short: 'A sleeping city, and a crab', title: 'The Lost City of Atlantis', sub: 'A city under glass, and a hermit crab who lives in a helmet.', load: () => import('./atlantis.js') },
 ];
