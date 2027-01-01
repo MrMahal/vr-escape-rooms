@@ -43,9 +43,13 @@ export function makeJam(R, level) { let s = pick(R, STREETS[level]); if (R() < .
 
 // ---- dancers: every little figure is a letter
 export const NOTES = ['FOLLOW THE SMALL GREY CAT', 'THE KEY IS ON THE ROOF', 'LOOK UP AT THE STARS', 'MEET ME BY THE RIVER', 'THE FOG HIDES A BARGE', 'WAIT FOR THE LAST BELL', 'BRING A WARM COAT', 'THE OLD CLOCK IS SLOW', 'NOBODY LOOKS AT CHIMNEYS', 'PUT OUT EVERY LAMP', 'THE MOON KNOWS WHERE', 'COUNT THE CHIMNEY POTS', 'ASK THE MAN WITH THE LAMP', 'THE LADDER IS BEHIND YOU', 'TEA AND CAKE AT MIDNIGHT', 'WATCH THE TALL TOWER', 'NEVER TRUST A PIGEON', 'THE CAT HAS THE KEY', 'CLIMB THE STAIRS QUIETLY', 'A LIGHT IN THE WINDOW'];
-export function makeDancers(R, level) {
-  const text = pick(R, NOTES.filter(t => level === 'easy' ? t.length < 21 : level === 'hard' ? t.length > 20 : true)), uses = {}; for (const c of text) if (c !== ' ') uses[c] = (uses[c] ?? 0) + 1; const L = Object.keys(uses).sort(), miss = Math.min(L.length - 2, { easy: 4, medium: 6, hard: 8 }[level]);
-  for (;;) { const gone = mix(R, L).slice(0, miss), words = text.split(' '); if (words.some(w => w.length > 2 && [...w].every(c => gone.includes(c)))) continue; const extra = mix(R, [...'BCDFGHKLMNPRSTUWY'].filter(c => !uses[c])).slice(0, { easy: 1, medium: 2, hard: 2 }[level]), figs = mix(R, range(26)), fig = Object.fromEntries(L.map((c, i) => [c, figs[i]])); return { text, letters: L, gone: [...gone].sort(), tiles: [...gone, ...extra].sort(), fig }; }
+import { CODES } from './notes.js';
+const code = (R, text, gone, extra) => { const L = [...new Set(text.replaceAll(' ', ''))].sort(), figs = mix(R, range(26)); return { text, letters: L, gone, tiles: [...gone, ...extra].sort(), fig: Object.fromEntries(L.map((c, i) => [c, figs[i]])) }; };
+/** `fresh` makes a new one from scratch, which might be readable two ways; tools/notes.mjs keeps the ones that aren't. */
+export function makeDancers(R, level, fresh) {
+  if (!fresh) { const [n, gone, extra] = pick(R, CODES[level]).split('|'); return code(R, NOTES[n], [...gone], [...extra]); }
+  const text = pick(R, NOTES.filter(t => level === 'easy' ? t.length < 21 : level === 'hard' ? t.length > 17 : true)), L = [...new Set(text.replaceAll(' ', ''))], miss = Math.min(L.length - 2, { easy: 4, medium: 6, hard: 8 }[level]);
+  for (;;) { const gone = mix(R, L).slice(0, miss).sort(); if (text.split(' ').some(w => w.length > 2 && [...w].every(c => gone.includes(c)))) continue; return code(R, text, gone, mix(R, [...'BCDFGHJKLMNPQRSTUVWXYZ'].filter(c => !L.includes(c))).slice(0, { easy: 1, medium: 2, hard: 2 }[level])); }
 }
 /** v says which letter has been pencilled under each missing figure. */
 export const decoded = (r, v) => r.gone.every(c => v[c] === c);

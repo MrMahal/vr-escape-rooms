@@ -122,7 +122,7 @@ export class Theme {
   step(dt) { const net = this.game.net; for (const a of [...this.anims]) { if (a.fresh) { a.fresh = false; continue; } a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) net.at(Math.min(a.end, net.clock()), a.done); } } }
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
-    const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
+    const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
     for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.envRT?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
   }
 }
