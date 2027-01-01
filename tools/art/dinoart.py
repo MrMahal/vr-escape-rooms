@@ -131,7 +131,39 @@ def rug():
     w = 1 + .05 * np.sin(y * math.pi / 2) * np.sin(x * math.pi / 2) + np.random.default_rng(2).normal(0, .035, (N, N)); Image.fromarray((a * w[..., None]).clip(0, 255).astype('u1')).filter(ImageFilter.GaussianBlur(.7)).save(f'{G}/dino_rug.jpg', quality=93)
 
 
+def bone():
+    """Old brown bone, a picture that repeats."""
+    N = 1024; x = np.arange(N) / N * 8; g = np.zeros((N, N), 'f4')
+    for k, a in ((1, .5), (2, .3), (5, .2)): T = np.random.default_rng(k).random((8 * k, 8 * k)).astype('f4'); g += a * np.asarray(Image.fromarray(np.tile(T, (3, 3))).resize((N * 3, N * 3), Image.BICUBIC))[N:2 * N, N:2 * N]
+    a = np.array((222, 198, 156), 'f4') * (.72 + .5 * g)[..., None]; T = np.random.default_rng(9).random((64, 10)).astype('f4'); s = np.asarray(Image.fromarray(np.tile(T, (3, 3))).resize((N * 3, N * 3), Image.BICUBIC))[N:2 * N, N:2 * N]; a *= (1 - .30 * np.clip((.16 - np.abs(s - .5) * 2) * 6, 0, 1) * (g > .47))[..., None]; Image.fromarray((a + np.random.default_rng(3).normal(0, 3, (N, N, 1))).clip(0, 255).astype('u1')).save(f'{G}/dino_bone.jpg', quality=92)
+
+
+LAYERS = ((196, 150, 96), (138, 88, 62), (214, 184, 136), (110, 118, 112), (182, 104, 66), (160, 150, 118), (86, 78, 84), (224, 160, 84))
+
+
+def cliff():
+    """A wall of rock in bands, with things asleep in it. 2.9 m across and 2.7 m high."""
+    W, H = 2048, 1907; y, x = np.mgrid[0:H, 0:W].astype('f4'); wob = (fbm(x / 420, y / 900, 11, 5) - .5) * 190 + (fbm(x / 90, y / 200, 12, 4) - .5) * 34; v = y + wob; edges_ = np.cumsum([0, 210, 170, 250, 130, 260, 220, 190, 260, 400]); a = np.zeros((H, W, 3), 'f4'); g = fbm(x / 26, y / 14, 13, 5); f = fbm(x / 7, y / 5, 14, 3)
+    for i, c in enumerate(LAYERS + (LAYERS[0],)): m = v > edges_[i] if i else np.ones_like(v, bool); a = np.where(m[..., None], np.array(c, 'f4') * (.68 + .42 * g + .22 * f)[..., None], a)
+    for e in edges_[1:]: d = np.abs(v - e); a *= (1 - .45 * np.exp(-(d / 5) ** 2))[..., None]
+    a *= (1 - .25 * np.clip((fbm(x / 160, y / 16, 15, 4) - .60) * 8, 0, 1))[..., None]; im = Image.fromarray(a.clip(0, 255).astype('u1')); lay = Image.new('L', (W, H), 0); d = ImageDraw.Draw(lay); R = random.Random(12)
+    def snail(X, Y, r, t0): P = [(X + r * math.exp(-.20 * q) * math.cos(q + t0), Y + r * math.exp(-.20 * q) * math.sin(q + t0)) for q in np.linspace(0, 16, 200)]; [d.line([P[i], P[i + 1]], fill=230, width=max(2, round(r * .11 * math.exp(-.08 * i * .08)))) for i in range(199)]; [d.line([P[i], (X + (P[i][0] - X) * .60, Y + (P[i][1] - Y) * .60)], fill=170, width=3) for i in range(0, 130, 5)]
+    for X, Y, r in ((330, 470, 84), (1620, 1010, 110), (760, 1480, 70), (1250, 250, 60), (1840, 1640, 90), (210, 1240, 64)): snail(X, Y, r, R.uniform(0, 6))
+    def fish(X, Y, L, s):
+        d.line([(X, Y), (X + s * L, Y)], fill=230, width=7); [d.line([(X + s * L * t, Y), (X + s * L * (t + .05), Y + q * L * .19 * math.sin(math.pi * (t + .12)))], fill=200, width=4) for t in np.linspace(.12, .86, 15) for q in (-1, 1)]; d.polygon([(X, Y - L * .07), (X - s * L * .20, Y), (X, Y + L * .07)], fill=230); d.polygon([(X + s * L, Y), (X + s * L * 1.16, Y - L * .14), (X + s * L * 1.10, Y), (X + s * L * 1.16, Y + L * .14)], fill=210)
+    fish(1300, 700, 330, 1); fish(620, 860, 250, -1); fish(1020, 1700, 300, 1); k = Image.new('RGB', (W, H), (238, 222, 184)); s = lay.filter(ImageFilter.GaussianBlur(1.3)); dark = Image.new('RGB', (W, H), (60, 40, 28)); sh = Image.new('L', (W, H), 0); sh.paste(lay, (5, 7)); im.paste(dark, (0, 0), sh.filter(ImageFilter.GaussianBlur(5)).point(lambda q: q * .75)); im.paste(k, (0, 0), s.point(lambda q: q * .88)); im.save(f'{G}/dino_cliff.jpg', quality=92)
+
+
+def egg():
+    """Speckled shell, once round and pole to pole."""
+    W, H = 1024, 512; y, x = np.mgrid[0:H, 0:W].astype('f4'); a = np.zeros((H, W, 3), 'f4'); a[:] = (236, 224, 196); a *= (.94 + .10 * fbm(x / 90, y / 90, 3, 4))[..., None]; im = Image.fromarray(a.clip(0, 255).astype('u1')); d = ImageDraw.Draw(im); R = random.Random(8)
+    for i in range(620):
+        X, Y = R.uniform(0, W), R.uniform(0, H); r = R.choice((3, 4, 5, 7, 12)) * R.uniform(.7, 1.2); c = R.choice(((72, 138, 134), (54, 104, 110), (112, 160, 148), (166, 118, 78))); st = 1 / max(.28, math.sin(math.pi * Y / H))
+        for dx in (-W, 0, W): d.ellipse((X + dx - r * st, Y - r, X + dx + r * st, Y + r), fill=c)
+    im.filter(ImageFilter.GaussianBlur(.9)).save(f'{G}/dino_egg.jpg', quality=93)
+
+
 if __name__ == '__main__':
     import sys
-    for f in (wallpaper, island, posters, notices, board, rug):
+    for f in (wallpaper, island, posters, notices, board, rug, bone, cliff, egg):
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f(); print(f.__name__, flush=True)
