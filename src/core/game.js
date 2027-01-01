@@ -119,8 +119,9 @@ export class Game {
   }
   home() { if (!this.renderer.xr.isPresenting && this.net.opts.home) { this.closeMenu(); return this.net.opts.home(); } this.showRooms(); }
   /** The start menu, inside the headset: every room, one press away. */
-  showRooms() {
-    const rows = [], in2 = [...ROOMS]; while (in2.length) rows.push({ tall: true, buttons: in2.splice(0, 2).map(r => ({ label: r.title, sub: Game.about(r.id) || r.short, act: () => this.go(r) })) });
+  showRooms(page = 0) {
+    const PER = 12, pages = Math.ceil(ROOMS.length / PER), rows = [], in2 = ROOMS.slice(page * PER, (page + 1) * PER); while (in2.length) rows.push({ tall: true, buttons: in2.splice(0, 2).map(r => ({ label: r.title, sub: Game.about(r.id) || r.short, act: () => this.go(r) })) });
+    if (pages > 1) rows.push({ buttons: [{ label: page + 1 < pages ? 'More rooms' : 'Back to the first rooms', act: () => this.showRooms((page + 1) % pages) }] });
     this.openMenu([{ title: 'Choose a room' }, ...rows, { buttons: [...(this.theme ? [{ label: this.lobby ? 'Back' : 'Stay in this room', act: () => { if (this.lobby) this.showLobby(); else this.closeMenu(); } }] : []), ...(this.renderer.xr.isPresenting ? [{ label: 'Leave VR', act: () => this.renderer.xr.getSession().end() }] : [])] }]);
   }
   async go(r) {
