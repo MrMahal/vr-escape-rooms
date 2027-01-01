@@ -23,7 +23,7 @@ export default class Mansion extends Theme {
     // live lights only touch the things you hold or turn
     this.lights = [new THREE.HemisphereLight(0xffe2b8, 0x2a1c14, .55), new THREE.PointLight(0xffb673, 7, 9, 1.6), new THREE.PointLight(0x88a8ff, 3, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(.2, 2.3, -.9), V(2.6, 2, .2), 0x88a8ff], [V(-6, 2.3, -.4), V(-8, 2, -1), 0xffc48a], [V(-12, 3.2, .5), V(-15.4, 3.6, 0), 0x88a8ff]];
-    this.portals = [[V(-3.3, 0, -.6), V(-3.3, 0, .6), V(-3.3, 2.32, .6), V(-3.3, 2.32, -.6)], [V(-8.95, 0, .42), V(-8.95, 0, 1.58), V(-8.95, 2.08, 1.58), V(-8.95, 2.08, .42)]];
+    this.portals = [[V(-3.0, 0, -.6), V(-3.0, 0, .6), V(-3.0, 2.32, .6), V(-3.0, 2.32, -.6)], [V(-8.8, 0, .42), V(-8.8, 0, 1.58), V(-8.8, 2.08, 1.58), V(-8.8, 2.08, .42)]];
     this.game.building = 0; buildStudy(this, A, this.view[0]); if (B) { this.game.building = 1; buildWorkshop(this, B, this.view[1]); } if (C) { this.game.building = 2; buildTower(this, C, this.view[2]); } this.game.building = 0;
     this.owls = this.sections.map((s, i) => { const o = hoverable(owl()); const n = s.get('owl'); o.position.copy(n.getWorldPosition(new THREE.Vector3())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.15); o.position.y -= .046; this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.7, -.2), V(-6, 1.7, .2), V(-12.4, 2.2, .3)][i]); s.applyEnv(this.view[i]); });

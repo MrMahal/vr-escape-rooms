@@ -15,6 +15,7 @@ export function buildHall(T, S, view) {
   rippling(S, ['hallsea', 'hallseab']); shoal(T, view, { at: V(1.0, 1.9, 5.7), rx: 3.9, rz: 1.1, ry: .35, n: 16, size: .26, speed: .030, where: 0, spread: .6 });
   { const n = 30, m = 20, g0 = new THREE.PlaneGeometry(1, 1, m, n), P = g0.attributes.position; for (let j = 0, k = 0; j <= n; j++) for (let i = 0; i <= m; i++, k++) { const a = Math.PI * (.06 + .88 * j / n); P.setXYZ(k, 3.4 - 6.8 * i / m, 2.72 + 1.325 * Math.sin(a), 2.975 * Math.cos(a)); } g0.index.array.reverse(); view.add(ripples(g0, (x, y, z) => .16 * Math.exp(-((x + .4) ** 2 + z * z) / 5.5), { size: 1.25 })); } // light from the pool, dancing on the ceiling
   { const w = S.nodes.moonwater; T.onTick((dt, t) => w?.traverse(o => { if (o.material?.map) o.material.map.offset.set(.018 * Math.sin(t * .31), .018 * Math.cos(t * .23)); })); }
+  for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.66, 1.7), new THREE.MeshBasicMaterial({ color: 0x08090b })); q.rotation.x = -Math.PI / 2; q.position.set(-3.85, -.012, s * 1.84); view.add(q); }      // a floor inside the slots that the doors slide into, or the sea shows through the bottom of the wall
   view.add(motes(70, new THREE.Box3(V(-3.2, .2, -2.7), V(3.2, 3.0, 2.7)), { size: 4, color: 0xa8fff0, opacity: .30, speed: .03 }));
 
   // ---- 1. hungry fish and pearls

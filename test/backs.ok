@@ -6,3 +6,5 @@ santa_post sangold
 santa_shop sangold
 sleuth_study sluchar    # the coals, behind the flames
 sleuth_study sluvelvet  # the outside edge of a curtain fold, lit from the front
+mansion_study curtain  # the window side of the curtains, only seen with your head behind them
+mansion_tower brass  # the inside of the bells

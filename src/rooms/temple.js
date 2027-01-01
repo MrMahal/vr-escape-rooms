@@ -18,7 +18,7 @@ export default class Temple extends Theme {
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95))));
     this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(.2, 5, 0); B?.key.value.set(-7.8, 4.6, 0); C?.key.value.set(-15.3, 4.4, 0);
     this.lights = [new THREE.HemisphereLight(0xfff0d0, 0x3a2c1a, 1.0), new THREE.PointLight(0xffd9a0, 14, 12, 1.5), new THREE.PointLight(0xffa860, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
-    this.lightAt = [[V(.2, 3.9, 0), V(-1.5, 2.2, 1.0)], [V(-7.6, 3.9, .1), V(-7.8, 1.3, .9)], [V(-15.3, 3.7, 0), V(-17, 2.4, 0)]]; this.portals = [door(-3.5, .62, 2.25), door(-11.2, .62, 2.25)];
+    this.lightAt = [[V(.2, 3.9, 0), V(-1.5, 2.2, 1.0)], [V(-7.6, 3.9, .1), V(-7.8, 1.3, .9)], [V(-15.3, 3.7, 0), V(-17, 2.4, 0)]]; this.portals = [door(-4.20, .62, 2.25), door(-11.90, .62, 2.25)];
     [buildCourt, buildSun, buildSanctum].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
     this.owls = this.sections.map((s, i) => { const o = hoverable(macaw()); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.2); o.position.y -= .012; this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); return o; }); this.game.building = 0;
     this.sections.forEach((s, i) => { s.probe([V(.2, 1.8, 0), V(-7.8, 2.2, .3), V(-15.3, 2.0, .1)][i]); s.applyEnv(this.view[i]); }); this.game.interact.things.forEach(t => { const s = this.sections[t.section] ?? A; if (t.kind === 'item') s.applyEnv(t.o); });
@@ -30,6 +30,8 @@ export default class Temple extends Theme {
   spawn() { return this.maps[this.gates[1] && this.solved.size ? 2 : this.gates[0] ? 1 : 0].spawn; }
   enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
   openGate(i) { this.gates[i] = true; this.enter(this.current); }
+  /** Out on the ledge it's sunset all the way over; the blue up there is only for the hole in the roof inside. */
+  peek(e, i) { super.peek(e, i); const s = this.sections[2]?.nodes.sky; if (s) s.visible = e.x > -18.9; }
   sectionAt(x) { return x > -3.85 ? 0 : x > -11.55 ? 1 : 2; }
   start(resumed) {
     audio.setReverb(.30); audio.music({ scale: [0, 2, 3, 7, 9], root: 55, beat: 1.4 }); this.loop('birds', V(.2, 5, 0), .55); this.loop('wind', V(3.6, 1.8, -.1), .35); this.beds?.forEach(f => f());

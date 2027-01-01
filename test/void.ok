@@ -1,0 +1,12 @@
+atlantis_reef 120  # pinpricks between the strips of water overhead: the empty world is painted the same blue, so they can't be seen
+atlantis_dome 170  # the same
+atlantis_hall 12  # the same, in the bow window
+santa_post 1200  # only from inside the door frame, where your head can't go
+west_vault 100  # a dark crack between the rock and the barn boards, seen with your cheek on the wall
+giant_sill 40  # a hairline behind the edge of the recipe board, seen with your cheek on the wall
+sleuth_study 45  # a corner of the night over the bay window: the empty world is the same dark blue
+sleuth_loft 12  # pink lantern glass, not a hole
+sleuth_roof 12  # the same
+candy_shop 8  # pink sky, not a hole
+pharaoh_king 8  # the same
+west_office 10  # from inside the door frame, where your head can't go

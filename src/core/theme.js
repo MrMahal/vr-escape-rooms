@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { carryOn } from './sky.js';
 import * as audio from './audio.js';
 import { baked, bakedFlat, dynamic, candles, flameMesh, shared } from './materials.js';
 
@@ -24,7 +25,7 @@ export class Section {
     { // a picture of the sky that's used once across, edge to edge, mustn't borrow a sliver of colour from its far side, or there's a hairline where two pieces meet
       const sky = new Map(); for (const o of all) { const m = o.isMesh && o.material.map, u = o.geometry?.attributes.uv; if (!m || !u) continue; let ok = !!this.extras(o).unlit; if (ok) for (let i = 0; i < u.count && ok; i++) { const x = u.getX(i) * m.repeat.x + m.offset.x, y = u.getY(i) * m.repeat.y + m.offset.y; ok = x > -.004 && x < 1.004 && y > -.004 && y < 1.004; } sky.set(m, ok && sky.get(m) !== false); }
       for (const [m, ok] of sky) if (ok) { m.wrapS = m.wrapT = THREE.ClampToEdgeWrapping; m.needsUpdate = true; } }
-    this.fuse(all);
+    carryOn(this); this.fuse(all);
     this.group.updateMatrixWorld(true); const fl = Object.entries(this.nodes).filter(([n]) => n.startsWith('flame_')).map(([, o], i) => ({ at: o.getWorldPosition(new THREE.Vector3()), size: this.extras(o).size ?? .05, seed: i * .37 })); fl.push(...this.wicks(all, fl.length)); if (fl.length) this.group.add(candles(fl));
     this.game.scene.add(this.group); return this;
   }
@@ -82,8 +83,8 @@ export class Theme {
     FR.forEach((p, j) => { if (j > 3) return p.setFromNormalAndCoplanarPoint(cam.getWorldDirection(MC), e); const a = j >> 1, s = j & 1 ? -1 : 1; p.setComponents(m[3] + s * m[a], m[7] + s * m[4 + a], m[11] + s * m[8 + a], m[15] + s * m[12 + a]).normalize(); });
     const off = P => P.length && FR.some((p, j) => P.every(q => p.distanceToPoint(q) < (j > 3 ? -.04 : -.22) * e.distanceTo(q)));      // a doorway behind you, or 13 degrees or more outside the picture
     this.sections.forEach((s, k) => {
-      if (!s.group.visible) return; if (this.trim) { const G = this.portals[k < i ? i - 1 : Math.min(i, this.portals.length - 1)]; s.beyond(k === i ? 0 : G[0].x, Math.sign(i - k), this.view[k], e, this.trim === 'tight' && G); } if (k === i) return s.through(e, null, this.view[k]); const G = this.portals[k < i ? i - 1 : i]; const far = this.portals[k < i ? k : k - 1], aside = s.aside = !this.wide && off(G) ? Math.sign(i - k) : 0; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k], aside);
-      const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see && !aside) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
+      if (!s.group.visible) return; if (this.trim) { const G = this.portals[k < i ? i - 1 : Math.min(i, this.portals.length - 1)]; s.beyond(k === i ? 0 : G[0].x, Math.sign(i - k), this.view[k], e, this.trim === 'tight' && G); } if (k === i) return s.through(e, null, this.view[k]); const G = this.portals[k < i ? i - 1 : i]; const past = (e.x - G[0].x) * Math.sign(k - i) < .15; /* stood in the doorway, or beyond it */ if (past && Math.abs(k - i) === 1) { s.aside = 0; return s.through(e, null, this.view[k]); } const far = this.portals[k < i ? k : k - 1], aside = s.aside = !this.wide && !past && off(G) ? Math.sign(i - k) : 0; if (Math.abs(k - i) === 1) return s.through(e, far, this.view[k], aside);
+      const near = this.portals[k < i ? i - 1 : i], c = near.reduce((a, q) => a.addScaledVector(q, .25), new THREE.Vector3()); let see = true; if (!past) near.forEach((q, j) => { const p = NP.setFromCoplanarPoints(e, q, near[(j + 1) % 4]); if (p.distanceToPoint(c) < 0) p.negate(); if (far.every(f => p.distanceToPoint(f) < -.02)) see = false; }); if (see && !aside) s.through(e, far, this.view[k]); else { s.cut = true; for (const m of s.parts(this.view[k])) m.layers.mask = 0; }
     }); this.tidy(e, i);
   }
   /** Things you can pick up aren't part of a room, so hide the ones that are in another room and either not in line with its doorway or too small to matter. */
@@ -91,7 +92,7 @@ export class Theme {
     const n = (this._tick = (this._tick ?? 0) + 1); const L = this._loose ??= new Map(); if (n % 30 === 1 || !L.size) { const now = new Set(); for (const t of this.game.interact.things) if (t.kind === 'item') { now.add(t.o); if (!L.has(t.o)) L.set(t.o, { r: 0, on: true, t }); } for (const o of L.keys()) if (!now.has(o)) L.delete(o); }
     for (const [o, q] of L) { if (!o.visible) continue; if (!q.r || (n + q.at) % 240 === 0) { q.at ??= L.size * 7 % 240; BX.setFromObject(o); q.r = BX.isEmpty() ? .05 : Math.min(9, BX.min.distanceTo(BX.max)); BX.getCenter(q.c ??= new THREE.Vector3()); o.worldToLocal(q.c); }
       const c = PC.copy(q.c).applyMatrix4(o.matrixWorld), k = this.sectionAt(c.x), d = c.distanceTo(e); let on = true;
-      if (q.r < 3 && k !== i && !q.t.by) { if (q.r < .020 * d) on = false; else { const g = this.portals[k < i ? k : k - 1]; if (g) { const m = MC.set(0, 0, 0); g.forEach(v => m.addScaledVector(v, .25)); if (e.distanceTo(m) > .7) g.forEach((v, j) => { const p = NP.setFromCoplanarPoints(e, v, g[(j + 1) % 4]); if (p.distanceToPoint(m) < 0) p.negate(); if (p.distanceToPoint(c) < -q.r / 2 - .05) on = false; }); } } }
+      if (q.r < 3 && k !== i && !q.t.by) { if (q.r < .020 * d) on = false; else { const g = this.portals[k < i ? k : k - 1]; if (g) { const m = MC.set(0, 0, 0); g.forEach(v => m.addScaledVector(v, .25)); if (e.distanceTo(m) > .7 && (e.x - g[0].x) * Math.sign(k - i) > .15) g.forEach((v, j) => { const p = NP.setFromCoplanarPoints(e, v, g[(j + 1) % 4]); if (p.distanceToPoint(m) < 0) p.negate(); if (p.distanceToPoint(c) < -q.r / 2 - .05) on = false; }); } } }
       if (on !== q.on) { q.on = on; o.traverse(m => { m.layers.mask = on ? 1 : 0; }); }
     }
   }

@@ -19,7 +19,7 @@ export default class Station extends Theme {
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
     this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(0, 2.6, 0); B?.key.value.set(-7.7, 2.5, 0); C?.key.value.set(-15.3, 2.8, 0);
     this.lights = [new THREE.HemisphereLight(0xeaf2ff, 0x343c48, 1.1), new THREE.PointLight(0xfff0dc, 11, 12, 1.5), new THREE.PointLight(0xffa868, 3.5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
-    this.lightAt = [[V(.3, 2.6, .2), V(-2.0, 1.9, .8)], [V(-7.4, 2.5, 0), V(-9.2, 1.9, -.6)], [V(-15.2, 2.8, 0), V(-16.6, 1.9, .3)]]; this.portals = [door(-3.52, .60, 2.10), door(-11.22, .60, 2.10)];
+    this.lightAt = [[V(.3, 2.6, .2), V(-2.0, 1.9, .8)], [V(-7.4, 2.5, 0), V(-9.2, 1.9, -.6)], [V(-15.2, 2.8, 0), V(-16.6, 1.9, .3)]]; this.portals = [door(-4.20, .60, 2.10), door(-11.90, .60, 2.10)];
     // the launch checklist asks about these two, so they're settled before any room is built
     const R = this.rand; this.facts = { rodCode: makeRods(R, this.level), chart: makeChart(R, this.level) }; this.facts.stars = R.shuffle([...STARS, 'CAPELLA', 'PERSEUS', 'ALCOR']);
     [buildHub, buildLab, buildBridge].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
@@ -32,7 +32,7 @@ export default class Station extends Theme {
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }
   get maps() { return this._maps ??= []; }
   spawn() { return this.maps[this.gates[1] && this.solved.size ? 2 : this.gates[0] ? 1 : 0].spawn; }
-  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); const v = this.sections[2]?.get('vista'); if (v) v.visible = i > 0; this.sections[0].get('vista').visible = i < 2; this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
+  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); const v = this.sections[2]?.get('vista'); if (v) v.visible = i > 0 || vis[2]; this.sections[0].get('vista').visible = i < 2; this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
   openGate(i) { this.gates[i] = true; this.enter(this.current); }
   sectionAt(x) { return x > -3.85 ? 0 : x > -11.55 ? 1 : 2; }
   start(resumed) {

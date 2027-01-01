@@ -18,7 +18,7 @@ export default class Palace extends Theme {
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95))));
     this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(.2, 2.8, 0); B?.key.value.set(-7.7, 2.7, 0); C?.key.value.set(-15.3, 2.7, 0);
     this.lights = [new THREE.HemisphereLight(0xffe8d0, 0x3a2838, 1.0), new THREE.PointLight(0xffcc98, 12, 12, 1.5), new THREE.PointLight(0xffa868, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
-    this.lightAt = [[V(.3, 2.8, .4), V(-1.9, 1.9, 1.2)], [V(-7.0, 2.5, .2), V(-9.2, 2.1, -.4)], [V(-15.0, 2.7, .2), V(-16.4, 1.9, .3)]]; this.portals = [door(-3.55, .58, 2.32), door(-11.35, .58, 2.32)];
+    this.lightAt = [[V(.3, 2.8, .4), V(-1.9, 1.9, 1.2)], [V(-7.0, 2.5, .2), V(-9.2, 2.1, -.4)], [V(-15.0, 2.7, .2), V(-16.4, 1.9, .3)]]; this.portals = [door(-4.20, .58, 2.32), door(-11.90, .58, 2.32)];
     // what the throne will ask about, decided once so every room agrees
     const R = this.rand, K = ['ruby', 'emerald', 'sapphire', 'pearl', 'topaz', 'amethyst']; this.facts = { heart: R.pick(K), cloth: R.pick(K), perfume: R.pick(['ruby', 'emerald', 'topaz', 'amethyst']) };
     [buildCourt, buildTreasury, buildPavilion].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });

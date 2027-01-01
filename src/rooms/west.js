@@ -18,7 +18,7 @@ export default class West extends Theme {
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95)))); this.texts = [];
     this.trim = true; this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(2.2, 2.3, -4.4); B?.key.value.set(-7.6, 2.6, -3.8); C?.key.value.set(-20.5, 2.4, .6);
     this.lights = [new THREE.HemisphereLight(0xffe4c0, 0x5a3a26, 1.25), new THREE.PointLight(0xffcf90, 9, 11, 1.5), new THREE.PointLight(0xffa860, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
-    this.lightAt = [[V(0, 2.5, 0), V(1.2, 1.9, -2.2)], [V(-7.7, 2.5, 0), V(-7.6, 2.0, -2.2)], [V(-14.8, 2.5, 0), V(-18.0, 2.0, .4)]]; this.portals = [door(-3.80, .50, 2.20), door(-11.55, 1.02, 2.20)];
+    this.lightAt = [[V(0, 2.5, 0), V(1.2, 1.9, -2.2)], [V(-7.7, 2.5, 0), V(-7.6, 2.0, -2.2)], [V(-14.8, 2.5, 0), V(-18.0, 2.0, .4)]]; this.portals = [door(-4.20, .50, 2.20), door(-11.90, 1.02, 2.20)];
     [buildBank, buildOffice, buildVault].forEach((f, i) => { if (this.sections[i]) { this.game.building = i; f(this, this.sections[i], this.view[i]); } });
     this.owls = this.sections.map((s, i) => { const o = hoverable(armadillo(), true); const n = s.get('guide'); o.position.copy(n.getWorldPosition(V())); o.quaternion.copy(n.getWorldQuaternion(new THREE.Quaternion())); o.scale.setScalar(1.15); this.view[i].add(o); this.game.building = i; new Thing(this.game, o, { onPress: () => this.game.hint(), pad: .03, mine: true }); o.userData.y0 = o.position.y; return o; }); this.game.building = 0;
     if (B) B.glow.value = 1.35;
