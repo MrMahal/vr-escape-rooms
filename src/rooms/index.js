@@ -16,4 +16,5 @@ export const ROOMS = [
   { id: 'viking', short: 'A frozen ship, and a puffin', title: 'The Viking Ice Hall', sub: 'A longship stuck in the ice, and a puffin in a helmet much too big for him.', load: () => import('./viking.js') },
   { id: 'atlantis', short: 'A sleeping city, and a crab', title: 'The Lost City of Atlantis', sub: 'A city under glass, and a hermit crab who lives in a helmet.', load: () => import('./atlantis.js') },
   { id: 'santa', short: 'Toys, snow and a robin', title: "Santa's Workshop", sub: "It's Christmas Eve, everyone's asleep, and a robin has lost the list.", load: () => import('./santa.js') },
+  { id: 'candy', short: 'Chocolate, and a stripy bee', title: 'The Sweet Factory', sub: 'The chocolate stopped thirty years ago, and a stripy bee wants it back.', load: () => import('./candy.js') },
 ];

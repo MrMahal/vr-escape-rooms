@@ -13,12 +13,12 @@ for x in (-2.55, 2.55):
 for x in (X0 + .08, X1 - .08):
     for y in (-W + .08, W - .08): post(x, y, H - .01, M, .15)
 # the swimmer
-swimmer(M, [(3.02, .55, 3.05), (2.50, .42, 3.08), (1.90, .10, 3.16), (1.15, -.16, 3.26), (.35, -.10, 3.30), (-.40, .14, 3.24), (-1.05, .30, 3.16), (-1.60, .26, 3.16), (-2.10, .04, 3.20), (-2.52, -.18, 3.12), (-2.80, -.30, 2.96)], (.10, .36, .55, .80), H - .24)
+swimmer(M, [(3.02, .55, 3.05), (2.50, .42, 3.08), (1.90, .10, 3.16), (1.15, -.16, 3.26), (.35, -.10, 3.30), (-.40, .14, 3.24), (-1.05, .30, 3.16), (-1.42, .08, 3.18), (-1.66, -.42, 3.22), (-1.74, -.96, 3.16), (-1.78, -1.40, 2.98)], (.10, .36, .55, .80), H - .24)
 # west: the ribs, the sign, and a case either side
 through(X0, X12, HF, TOP, M, 1, 'floor'); doorcase(X0, HF, TOP, M, 1); [ribdoor(-3.62, s, HF, TOP, M) for s in (-1, 1)]
 box('sg', (.045, 2.56, .47), (X0 + .0225, 0, 3.02), M['brass'], bevel=.010, grain=False); plane('sp', 2.50, .469 * .9, (X0 + .0465, 0, 3.02), M['sign'], rot=(0, 0, 90)); cabinet(X0 + .001, 1.20, 2.62, M, 1, 2.14, .34, 2); empty('steps', (X0 + .030, -1.92, 1.58), (0, 0, 90)); empty('guide', (-2.72, -1.96, 0), (0, 0, 52))
 # north: a slice of cliff with the layers board on it, and the board for names
-box('cf', (2.96, .07, 2.74), (-1.52, W - .0355, 1.66), M['wood'], bevel=.014); plane('cl', 2.80, 2.58, (-1.52, W - .0725, 1.66), M['cliff'], rot=(0, 0, 0)); box('cs', (3.02, .22, .10), (-1.52, W - .11, .30), M['wood'], bevel=.016); empty('strata', (-1.52, W - .100, 1.56)); empty('names', (1.72, W - .030, 1.62))
+box('cf', (2.96, .07, 2.74), (-1.52, W - .0355, 1.66), M['wood'], bevel=.014); plane('cl', 2.80, 2.58, (-1.52, W - .0725, 1.66), M['cliff'], rot=(0, 0, 0)); box('cs', (3.02, .22, .10), (-1.52, W - .11, .30), M['wood'], bevel=.016); empty('strata', (-1.52, W - .100, 1.56)); empty('names', (1.72, W - .030, 1.84))
 for i, (x, r, k, a) in enumerate(((-2.78, .145, 'bone', 20), (-.30, .175, 'red', 200), (-.68, .11, 'bone', 80))): ammonite(x, W - .135, .352 + r * 1.0, r, M, (84, 0, a * .05), k)
 # south: a tray of mud under the windows, with a clock and a barometer between them
 TX, TY, TH = 0, -1.60, .80; box('tt', (1.62, 1.16, .07), (TX, TY, TH - .035), M['wood'], bevel=.012); box('ta', (1.50, 1.04, .14), (TX, TY, TH - .14), M['wood'], bevel=.010)
