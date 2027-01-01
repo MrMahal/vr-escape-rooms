@@ -209,7 +209,18 @@ def stalls():
     speckle(im, .16, 4).save(f'{G}/santa_stalls.jpg', quality=94)
 
 
-PARTS = dict(front=('santa_front.jpg', front), papers=('santa_paper2.jpg', papers), rug=('santa_rug.jpg', rug), wraps=('santa_wrap3.jpg', wraps), branch=('santa_fir.png', branch), prints=('santa_print2.jpg', prints), scroll=('santa_list.jpg', scroll), blocks=('santa_blocks.jpg', blocks), stalls=('santa_stalls.jpg', stalls))
+def straw():
+    """Packed straw, thousands of stalks lying mostly one way. Tiles."""
+    n = 1024; im = Image.new('RGB', (n, n), (120, 84, 34)); d = ImageDraw.Draw(im); R = random.Random(8)
+    for k in range(9000):
+        t = k / 9000; x, y, a, l = R.uniform(0, n), R.uniform(0, n), R.gauss(0, .30), R.uniform(50, 190); v = R.uniform(.55, .8) + .45 * t * R.uniform(.5, 1); c = tuple(int(min(255, q * v)) for q in R.choice(((226, 178, 88), (238, 198, 112), (205, 152, 66), (244, 214, 140)))); dx, dy = l * math.cos(a), l * math.sin(a); w = R.choice((3, 4, 5))
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                if -200 < x + ox < n + 200 and -200 < y + oy < n + 200: d.line([(x + ox, y + oy + 2), (x + ox + dx, y + oy + dy + 2)], fill=tuple(q // 2 for q in c), width=w); d.line([(x + ox, y + oy), (x + ox + dx, y + oy + dy)], fill=c, width=w)
+    im.save(f'{G}/santa_straw.jpg', quality=93)
+
+
+PARTS = dict(straw=('santa_straw.jpg', straw), front=('santa_front.jpg', front), papers=('santa_paper2.jpg', papers), rug=('santa_rug.jpg', rug), wraps=('santa_wrap3.jpg', wraps), branch=('santa_fir.png', branch), prints=('santa_print2.jpg', prints), scroll=('santa_list.jpg', scroll), blocks=('santa_blocks.jpg', blocks), stalls=('santa_stalls.jpg', stalls))
 
 
 def make(force=()):

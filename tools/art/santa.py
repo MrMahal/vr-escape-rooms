@@ -1,7 +1,7 @@
 """Set pieces for Santa's Workshop: a doll's house as big as a wall, a fire with stockings, fir garlands and a Christmas tree, toys, sleeping elves, pigeonholes, a barn and a sleigh."""
 from viking import *; from viking import _finish
 import santart; santart.make(); from PIL import Image as _I
-from west import sash, chair
+from west import sash, chair, papered
 W3 = 3.0; SKY = (88, 362, -34, 56); GROUND = -.14; DOOR, DTOP = .86, 2.40      # half the width of the doll's house doors, and how tall they are
 
 
@@ -50,10 +50,10 @@ def woods(spots, seed=3):
 
 
 def mats():
-    M = dict(wood=tex('fine_grained_wood', 1.3, tint=(.36, .190, .098), key='sanwood', nor=.45), pale=tex('fine_grained_wood', 1.2, tint=(.66, .44, .24), key='sanpale', nor=.4), floor=tex('old_wooden_floor_02', 2.3, tint=(.52, .315, .175), key='sanfloor', nor=.5), plank=tex('weathered_planks', 1.8, tint=(.52, .345, .205), key='sanplank', nor=.7), barn=tex('weathered_planks', 1.9, tint=(.45, .205, .120), key='sanbarn', nor=.8), roof=tex('weathered_planks', 2.0, tint=(.40, .255, .150), key='sanroof', nor=.7), brick=tex('brick_wall_04', 1.3, tint=(.50, .255, .185), key='sanbrick', nor=.9), stone=tex('stone_wall_04', 1.5, tint=(.54, .50, .46), key='sanstone', nor=.9), sack=tex('hessian_230', .5, tint=(.66, .52, .33), key='sansack'), velvet=tex('velour_velvet', .8, tint=(.045, .20, .115), key='sanvelvet'), straw=tex('hessian_230', .35, tint=(.82, .62, .26), key='sanstraw', nor=1.0),
+    M = dict(wood=tex('fine_grained_wood', 1.3, tint=(.36, .190, .098), key='sanwood', nor=.45), pale=tex('fine_grained_wood', 1.2, tint=(.66, .44, .24), key='sanpale', nor=.4), floor=tex('old_wooden_floor_02', 2.3, tint=(.52, .315, .175), key='sanfloor', nor=.5), plank=tex('weathered_planks', 1.8, tint=(.52, .345, .205), key='sanplank', nor=.7), barn=tex('weathered_planks', 1.9, tint=(.50, .330, .205), key='sanbarn', nor=.8), redbarn=tex('weathered_planks', 1.9, tint=(.50, .085, .060), key='sanredbarn', nor=.8), roof=tex('weathered_planks', 2.0, tint=(.40, .255, .150), key='sanroof', nor=.7), brick=tex('brick_wall_04', 1.3, tint=(.50, .255, .185), key='sanbrick', nor=.9), stone=tex('stone_wall_04', 1.5, tint=(.54, .50, .46), key='sanstone', nor=.9), sack=tex('hessian_230', .5, tint=(.66, .52, .33), key='sansack'), velvet=tex('velour_velvet', .8, tint=(.045, .20, .115), key='sanvelvet'), 
         gold=flat('sangold', (.93, .64, .24), .26, 1.0), iron=flat('saniron', (.085, .082, .082), .45, .85), steel=flat('sansteel', (.60, .60, .62), .28, 1.0), red=flat('sanred', (.47, .025, .030), .32), deep=flat('sandeep', (.20, .012, .018), .5), green=flat('sangreen', (.030, .150, .072), .45), blue=flat('sanblue', (.040, .110, .290), .42), cream=flat('sancream', (.86, .76, .56), .55), white=flat('sanwhite', (.88, .88, .86), .6), fluff=flat('sanfluff', (.93, .92, .90), 1.0), black=flat('sanblack', (.022, .018, .018), .4), skin=flat('sanskin', (.80, .50, .35), .6), rosy=flat('sanrosy', (.76, .30, .23), .65), hair=flat('sanhair', (.34, .15, .060), .85), bear=flat('sanbear', (.48, .26, .105), .95), muzzle=flat('sanmuzzle', (.78, .58, .35), .95), cocoa=flat('sancocoa', (.16, .060, .028), .25), leather=flat('sanleather', (.26, .105, .045), .5), rope=flat('sanrope', (.58, .42, .22), .95), cloth=flat('sancloth', (.84, .76, .60), .95), wax=flat('sanwax', (.90, .82, .64), .5), ash=flat('sanash', (.075, .066, .060), .98), char=flat('sanchar', (.040, .032, .028), .9), ice=flat('sanice', (.66, .80, .92), .15),
         slate=flat('sanslate', (.085, .155, .235), .5), pink=flat('sanpink', (.80, .435, .375), .6), ember=flat('sanember', (1, .30, .06), .8, 0, (1, .22, .03), 7.0), glow=flat('sanglow', (1, .82, .52), .5, 0, (1, .66, .30), 5.0), milk=flat('sanmilk', (1, .90, .74), .4, 0, (1, .74, .42), 2.6), lampr=flat('sanlampr', (1, .20, .14), .4, 0, (1, .10, .06), 3.2), lampg=flat('sanlampg', (.30, 1, .40), .4, 0, (.10, .9, .22), 2.2), lampb=flat('sanlampb', (.40, .68, 1), .4, 0, (.14, .42, 1), 3.0), lampy=flat('sanlampy', (1, .84, .46), .4, 0, (1, .68, .24), 4.2))
-    for k, n, t in (('front', 'front.jpg', 0), ('paper', 'paper.jpg', .62), ('paper2', 'paper2.jpg', .74), ('rug', 'rug.jpg', 0), ('wrap0', 'wrap0.jpg', .30), ('wrap1', 'wrap1.jpg', .30), ('wrap2', 'wrap2.jpg', .34), ('wrap3', 'wrap3.jpg', .30), ('print0', 'print0.jpg', 0), ('print1', 'print1.jpg', 0), ('print2', 'print2.jpg', 0), ('list', 'list.jpg', 0), ('blocks', 'blocks.jpg', 0), ('stalls', 'stalls.jpg', 0)): M[k] = picture('san' + k, f'{G}/santa_{n}', .85); M[k]['tile'] = t
+    for k, n, t in (('front', 'front.jpg', 0), ('paper', 'paper.jpg', .62), ('paper2', 'paper2.jpg', .74), ('rug', 'rug.jpg', 0), ('wrap0', 'wrap0.jpg', .30), ('wrap1', 'wrap1.jpg', .30), ('wrap2', 'wrap2.jpg', .34), ('wrap3', 'wrap3.jpg', .30), ('print0', 'print0.jpg', 0), ('print1', 'print1.jpg', 0), ('print2', 'print2.jpg', 0), ('list', 'list.jpg', 0), ('blocks', 'blocks.jpg', 0), ('stalls', 'stalls.jpg', 0), ('straw', 'straw.jpg', .42)): M[k] = picture('san' + k, f'{G}/santa_{n}', .85); M[k]['tile'] = t
     M['fir'] = leafy('sanfir', f'{G}/santa_fir.png'); M['stave'] = M['barn']; M['brass'] = M['gold']; M['spar'] = M['pale']; M['oak'] = M['pale']; M['rock'] = M['stone']; M['bread'] = M['muzzle']; return M
 
 
@@ -212,7 +212,7 @@ def rocker(x, y, rot, M, s=1.0):
     O += [box('rc', (.05, .34, .026), (a, 0, .170 + .013), M['gold'], bevel=.005, grain=False) for a in (-.36, .36)]; O += [taper('rd', [(-.10, 0, .700), (.0, 0, .682), (.13, 0, .712)], [(.095, .030), (.100, .030), (.085, .040)], r, seg=16), taper('rg', [(-.02, 0, .59), (.02, 0, .59)], [(.128, .145), (.128, .145)], M['gold'], seg=24, n=2, ends=False)]
     for i in range(9): t = i / 8; p = Vector((.405, 0, 1.01)).lerp(Vector((.20, 0, .75)), t); O.append(taper('rm', [tuple(p), tuple(p + Vector((-.055, .030 * (-1) ** i, -.01))), tuple(p + Vector((-.075, .060 * (-1) ** i, -.085)))], [.020, .024, .004], M['black'], seg=8, n=4))
     for i in range(6): O.append(taper('rt', [(-.335, .01 * (i - 2.5), .655), (-.45, .016 * (i - 2.5), .62 - .01 * i), (-.50, .020 * (i - 2.5), .42 + .02 * i)], [.020, .026, .004], M['black'], seg=8, n=5))
-    O.append(tube('rw', [(.525, q_, .862) for q_ in ()] or [(.548, -.03, .868), (.556, 0, .880), (.548, .03, .868)], .007, r, seg=1)); return place('rocker', O, x, y, 0, rot, s)
+    O.append(tube('rw', [(.548, -.03, .868), (.556, 0, .880), (.548, .03, .868)], .007, r, seg=1)); return place('rocker', O, x, y, 0, rot, s)
 
 
 def elf(x, y, z, rot, M, lean=18, coat='green', legs=('red', 'white'), nod=(24, 14), mug=True, s=1.0, name='elf'):
@@ -276,7 +276,7 @@ def dollhouse(x0, M, H):
         for z in (.28, 1.20, 2.12): O.append(cyl('lh', .0058, .075, (f - .0055, hy - (.004 if hy > c else -.004) * 1, z), M['gold'], 'move', seg=10))
         o = join(n_, O, 'move', (f, hy, 0)); o['ghost'] = 1
     # cornice, a steep slate roof in scallops, three dormers and two chimneys
-    box('hc', (.145, FW + .10, .075), (x0 + .0725, 0, FH + .0375), M['white'], bevel=.014, grain=False); box('hc', (.110, FW + .05, .030), (x0 + .055, 0, FH - .016), M['white'], bevel=.008, grain=False) if False else None; z0, z1 = FH + .070, H - .10; xa, xb = x0 + .190, x0 + .050; rows = 7; v, f_, k_ = [], [], []
+    box('hc', (.145, FW + .10, .075), (x0 + .0725, 0, FH + .0375), M['white'], bevel=.014, grain=False); z0, z1 = FH + .070, H - .10; xa, xb = x0 + .190, x0 + .050; rows = 7; v, f_, k_ = [], [], []
     for j in range(rows):
         t0, t1 = j / rows, (j + 1.35) / rows; n = 26 + (j % 2); w = (FW + .12) / 26; za, zb = z0 + (z1 - z0) * t0, min(z1 + .04, z0 + (z1 - z0) * t1); px, qx = xa + (xb - xa) * t0 + .016, xa + (xb - xa) * (zb - z0) / (z1 - z0)
         for i in range(n):
@@ -298,8 +298,8 @@ def dollhouse(x0, M, H):
 
 def fireside(x, M, H, hw=.53, w=1.02, d=.46, top_=.86):
     """A brick chimney breast with an arched fire, a long wooden mantelpiece and five stockings. It faces west."""
-    f = x - d; n = 16; A = [(hw * math.cos(t), top_ - .20 + .20 * math.sin(t)) for t in np.linspace(0, math.pi, n)]; hole = [(hw, .05)] + A + [(-hw, .05)]; extrude('fb', [(w, 0), (w, H), (-w, H), (-w, 0)], .10, (f + .05, 0, 0), M['brick'], rot=(90, 0, 90), holes=[hole]); [box('fs', (d - .10, .10, H), (x - (d - .10) / 2, q * (w - .05), H / 2), M['brick'], bevel=0, grain=False) for q in (-1, 1)]
-    m = len(hole); v = [(xx, a, b) for xx in (f + .002, x - .02) for a, b in hole]; mesh('fi', v, [(i, i + m, i + m + 1, i + 1) for i in range(m - 1)], M['char'], smooth=40); mesh('fj', [(x - .02, a, b) for a, b in hole], [tuple(range(m))[::-1]], M['char']); slab(f + .002, x - .02, -hw, hw, .05, M['char']); box('fh', (.40, 2 * w + .10, .050), (f - .20 + .02, 0, .025), M['stone'], bevel=.008, grain=False)
+    f = x - d; n = 16; A = [(hw * math.cos(t), top_ - .20 + .20 * math.sin(t)) for t in np.linspace(0, math.pi, n)]; hole = [(hw, .04)] + A + [(-hw, .04)]; extrude('fb', [(w, 0), (w, H), (-w, H), (-w, 0)], .10, (f + .05, 0, 0), M['brick'], rot=(90, 0, 90), holes=[hole]); [box('fs', (d - .10, .10, H), (x - (d - .10) / 2, q * (w - .05), H / 2), M['brick'], bevel=0, grain=False) for q in (-1, 1)]
+    m = len(hole); v = [(xx, a, b) for xx in (f + .0995, x - .02) for a, b in hole]; mesh('fi', v, [(i, i + m, i + m + 1, i + 1) for i in range(m - 1)], M['char'], smooth=40); mesh('fj', [(x - .02, a, b) for a, b in hole], [tuple(range(m))[::-1]], M['char']); slab(f + .0195, x - .02, -hw, hw, .05, M['char']); box('fh', (.40, 2 * w + .10, .050), (f - .20 + .02, 0, .025), M['stone'], bevel=.008, grain=False)
     for i in range(n - 1): a0, a1 = A[i], A[i + 1]; c = ((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2); an = math.degrees(math.atan2((c[1] - top_ + .20) / .20 * hw, c[0])); nrm = Vector((c[0] / hw ** 2, (c[1] - top_ + .20) / .04)).normalized(); box('fv', (.030, math.hypot(a0[0] - a1[0], a0[1] - a1[1]) * .97, .125), (f - .006, c[0] + nrm.x * .064, c[1] + nrm.y * .064), M['stone'], bevel=.006, rot=(math.degrees(math.atan2(nrm.y, nrm.x)) - 90, 0, 0), grain=False)
     zm = 1.20; box('fm', (.235, 2 * w + .22, .070), (f - .075, 0, zm), M['wood'], bevel=.012); box('fn', (.120, 2 * w + .10, .070), (f - .050, 0, zm - .068), M['wood'], bevel=.010); [box('fo', (.10, .11, .20), (f - .040, q * (w - .12), zm - .19), M['wood'], bevel=.012) for q in (-1, 1)]
     for i in range(5): y = -.72 + i * .36; stocking('x', f - .158, y, zm - .038, M, -1, ('red', 'green', 'blue', 'green', 'red')[i], .030); sphere('fk', .010, (f - .195, y + .0, zm - .020), M['gold'], seg=8)
@@ -307,7 +307,7 @@ def fireside(x, M, H, hw=.53, w=1.02, d=.46, top_=.86):
     for _ in range(60): a, b = q.uniform(-.34, .34), q.uniform(f + .12, x - .10); k = q.uniform(.014, .030); sphere('em', k, (b, a, .052 + k * .4), M['ember' if q.random() < .66 else 'char'], seg=7, scale=(1.2, 1, .7))
     for i, (a0, b0, a1, b1, z) in enumerate(((-.30, .16, .28, .22, .100), (-.26, .30, .32, .27, .105), (-.30, .28, .20, .17, .175), (.30, .29, -.12, .20, .180))): beam3('lg', (f + b0, a0, z), (f + b1, a1, z + .02), .078, .078, M['char'], bevel=.024)
     for q_ in (-1, 1): tube('fd', [(f + .06, q_ * .33, .050), (f + .06, q_ * .33, .20), (f + .055, q_ * .33, .29)], .012, M['iron'], seg=2); sphere('fe', .024, (f + .055, q_ * .33, .305), M['gold'], seg=14); box('fg', (.30, .020, .020), (f + .19, q_ * .33, .085), M['iron'], bevel=.003, grain=False)
-    for i, a in enumerate((-.20, .02, .22)): empty(f'fire{i}', (f + .21, a, .13)); lamp('POINT', (f + .15, 0, .36), (1, .48, .16), 46, .10); lamp('AREA', (f - .06, 0, .40), (1, .50, .20), 30, .5, (0, 90, 0), .9); return f, zm + .035
+    for i, a in enumerate((-.20, .02, .22)): empty(f'fire{i}', (f + .21, a, .13)); lamp('POINT', (f + .16, 0, .24), (1, .42, .12), 5, .08); lamp('AREA', (f - .05, 0, .36), (1, .50, .20), 40, .5, (0, 90, 0), .9); return f, zm + .035
 
 
 def pigeonholes(x0, x1, y, z0, z1, nx, nz, M, d=.30, seed=4, axis='y', face=-1, mark=()):
@@ -370,6 +370,56 @@ def sleigh(x, M, kind='move'):
     A(cyl('ra', .016, .94, (-1.44, 0, .50), M['gold'], k, seg=12, rot=(90, 0, 0))); 
     for q in (-1, 1): A(cyl('lq', .010, .24, (-.90, q * .53, .98), M['gold'], k, seg=10)); A(lathe('lr', [(0, 0), (.040, .004), (.046, .020), (.046, .100), (.056, .108), (.020, .150), (0, .158)], (-.90, q * .53, 1.095), M['milk'], k, seg=8, smooth=10)); A(lathe('ls', [(.046, .098), (.060, .106), (.022, .152), (0, .162)], (-.90, q * .53, 1.097), M['gold'], k, seg=8, smooth=10))
     # the sack, with parcels and a bear looking out of the top
-    b = taper('bg', [(.80, 0, .33), (.80, 0, .58), (.80, 0, .92), (.79, 0, 1.16), (.78, 0, 1.30)], [(.30, .40), (.345, .455), (.335, .45), (.27, .36), (.24, .33)], M['sack'], k, seg=26); A(b); A(lathe('br', [(0, -.0), (.9, -.03), (1, 0), (.9, .03)], (.78, 0, 1.30), M['rope'], k, seg=26)) if False else None; A(tube('bc', [(.78 + .255 * math.sin(t) * .98, .345 * math.cos(t), 1.285) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)], .022, M['sack'], k, seg=1, cyclic=True))
+    b = taper('bg', [(.80, 0, .33), (.80, 0, .58), (.80, 0, .92), (.79, 0, 1.16), (.78, 0, 1.30)], [(.30, .40), (.345, .455), (.335, .45), (.27, .36), (.24, .33)], M['sack'], k, seg=26); A(b); A(tube('bc', [(.78 + .255 * math.sin(t) * .98, .345 * math.cos(t), 1.285) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)], .022, M['sack'], k, seg=1, cyclic=True))
     for (a, c, z, w, d_, h_, r_, n_, rb) in ((.68, -.17, 1.20, .24, .24, .26, 12, 1, 'red'), (.72, .20, 1.16, .26, .22, .22, -18, 2, 'gold'), (.92, -.02, 1.22, .22, .26, .34, 30, 0, 'gold'), (.94, .22, 1.20, .18, .18, .18, 5, 3, 'green')): o = present(a, c, z, w, d_, h_, r_, n_, M, rb, k); A(o)
     A(teddy(.66, .03, 1.28, -78, M, .95, 'green', k)); o = join('sleigh', O, k, (0, 0, 0)); o.location = (x, 0, 0); bpy.context.view_layer.update(); return o
+
+
+def arched(x, pos, hw, z0, spring, M, face, H, a0, a1, paper='paper2', gaps=(), d=.16):
+    """A papered y wall with a big round-topped window in it. Returns nothing; the view is for somebody else to hang."""
+    zt = spring + hw; papered('y', pos, a0, a1, H, M, face, gaps=gaps, holes=[(x - hw, x + hw, z0, zt)], paper=paper); n = 20; A = [(x + hw * math.cos(t), spring + hw * math.sin(t)) for t in np.linspace(0, math.pi, 2 * n + 1)]; Y = lambda q: pos + face * q; w = M['wood']
+    for L, c in ((A[:n + 1], x + hw), (A[n:], x - hw)): P = [(a, pos, z) for a, z in L] + [(c, pos, zt)]; m = mesh('spn', P, [tuple(range(len(P)))], M[paper]); k = m.data.polygons[0].normal.y * face; (m.data.flip_normals() if k < 0 else None); box_uv(m)
+    Q = [(x + hw, z0)] + A + [(x - hw, z0)]; v = [(a, yy, z) for yy in (Y(.004), Y(-d)) for a, z in Q]; N = len(Q); o = mesh('rvl', v, [((i, i + 1, i + 1 + N, i + N) if face > 0 else (i + N, i + 1 + N, i + 1, i)) for i in range(N - 1)], M['cream'], smooth=40)
+    for (p, q), (r, s) in zip([(x + hw + .036, z0)] + [(x + (hw + .036) * math.cos(t), spring + (hw + .036) * math.sin(t)) for t in np.linspace(0, math.pi, 25)], [(x + (hw + .036) * math.cos(t), spring + (hw + .036) * math.sin(t)) for t in np.linspace(0, math.pi, 25)] + [(x - hw - .036, z0)]): beam3('arc', (p, Y(.020), q), (r, Y(.020), s), .050, .095, w, up=(0, 1, 0), bevel=.006)
+    box('sil', (2 * hw + .34, d + .15, .050), (x, Y(-d / 2 + .065), z0 - .002), w, bevel=.012); box('sil', (2 * hw + .22, .026, .09), (x, Y(.013), z0 - .07), w, bevel=.006, grain=False); yb = Y(-d * .62)
+    for a in np.linspace(0, math.pi, 25)[:-1]: b = a + math.pi / 24; c_ = hw - .022; beam3('fr', (x + c_ * math.cos(a), yb, spring + c_ * math.sin(a)), (x + c_ * math.cos(b), yb, spring + c_ * math.sin(b)), .045, .050, w, up=(0, 1, 0), bevel=.003)
+    for s in (-1, 1): box('fr', (.050, .045, spring - z0), (x + s * (hw - .022), yb, (spring + z0) / 2), w, bevel=.003, grain=False)
+    for t in (-.5, 0, .5): box('fm', (.030, .032, spring - z0), (x + t * hw, yb, (spring + z0) / 2), w, bevel=.003, grain=False)
+    for z, h in ((z0 + .030, .050), ((z0 + spring) / 2, .028), (spring, .050)): box('fm', (2 * hw - .07, .036, h), (x, yb, z), w, bevel=.003, grain=False)
+    for t in np.linspace(0, math.pi, 7)[1:-1]: beam3('fb', (x + hw * .30 * math.cos(t), yb, spring + hw * .30 * math.sin(t)), (x + (hw - .04) * math.cos(t), yb, spring + (hw - .04) * math.sin(t)), .026, .028, w, up=(0, 1, 0), bevel=.003)
+    for a in np.linspace(0, math.pi, 13)[:-1]: b = a + math.pi / 12; beam3('fb', (x + hw * .30 * math.cos(a), yb, spring + hw * .30 * math.sin(a)), (x + hw * .30 * math.cos(b), yb, spring + hw * .30 * math.sin(b)), .026, .028, w, up=(0, 1, 0), bevel=.003)
+
+
+def planked(axis, pos, a0, a1, H, M, face, gaps=(), skip=(), holes=()):
+    """A barn wall of upright boards between a heavy sill and a wall plate. Gaps are (from, to, height), skip is (from, to) with no battens."""
+    wall(axis, pos, a0, a1, 0, H, M['barn'], [(g0, g1, -1, h) for g0, g1, h in gaps] + list(holes), face=face); G_ = [g[:2] for g in gaps]
+    for s0, s1 in runs(a0, a1, G_): box('sl', SZ(axis, .070, s1 - s0, .18), AX(axis, pos, face, .035, (s0 + s1) / 2, .09), M['wood'], bevel=.010)
+    for s0, s1 in runs(a0, a1, [g[:2] for g in gaps if g[2] > H - .2]): box('pl', SZ(axis, .090, s1 - s0, .17), AX(axis, pos, face, .045, (s0 + s1) / 2, H - .085), M['wood'], bevel=.012)
+    n = round((a1 - a0) / .30)
+    for i in range(1, n):
+        a = a0 + (a1 - a0) * i / n
+        if not any(s0 - .05 < a < s1 + .05 for s0, s1 in list(skip) + G_): box('bt', SZ(axis, .016, .038, H - .35), AX(axis, pos, face, .008, a, .18 + (H - .35) / 2), M['barn'], bevel=.003, grain=False)
+
+
+def sleighbells(P, M, n=9, sag=.10):
+    """A leather strap of round brass bells, hung in a loop."""
+    a, b = Vector(P[0]), Vector(P[1]); pt = lambda t: a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t))); O = [tube('bst', [tuple(pt(t)) for t in np.linspace(0, 1, 9)], .011, M['leather'], seg=1)] + [sphere('bsb', .021, tuple(pt((i + .5) / n) - Vector((0, 0, .022))), M['gold'], seg=12) for i in range(n)]; return join('bells', O, 'static')
+
+
+def carrot(x, y, z, M, rot=0, tilt=80, s=1.0):
+    O = [lathe('ct', [(0, 0), (.006, .010), (.018, .10), (.021, .125), (.012, .138), (0, .138)], (0, 0, 0), flat('sancarrot', (.86, .28, .035), .6), seg=12)] + [tube('cg', [(0, 0, .135), (.008 * k, .006 * k, .17), (.022 * k, .010 * (k % 2), .205)], .0035, M['green'], seg=1) for k in (-1, 0, 1)]; o = place('carrot', O, x, y, z, 0, s); o.rotation_euler = (rad(tilt), 0, rad(rot)); return o
+
+
+def stall(x, side, w, k, M, y0=W3, d=1.05, h=2.22, seed=0):
+    """A reindeer's stall let into the wall, with straw on the floor, a hay net, and a half door with a name on it. side is +1 for the north wall. k is whose it is."""
+    q = random.Random(seed); s = side; yb = y0 + d; Y = lambda t: s * (y0 + t); wall('y', Y(d), x - w / 2, x + w / 2, 0, h, M['barn'], face=-s)
+    for e in (-1, 1): wall('x', x + e * w / 2, *sorted((Y(-.001), Y(d))), 0, h, M['barn'], face=-e)
+    a, b = sorted((Y(0), Y(d))); slab(x - w / 2, x + w / 2, a, b, .0, M['floor']); slab(x - w / 2, x + w / 2, a, b, h, M['roof'], up=False); O = [box('sw', (w - .02, d - .12, .10), (x, Y(d / 2 + .05), .05), M['straw'], bevel=.03, grain=False)]
+    for _ in range(26): O.append(cyl('sq', .003, q.uniform(.10, .20), (x + q.uniform(-.42, .42) * w, Y(q.uniform(.12, d - .05)), q.uniform(.095, .125)), M['straw'], seg=4, rot=(q.uniform(70, 110), 0, q.uniform(0, 180))))
+    O.append(sphere('hn', .15, (x + .10, Y(d - .17), 1.50), M['straw'], seg=14, scale=(.9, .75, 1.25))); [O.append(tube('hm', [(x + .10 + .139 * math.cos(t) * math.cos(u), Y(d - .17) + .118 * math.sin(t) * math.cos(u), 1.50 + .192 * math.sin(u)) for u in np.linspace(-1.5, 1.5, 9)], .005, M['rope'], seg=1)) for t in np.arange(6) * 1.047]; O.append(cyl('hr', .005, .46, (x + .10, Y(d - .17), 1.92), M['rope'], seg=6)); join('straw', O, 'static')
+    f = -.030; zt = 1.16      # the half door
+    for i in range(4): box('hd', (w / 4 - .016, .032, zt - .10), (x - w / 2 + .012 + (w - .024) * (i + .5) / 4, Y(f + .016), .06 + (zt - .10) / 2), M['barn'], bevel=.005, grain=False)
+    for z in (.17, zt - .28): box('he', (w - .03, .026, .085), (x, Y(f - .012), z), M['wood'], bevel=.006, grain=False)
+    beam3('hf', (x - w / 2 + .05, Y(f - .012), .23), (x + w / 2 - .05, Y(f - .012), zt - .34), .024, .075, M['wood'], up=(0, 1, 0), bevel=.005); box('hg', (w - .004, .085, .045), (x, Y(f + .012), zt - .020), M['pale'], bevel=.010, grain=False)
+    c, r = k % 2, k // 2; plane('hn', .54, .54 * .15 / .62, (x, Y(f - .0052), zt - .135), M['stalls'], rot=(0, 0, 0 if s > 0 else 180), uv=(c / 2 + .003, 1 - (r + 1) / 4 + .004, (c + 1) / 2 - .003, 1 - r / 4 - .004)); box('ho', (.555, .006, .145), (x, Y(f - .0005), zt - .135), M['gold'], bevel=.001, grain=False)
+    for z in (.20, zt - .25): box('hi', (.14, .007, .030), (x - w / 2 + .085, Y(f - .029), z), M['iron'], bevel=.001, grain=False)

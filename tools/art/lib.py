@@ -28,7 +28,7 @@ def reset():
 
 
 def select(objs, active=None):
-    bpy.ops.object.select_all(action='DESELECT')
+    for o in list(bpy.context.view_layer.objects.selected): o.select_set(False)      # much quicker than the operator once a room is full
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = active or objs[0]
@@ -130,7 +130,7 @@ def _finish(o, mat, kind, bevel=0, uv='box', smooth=None):
         select([o]); bpy.ops.object.modifier_apply(modifier='b')
         smooth = 35 if smooth is None else smooth
     if smooth is not None:
-        select([o]); bpy.ops.object.shade_smooth_by_angle(angle=rad(smooth))
+        o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=rad(smooth))
     o['kind'] = kind
     if uv == 'box':
         box_uv(o)
@@ -146,8 +146,8 @@ def _name_uv(o):
 
 def box_uv(o, tile=None):
     """Project world-size UVs along each face's main axis."""
-    bpy.context.view_layer.update()
-    me = o.data; uv = _name_uv(o); mw = o.matrix_world
+    if o.parent: bpy.context.view_layer.update()      # slow in a full room, and only needed for parts hung on something else
+    me = o.data; uv = _name_uv(o); mw = o.matrix_world if o.parent else o.matrix_basis
     if tile is None:
         tile = (o.material_slots[0].material.get('tile', 1) if o.material_slots and o.material_slots[0].material else 1) or 1
     off = random.random() if o.get('jitter') else 0
@@ -288,7 +288,7 @@ def join(name, objs, kind=None, origin=None):
     o.name = name; o['kind'] = k
     if origin is not None:
         set_origin(o, origin)
-    return o
+    bpy.context.view_layer.update(); return o
 
 
 def set_origin(o, p):
