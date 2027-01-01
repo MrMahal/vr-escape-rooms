@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as audio from '../../core/audio.js';
 import { motes } from '../../core/materials.js';
-import { V, E, placer, glowSprite, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, and, slate, bagpaper, sign, plate, steps, FLAV, CHOC3, CHOCS, choc, blend, shiny, jar, heap, tumble, crowd, gold, ivory, mat, fuse, cyl, box, CHOC, ROSE, MINT, CREAM, INK, GOLD, LIME, BAD } from './kit.js';
+import { still, settle, V, E, placer, glowSprite, sparks, tap, lit, cin, say, canvasTex, NUM, ORD, range, and, slate, bagpaper, sign, plate, steps, FLAV, CHOC3, CHOCS, choc, blend, shiny, jar, heap, tumble, crowd, gold, ivory, mat, fuse, cyl, box, CHOC, ROSE, MINT, CREAM, INK, GOLD, LIME, BAD } from './kit.js';
 import { makeLace, stepR, stepD, steps as edges, joins, content, looped, makePairs, boxes, pairKey, boxed, makeFountain, spout, flowing, served, toServe } from './logic.js';
 
 export function buildGarden(T, S, view) {
@@ -63,4 +63,5 @@ export function buildGarden(T, S, view) {
     range(6).forEach(i => { const k = ease(span(t, WHEN.flowers + 2 + i * .5, WHEN.flowers + 5 + i * .5)), a = time * (.55 + .07 * i) + i * 1.05, r = .62 + .22 * Math.sin(time * .7 + i * 2), y = 2.15 + .45 * Math.sin(time * .9 + i * 1.7) + (1 - k) * 2.2; BP.set(O.x + r * Math.cos(a), y, O.z + r * Math.sin(a)); BQ.setFromAxisAngle(UP, -a - Math.PI / 2); bees.put(i, BP, BQ, k > 0 ? .055 : .00001); }); };
   T.onTick((dt, time) => { const was = st.t; if (st.t >= 0 && st.t < 150) st.t += dt; if (!T.joined(T.current)[2]) return; play(st.t, dt, time); const hit = s => was >= 0 && was < s && st.t >= s; if (hit(.6)) audio.play('boom', O, .12); for (let i = 0; i < 6; i++) if (hit(1.0 + i * .7)) audio.play('splash', V(O.x, 1.4, 0), .35); if (hit(1.6)) { T.loop('water', V(O.x, 1.2, O.z), .30); audio.music({ scale: [0, 2, 4, 7, 9], root: 60, beat: .7 }); } if (hit(WHEN.flowers)) for (let i = 0; i < 18; i++) audio.bell(76 + [0, 4, 7, 9, 12][i % 5], V(O.x + 1.5 * Math.cos(i), 1, 1.5 * Math.sin(i)), .16, 1, i * .26); lamps.forEach((q, i) => { if (hit(WHEN.lamps + i * .35)) audio.pluck(67 + i * 2, q[0].position, .35, .7); }); if (hit(WHEN.house)) { const p = prize.position; audio.play('unlock', p, .6); audio.play('magic', p, .6, .5); sparks(T, view, p.clone().add(V(0, .1, .1)), 0xfff0c0, 70, .6); } }); play(-1, 0, 0);
   void E; void ORD; void INK; void MINT; void NUM; void stepR; void stepD; void mat; void sign; void gold;
+  settle(view);
 }

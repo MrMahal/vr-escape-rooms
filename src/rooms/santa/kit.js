@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { canvasTex } from '../../core/ui.js';
-import { mat, hoverable, fuse, cyl, box } from '../../core/props.js';
+import { still, mat, hoverable, fuse, cyl, box } from '../../core/props.js';
 import { lit, cin, tap } from '../train/kit.js';
 import { say } from '../pharaoh/kit.js';
-export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM, ORD } from '../train/kit.js'; export { say, range, big, and } from '../pharaoh/kit.js'; export { ease } from '../giant/kit.js'; export { mat, hoverable, fuse, cyl, box }; export { crowd } from '../atlantis/kit.js';
+export { still, settle } from '../../core/props.js'; export { V, E, placer, force, glowSprite, sparks, tap, lit, cin, canvasTex, NUM, ORD } from '../train/kit.js'; export { say, range, big, and } from '../pharaoh/kit.js'; export { ease } from '../giant/kit.js'; export { mat, hoverable, fuse, cyl, box }; export { crowd } from '../atlantis/kit.js';
 export const RED = '#b3202a', BERRY = '#8c1420', GREEN = '#1f6b41', PINE = '#123f2b', GOLD = '#f3c75c', CREAM = '#fbf1da', INK = '#2c160c', LIME = '#a8f2a0', SNOW = '#f3f9ff', NIGHT = '#16264a', PINK = '#ff9db0', SKY = '#4b93cf', ROSE = '#ff6f63', BROWN = '#6b3d20';
 export const gold = () => mat(0xe2aa45, .26, 1), pine = () => mat(0xb98250, .6), walnut = () => mat(0x5a3420, .5), red = () => mat(0xb3202a, .4);
 /** A little six-armed snowflake with its middle at x, y. */
@@ -21,9 +21,6 @@ export function baize(c, w, h, { tone = PINE, edge = true } = {}) {
 export function notepaper(c, w, h, col = RED) { c.fillStyle = CREAM; c.fillRect(0, 0, w, h); const k = Math.min(w, h); for (let i = 0; i < Math.min(420, w * h / 3800); i++) { c.fillStyle = i % 2 ? 'rgba(150,96,40,.035)' : 'rgba(255,255,250,.20)'; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 10 + 60 * Math.random(), 8 + 26 * Math.random(), Math.random() * 3, 0, 7); c.fill(); } const m = Math.max(9, Math.min(28, k * .036)); c.strokeStyle = col; c.lineWidth = m * .34; c.strokeRect(m, m, w - 2 * m, h - 2 * m); c.strokeStyle = GREEN; c.lineWidth = m * .15; c.strokeRect(m * 1.55, m * 1.55, w - 3.1 * m, h - 3.1 * m); }
 /** A sign on a wooden board of its own with a jingle bell in each corner. */
 export function sign(w, h, draw, { px = 1800, k = .97 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .034, h + .034, .020, walnut()); b.position.z = -.0112; const g = new THREE.Group(), br = gold(), dk = mat(0x2a170a, .8); for (const x of [-1, 1]) for (const y of [-1, 1]) { const s = new THREE.Mesh(new THREE.SphereGeometry(.0115, 18, 14), br); s.position.set(x * (w / 2 + .006), y * (h / 2 + .006), .002); const q = box(.0155, .0022, .004, dk); q.position.set(s.position.x, s.position.y - .002, .0118); g.add(s, q); } g.add(b); m.add(fuse(g, true)); m.tex = t; return m; }
-/** Marks plain pieces that stay put within whatever they're fixed to; `settle` then draws all of them in one go. */
-export const still = (...L) => { L.forEach(m => { m.userData.still = true; }); return L[0]; };
-export function settle(root) { const all = []; root.traverse(o => all.push(o)); for (const o of all) { const L = o.children.filter(c => c.isMesh && c.userData.still && !c.children.length); if (L.length < 2) continue; const g = new THREE.Group(); g.add(...L); o.add(fuse(g, true)); } return root; }
 /** Two wooden legs so a sign can stand on a table. */
 export function legs(o, w, h, drop) { const g = new THREE.Group(), m = walnut(); for (const s of [-1, 1]) { const c = cyl(.010, drop + h * .6, m, .010, 12); c.position.set(s * w * .36, -h / 2 - drop / 2 + h * .30, -.030); const f = cyl(.032, .012, m, .026, 20); f.position.set(s * w * .36, -h / 2 - drop + .006, -.030); g.add(c, f); } o.add(fuse(g)); return o; }
 const ARROW = { '<': Math.PI, '>': 0, '^': -Math.PI / 2, v: Math.PI / 2 };

@@ -26,7 +26,7 @@ for z in (2.10, 2.42, 2.74): shelf(X0 + .03, MX1, -W + .004, z, M, .23, 1); n = 
 for a in (X0 + .042, (X0 + .03 + MX1) / 2, MX1 - .012): box('su', (.022, .232, .97), (a, -W + .117, 2.572), wood, bevel=.003, grain=False)
 K = [q for q in K if abs(q[0] - (X0 + .03 + MX1) / 2) > .03]; jars(K, M, lid=('rose', 'gold', 'teal')); box('sT', (MX1 - X0 - .0, .25, .030), ((X0 + .03 + MX1) / 2, -W + .127, 3.06), gold, bevel=.008, grain=False)
 # the window, what's in it, and the street
-bow_window(*WX, *WZ, -W, M); heavens('shop', 205, 335, -6, 62, px=2560, at=(1.25, -3), n=40, m=26); street(M); z = WZ[0] + .0005
+bow_window(*WX, *WZ, -W, M); heavens('shop', 190, 352, -24, 62, px=3072, at=(1.25, -3), n=40); street(M); z = WZ[0] + .0005
 for i, (x, y, k, r, s) in enumerate(((.62, -3.34, 0, .085, .24), (.78, -3.42, 2, .075, .33), (.90, -3.30, 1, .070, .20))): lolly(x, y, z + .03, r, k, M, 6 * i - 6, s)
 lathe('lj', [(0, 0), (.15, 0), (.16, .012), (.15, .085), (.158, .095), (.140, .095), (.135, .07), (0, .07)], (.765, -3.36, z), M['pink'], seg=28); heap(.765, -3.36, z + .0705, .134, .134, .022, 3, M)
 for i, (dx, dz, k) in enumerate(((-.11, 0, 0), (.11, 0, 1), (0, .2085, 3))): standbox(1.27 + dx, -3.33 - .0 * i, z + dz, .20, k, M, 180)

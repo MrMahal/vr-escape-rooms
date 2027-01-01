@@ -26,6 +26,9 @@ export function fuse(root, colours) {
     for (const [m, L] of by) { if (L.length < 2) continue; const geo = mergeGeometries(L.map(c => { c.updateMatrix(); const q = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()).applyMatrix4(c.matrix); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })); L.forEach(c => g.remove(c)); g.add(new THREE.Mesh(geo, m)); } }
   return root;
 }
+/** Marks plain pieces that stay put within whatever they're fixed to; `settle` then draws all of them in one go. */
+export const still = (...L) => { L.forEach(m => { m.userData.still = true; }); return L[0]; };
+export function settle(root) { const all = []; root.traverse(o => all.push(o)); for (const o of all) { const L = o.children.filter(c => c.isMesh && c.userData.still && !c.children.length); if (L.length < 2) continue; const g = new THREE.Group(); g.add(...L); o.add(fuse(g, true)); } return root; }
 /** Makes home-made materials glow on hover like the imported ones. */
 export function hoverable(o, colours) { fuse(o, colours); o.traverse(m => { if (!m.isMesh || !m.material.isMeshStandardMaterial || m.material.customProgramCacheKey() === 'dyn') return; const h = m.material.userData.hover ??= { value: 0 }; m.material.onBeforeCompile = s => { s.uniforms.uHover = h; s.fragmentShader = 'uniform float uHover;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uHover * vec3( 0.34, 0.22, 0.08 ) * ( 0.3 + 0.7 * pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 1.5 ) );\n#include <opaque_fragment>'); }; m.material.customProgramCacheKey = () => 'dyn'; }); return o; }
 export function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
