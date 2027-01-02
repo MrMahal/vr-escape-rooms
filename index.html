@@ -16,13 +16,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #card{width:min(980px,100%);text-align:center}
 h1{font:600 clamp(30px,7vw,54px)/1.1 Cinzel,serif;color:#e8c478;margin:0 0 8px}
 p{margin:8px 0 18px}
-.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));grid-auto-rows:1fr;gap:12px;margin:18px 0}
 button{font:600 19px Cinzel,serif;color:#f6e6c2;background:#2a1a10;border:2px solid #b98b47;border-radius:14px;padding:15px 18px;cursor:pointer;min-height:56px}
 button:hover,button:focus-visible{background:#42291a;outline:2px solid #e8c478;outline-offset:2px}
 button[aria-pressed=true],.go{background:#e8c478;color:#1a100a}
 button[aria-pressed=true]:hover,button[aria-pressed=true]:focus-visible,button.go:hover,button.go:focus-visible{background:#f6dc9c;color:#1a100a}
 button:disabled{opacity:.45;cursor:default}
-.room.saved small{color:#f3c96b}.room[aria-pressed=true].saved small{color:#5a2f06;font-weight:700}#paused{border:2px solid #b98b47;border-radius:14px;padding:12px 16px;margin:14px 0}#paused p{margin:0 0 10px}
+.room{display:flex;flex-direction:column;align-items:center;justify-content:center}.room .mark{color:#f3c96b;font-weight:700}.room .mark:empty{display:none}.room[aria-pressed=true] .mark{color:#5a2f06}#paused{border:2px solid #b98b47;border-radius:14px;padding:12px 16px;margin:14px 0}#paused p{margin:0 0 10px}
 .room small{display:block;font:16px/1.3 Fell,serif;margin-top:6px}
 @media (max-width:520px){.rooms{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.room{padding:12px 8px!important;font-size:17px!important}.room small{font-size:15px;margin-top:3px}#go .acts{flex-wrap:nowrap}#go button{padding:12px 10px;font-size:18px}#go #pstart button{padding:6px 12px;font-size:15px;min-height:44px}}
 @media (max-height:480px){#start{padding:12px 16px}h1{font-size:28px;margin:0}p{margin:4px 0 10px}.rooms{margin:10px 0}#go{bottom:-12px;padding:12px 16px 6px}#note{margin:4px 0 0}#go button{padding:8px 14px;min-height:46px;font-size:17px}}
