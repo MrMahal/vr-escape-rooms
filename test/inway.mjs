@@ -2,6 +2,7 @@
 // from each room in turn (rooms hide some things when you leave them). A painted sky that runs on round through the room next door is the sort of thing it's for.
 import { serve, launch, open } from './lib.mjs'; import fs from 'node:fs';
 const all = fs.readFileSync('src/rooms/index.js', 'utf8').match(/id: '(\w+)'/g).map(s => s.slice(5, -1)), rooms = process.argv.slice(2).length ? process.argv.slice(2) : all; let bad = 0;
+/** Looked at, and nothing's wrong. */ const FINE = [/^samurai_tower "flat".*at -11\.84,/ /* the gold ring halfway through its moon gate */, / at 0,0?\.31,0 / /* candle flames: the shader puts them where they belong, so their shapes all sit at the middle of the world */];
 const srv = await serve(), b = await launch();
 for (const room of rooms) {
   const pg = await open(b, srv.url, `fresh&auto&seed=3&room=${room}`, { w: 120, h: 90 });
@@ -21,6 +22,6 @@ for (const room of rooms) {
             const clip = (m.material.clippingPlanes ?? []).length || m.userData.boxed; if (hit && !clip) { let nm = m; while (nm && !nm.name) nm = nm.parent; const key = `${S.name} "${nm?.name}" (${m.material.name || m.material.type}) is in ${q.door === undefined ? 'room ' + (q.j + 1) : 'doorway ' + (q.door + 1)}`; const f = found.get(key) ?? { from: [], at, hit }; f.from.push(i + 1); found.set(key, f); } } } });
     } return [...found].map(([k, f]) => `${k}, seen from room ${[...new Set(f.from)].join(', ')}, at ${f.at} (${f.hit} pieces)`);
   }).catch(e => ['could not look: ' + e.message.slice(0, 200)]);
-  if (out.length) { bad++; out.forEach(o => console.log('LOOK', o)); } else console.log('ok  ', room); await pg.close();
+  const look = out.filter(o => !FINE.some(f => f.test(o))); if (look.length) { bad++; look.forEach(o => console.log('LOOK', o)); } else console.log('ok  ', room); await pg.close();
 }
 await b.close(); await srv.close(); process.exit(bad ? 1 : 0);

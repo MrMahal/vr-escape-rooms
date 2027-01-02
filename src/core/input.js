@@ -55,7 +55,7 @@ export class Input {
     };
     el.addEventListener('pointerup', e => up(e, false)); el.addEventListener('pointercancel', e => up(e, true));
     el.addEventListener('wheel', e => { if (this.mouse.held) this.mouse.held.spin += Math.sign(e.deltaY) * .35; else if (!g.renderer.xr.isPresenting) this.zoom(g.camera.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: true });
-    addEventListener('keydown', e => { this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'Enter' && g.story.visible) g.okay(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
+    addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return; /* somebody's typing their name */ this.keys.add(e.code); if (e.code === 'KeyR' || e.code === 'KeyF') { const h = this.mouse.held; if (h) h.spinTo = (h.spinTo ?? 0) + Math.PI; } if (e.code === 'KeyM' || e.code === 'Escape') g.toggleMenu?.(); if (e.code === 'KeyH') g.hint(); if (e.code === 'Enter' && g.story.visible) g.okay(); if (e.code === 'KeyQ') this.yaw += Math.PI / 6; if (e.code === 'KeyE') this.yaw -= Math.PI / 6; });
     addEventListener('keyup', e => this.keys.delete(e.code)); this.dragging = () => !!drag;
   }
   updateMouse() { const p = this.mouse, c = this.game.camera; if (!this.ndc) return; c.updateMatrixWorld(); p.pos.setFromMatrixPosition(c.matrixWorld); const v = new THREE.Vector3(this.ndc.x, this.ndc.y, .5).unproject(c); p.ray.origin.copy(p.pos); p.ray.direction.copy(v.sub(p.pos).normalize()); c.getWorldQuaternion(p.quat); }

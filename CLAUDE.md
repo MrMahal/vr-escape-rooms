@@ -31,7 +31,7 @@ A set of themed VR escape rooms that open from one short web address. Read `PROG
 - `src/core` is the engine (input, grabbing, dials, comfort, sound, menus). `src/rooms/<theme>.js` holds a theme's puzzles.
 - `docs/` is the published site (GitHub Pages, branch `main`, folder `/docs`). `npm run build` writes it. Every push to `main` goes live.
 - Node kinds in the art: `static` (merged, baked), `move` (own node, baked), `dyn` (held or turning, lit live).
-- All sound is synthesised in `src/core/audio.js`. The narrator is Piper's `en_GB-cori-high` voice (public domain). Don't use `en_GB-alan`: its licence isn't free.
+- All sound is synthesised in `src/core/audio.js`. The guides' voices are Kokoro-82M (Apache 2.0), made and checked by `tools/voice/speak.py`; see "Voices" in `PROGRESS.md`.
 
 ## Working rules
 

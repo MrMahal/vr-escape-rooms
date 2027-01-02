@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 /** Every sound is synthesised here, so there's nothing to license and nothing to download. */
 let ctx, master, wet, noiseBuf, musicGain, voiceGain; const _p = new THREE.Vector3(), _f = new THREE.Vector3(), _u = new THREE.Vector3();
-export const volumes = { music: .5, sfx: 1, voice: 1 };
+export const volumes = { music: .5, sfx: 1, voice: 1 }; /** For the tests: what's being said, if anything. */ export const speaking = () => talking;
 export function unlock() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -13,7 +13,7 @@ export function unlock() {
   for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); for (let i = 0; i < b.length; i++) b[i] = (Math.random() * 2 - 1) * Math.exp(-i / ctx.sampleRate * 4.2) * (i < 300 ? i / 300 : 1); }
   const rv = ctx.createConvolver(); rv.buffer = ir; wet = ctx.createGain(); wet.gain.value = .22; wet.connect(rv).connect(master);
   musicGain = ctx.createGain(); musicGain.gain.value = volumes.music; musicGain.connect(master); musicGain.connect(wet);
-  voiceGain = ctx.createGain(); voiceGain.gain.value = 1.25; voiceGain.connect(master);
+  voiceGain = ctx.createGain(); { const c = ctx.createDynamicsCompressor(); c.threshold.value = -8; c.ratio.value = 3; c.attack.value = .004; c.release.value = .18; voiceGain.connect(c).connect(ctx.destination); } // only there to stop a loud word from breaking up
 }
 export const suspend = () => ctx?.suspend(); export const resume = () => ctx?.resume();
 export function setReverb(v) { if (ctx) wet.gain.setTargetAtTime(v, ctx.currentTime, .3); }
@@ -97,15 +97,19 @@ let score;
 export function music(theme) {
   clearInterval(score); if (!theme || !ctx) return; let i = 0; const { scale, root = 57, beat = 1.5, voice = 'celesta' } = theme;
   const pad = () => { const t = ctx.currentTime; const r = root - 12 + scale[[0, 3, 4, 2][Math.floor(i / 8) % 4] % scale.length]; [0, 7, 12].forEach((k, j) => { const os = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); os.type = 'triangle'; os.frequency.value = NOTE(r + k) * (1 + j * .0015); f.type = 'lowpass'; f.frequency.value = 520; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + 3.5); g.gain.linearRampToValueAtTime(0, t + beat * 8 + 1.5); os.connect(f).connect(g).connect(musicGain); os.start(t); os.stop(t + beat * 8 + 2); }); };
-  const step = () => { if (ctx.state !== 'running') return; musicGain.gain.value = volumes.music; if (i % 8 === 0) pad(); if (Math.random() < .48) { const n = root + 12 + scale[Math.floor(Math.random() * scale.length)] + (Math.random() < .25 ? 12 : 0); const t = ctx.currentTime + Math.random() * .04; tone(musicGain, NOTE(n), t, .055, voice === 'celesta' ? 2.2 : 1.4); tone(musicGain, NOTE(n) * (voice === 'sitar' ? 2.01 : 4), t, voice === 'sitar' ? .03 : .012, .6, { type: voice === 'sitar' ? 'sawtooth' : 'sine' }); } i++; };
+  const step = () => { if (ctx.state !== 'running') return; duck(!!talking); if (i % 8 === 0) pad(); if (Math.random() < .48) { const n = root + 12 + scale[Math.floor(Math.random() * scale.length)] + (Math.random() < .25 ? 12 : 0); const t = ctx.currentTime + Math.random() * .04; tone(musicGain, NOTE(n), t, .055, voice === 'celesta' ? 2.2 : 1.4); tone(musicGain, NOTE(n) * (voice === 'sitar' ? 2.01 : 4), t, voice === 'sitar' ? .03 : .012, .6, { type: voice === 'sitar' ? 'sawtooth' : 'sine' }); } i++; };
   step(); score = setInterval(step, beat * 1000);
 }
-const cache = new Map(); let talking;
-export function hush() { try { talking?.stop(); } catch { /* finished */ } talking = null; }
+const cache = new Map(); let talking, turn = 0;
+/** The music steps back while somebody's talking. */
+const duck = on => musicGain.gain.setTargetAtTime(volumes.music * (on ? .38 : 1), ctx.currentTime, on ? .12 : .5);
+export function hush() { turn++; const k = talking; talking = null; if (!k) return; try { const t = ctx.currentTime; k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(0, t + .05); k.s.stop(t + .06); } catch { /* finished */ } duck(false); }
+/** The guide talks. Mostly it's just there, plain and clear, with enough coming from where they're sitting that you know where to look. It never goes through the effects or the squashing that the other sounds get: that made it swell and dip with every tick of a clock. */
 export async function say(url, at, done) {
-  hush(); if (!ctx) { return done?.(); }
+  hush(); if (!ctx) { return done?.(); } const mine = turn;
   try {
     if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)));
-    const buf = await cache.get(url); hush(); const s = ctx.createBufferSource(); s.buffer = buf; const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.refDistance = 2.4; p.rolloffFactor = .5; const v = at.getWorldPosition(new THREE.Vector3()); p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; voiceGain.gain.value = 1.25 * volumes.voice; s.connect(p).connect(voiceGain); s.onended = () => { if (talking === s) talking = null; done?.(); }; talking = s; s.start(); return buf.duration;
+    const buf = await cache.get(url); if (mine !== turn) return; const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createPanner(), dry = ctx.createGain(), side = ctx.createGain(); s.buffer = buf; p.panningModel = 'equalpower'; p.refDistance = 3; p.rolloffFactor = .3; const v = at.getWorldPosition(new THREE.Vector3()); p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; dry.gain.value = .62; side.gain.value = .42; s.connect(g); g.connect(dry).connect(voiceGain); g.connect(p).connect(side).connect(voiceGain);
+    voiceGain.gain.value = volumes.voice; const k = talking = { s, g }; s.onended = () => { if (talking === k) { talking = null; duck(false); } done?.(); }; duck(true); s.start(); return buf.duration;
   } catch { cache.delete(url); done?.(); }
 }

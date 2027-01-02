@@ -11,7 +11,7 @@ import { buildGarden } from './time/garden.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];      // the doorways are round, and this is the square that just goes round them
 
 export default class TimeMachine extends Theme {
-  static id = 'time'; static lines = LINES; static voice = 'Mr Pemberton'; static title = 'The Time Machine'; static guide = 'Mr Pemberton'; static guideName = 'Mr Pemberton'; static endsAfter = 77; static when = { tick: 0, open: 9.7, flock: 36.0, glad: 45.2, walk: 60.8, stroll: 11 };
+  static id = 'time'; static lines = LINES; static voice = 'Mr Pemberton'; static title = 'The Time Machine'; static guide = 'Mr Pemberton'; static guideName = 'Mr Pemberton'; static endsAfter = 53; static when = { tick: 0, open: 6.6, flock: 29.8, glad: 35.2, walk: 43.4, stroll: 8 };
   static blurb = "It's four o'clock in the afternoon, and it has been for some time. Professor Quill's machine has lost a tick, and everything in his attic has stopped with it. Get it going again, and it will take you as far as time goes, and one passenger all the way home. He's a dodo. He'd rather you didn't mention it.";
   async load(progress) {
     const names = ['time_attic', 'time_cabin', 'time_garden'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
