@@ -15,9 +15,9 @@ const skyward = (m, dim) => { const f = m.onBeforeCompile = s => { if (dim) s.fr
 /** One baked section of a theme. */
 const NP = new THREE.Plane();
 export class Section {
-  constructor(game, name, { glowin = false } = {}) { this.game = game; this.name = name; this.glowin = glowin; this.group = new THREE.Group(); this.group.visible = false; this.glow = { value: 1 }; this.tint = { value: new THREE.Vector3(1, 1, 1) }; this.key = { value: new THREE.Vector3(0, 2, 0) }; this.nodes = {}; this.flames = []; }
+  constructor(game, name, { glowin = false } = {}) { this.game = game; this.turn = game.turn; this.name = name; this.glowin = glowin; this.group = new THREE.Group(); this.group.visible = false; this.glow = { value: 1 }; this.tint = { value: new THREE.Vector3(1, 1, 1) }; this.key = { value: new THREE.Vector3(0, 2, 0) }; this.nodes = {}; this.flames = []; }
   async load(offset = [0, 0, 0]) {
-    const g = this.game; const [gltf, lm] = await Promise.all([again(() => g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes)), again(() => g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`))]);
+    const g = this.game; const [gltf, lm] = await Promise.all([again(() => g.gltf.loadAsync(`a/${this.name}.glb`, g.onBytes)), again(() => g.ktx2.loadAsync(`a/${this.name}_lm.ktx2`))]); if (g.turn !== this.turn) throw new Error('not wanted any more'); // somebody picked another room meanwhile
     lm.colorSpace = THREE.NoColorSpace; lm.channel = 1; lm.anisotropy = 2; this.lm = lm; const root = gltf.scene; this.group.add(root); this.group.position.fromArray(offset); const cache = new Map();
     const conv = (m, isBaked, unlit, mover) => { const k = m.uuid + isBaked + unlit + mover; if (cache.has(k)) return cache.get(k); let r; if (m.map) m.map.anisotropy = 8; for (const t of [m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; const glass = /glass(\.\d+)?$|lense/i.test(m.name); if (unlit) r = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, side: m.side, alphaTest: m.alphaTest, vertexColors: m.vertexColors }), skyward(r, /_dim/.test(m.name)); else if (glass) { r = new THREE.MeshStandardMaterial({ color: 0x8898a0, transparent: true, opacity: .13, roughness: .05, metalness: .0, envMapIntensity: 1.6, depthWrite: false }); r.name = 'glass'; } else { const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.name = m.name; if (s.normalMap) s.normalScale.copy(m.normalScale); r = isBaked ? baked(s, lm, this, mover ? .09 : 0) : dynamic(s); if (/^flame|bulb/i.test(m.name)) r.emissive.set(0xffb060); } r.userData = { ...r.userData, src: m.name, lit: isBaked && !unlit && !glass ? 'baked' : '' }; cache.set(k, r); return r; };
     root.updateMatrixWorld(true); const all = []; root.traverse(o => all.push(o));
@@ -131,7 +131,7 @@ export class Theme {
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
     const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };
-    for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm.dispose(); s.envRT?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
+    for (const t of g.interact.things) if (t.kind === 'item') bin(t.o); this.sections.forEach(s => { bin(s.group); s.lm?.dispose(); s.envRT?.dispose(); }); bin(this.extra); this.lights?.forEach(l => g.scene.remove(l)); g.interact.clear();
   }
 }
 export { flameMesh, shared, Y };

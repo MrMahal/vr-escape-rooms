@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Game } from './core/game.js'; import { loadFonts } from './core/ui.js'; import * as audio from './core/audio.js'; import { log, report } from './core/report.js'; import { ROOMS } from './rooms/index.js';
 const $ = id => document.getElementById(id); const q = new URLSearchParams(location.search); const touch = matchMedia('(pointer: coarse)').matches;
-const game = new Game($('c')); let room, ready = false, xrOK = false; if (q.has('test')) { window.game = game; window.THREE = THREE; }
+const game = new Game($('c')); let room, ready = false, xrOK = false, picks = 0; if (q.has('test')) { window.game = game; window.THREE = THREE; }
 const note = t => { $('note').textContent = t; };
 const buttons = () => { $('vr').hidden = !xrOK; $('flat').classList.toggle('go', !xrOK); $('vr').disabled = !ready || !xrOK; $('flat').disabled = !ready; };
 const net = game.net; let inside = false;
@@ -9,10 +9,10 @@ const paint = () => { for (const b of $('rooms').children) { const r = ROOMS.fin
 /** Every room opens at the beginning. A saved game is only carried on when somebody asks for it, on the panel inside. */
 async function choose(id, shared, also) {
   if (net.guest && !shared) return;
-  ready = false; buttons(); room = ROOMS.find(r => r.id === id); [...$('rooms').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('bar').hidden = false; $('bar').firstElementChild.style.width = '3%'; note('Opening ' + room.title + '...');
-  const bar = f => { also?.(f); $('bar').firstElementChild.style.width = Math.round(4 + f * 96) + '%'; };
-  try { const T = (await room.load()).default; await game.load(T, shared ? { seed: shared.seed, level: shared.level, progress: bar } : { seed: q.has('seed') ? +q.get('seed') : undefined, progress: bar }); ready = true; $('bar').hidden = true; note(xrOK ? 'Ready. Put your headset on and press Enter VR.' : touch ? 'Ready.' : 'Ready. Open this same address in your Quest browser for VR.'); }
-  catch (e) { log('load failed ' + e.message); console.error(e); note('That room didn\'t load. Check your connection, then tap it again.'); if (shared || also) throw e; } finally { buttons(); paint(); }
+  const mine = ++picks; ready = false; buttons(); room = ROOMS.find(r => r.id === id); [...$('rooms').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('bar').hidden = false; $('bar').firstElementChild.style.width = '3%'; note('Opening ' + room.title + '...');
+  const bar = f => { if (mine !== picks) return; also?.(f); $('bar').firstElementChild.style.width = Math.round(4 + f * 96) + '%'; };
+  try { const T = (await ROOMS.find(r => r.id === id).load()).default; if (mine !== picks || !await game.load(T, shared ? { seed: shared.seed, level: shared.level, progress: bar } : { seed: q.has('seed') ? +q.get('seed') : undefined, progress: bar })) return; ready = true; $('bar').hidden = true; note(xrOK ? 'Ready. Put your headset on and press Enter VR.' : touch ? 'Ready.' : 'Ready. Open this same address in your Quest browser for VR.'); }
+  catch (e) { log('load failed ' + e.message); console.error(e); note('That room didn\'t load. Check your connection, then tap it again.'); if (shared || also) throw e; } finally { if (mine === picks) { buttons(); paint(); } }
 }
 for (const r of ROOMS) { const b = document.createElement('button'); b.className = 'room'; b.dataset.id = r.id; b.innerHTML = `${r.title}<small>${innerWidth > 520 ? r.sub : r.short}</small>`; b.onclick = () => { if (game.playing && !game.ended && !game.keep && game.theme.solved.size && !confirm(`Leave ${room.title}? What you've solved hasn't been saved.`)) return; choose(r.id); }; $('rooms').append(b); }
 $('savenow').onclick = () => { if (Game.saved(room.id) && !game.keep && !confirm('Replace the game you saved before in this room?')) return; game.keep = game.write() || game.keep; paint(); $('savenow').textContent = game.keep ? 'Saved' : "This browser won't let me save"; };
