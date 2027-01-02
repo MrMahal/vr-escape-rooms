@@ -2,6 +2,6 @@
  "time": {"Can you hear it?": 0.9, "It isn't four o'clock any more.": 1.0, "Look at that.": 0.9, "I used to sit by that rock.": 0.7, "I only thought I'd like to see it again.": 1.1, "Hello?": 0.9, "Is somebody there?": 1.3, "Oh, my dears.": 0.8, "I was only early.": 1.0, "You've given me all the time in the world.": 0.9, "They'll have kept me some supper.": 2.4},
  "sleuth": {"Quick, before I put it right.": 1.0, "Ready?": 0.9, "One street at a time.": 0.8, "Nobody has to know.": 0.8},
  "dino": {"Hush, now.": 0.8, "And there's another.": 0.8, "Push.": 1.2, "Slowly.": 0.9, "She walked all night to get here.": 0.8},
- "theatre": {"So, keep your eye on the paper screen.": 0.9, "Ready?": 0.8, "Three.": 0.6, "Two.": 0.6, "One.": 0.8, "Ladies and gentlemen, I give you, the Great Orlando!": 1.2, "Well, never mind.": 0.7, "So go on.": 0.7},
+ "theatre": {"So, keep your eye on the paper screen.": 0.9, "Ready?": 0.8, "Three.": 0.6, "Two.": 0.6, "And one.": 0.8, "Ladies and gentlemen, I give you, the Great Orlando!": 1.2, "Well, never mind.": 0.7, "So go on.": 0.7},
  "candy": {"Oh, look at the flowers.": 0.7, "And the lamps!": 0.8, "It's the cocoa.": 0.9}
 }

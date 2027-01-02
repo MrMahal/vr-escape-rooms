@@ -11,7 +11,7 @@ import { buildStage } from './theatre/stage.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Theatre extends Theme {
-  static id = 'theatre'; static lines = LINES; static voice = 'The Rabbit'; static title = "The Magician's Theatre"; static guide = 'The Rabbit'; static guideName = 'the rabbit'; static endsAfter = 61; static when = { paper: 21.6, three: 25.4, two: 26.3, one: 27.0, arms: 29.8, lights: 33.2, doves: 34.6, great: 37.8, roses: 38.4, ears: 39.9, bow: 54.8 };
+  static id = 'theatre'; static lines = LINES; static voice = 'The Rabbit'; static title = "The Magician's Theatre"; static guide = 'The Rabbit'; static guideName = 'the rabbit'; static endsAfter = 54; static when = { paper: 18.6, three: 22.0, two: 23.1, one: 24.6, arms: 27.2, lights: 29.2, doves: 30.6, great: 33.2, roses: 33.8, ears: 34.9, bow: 47.9 };
   static blurb = "Five o'clock in the afternoon, at the prettiest theatre in town. The Great Orlando stepped into his vanishing cabinet at rehearsal, and he didn't step out again. The doors open at eight. Put every trick in the show back in working order, from the dressing room to the stage, and he might just reappear. There's a rabbit who'll help. He says he's only the rabbit. He's very sure about that.";
   async load(progress) {
     const names = ['theatre_dressing', 'theatre_wings', 'theatre_stage'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
