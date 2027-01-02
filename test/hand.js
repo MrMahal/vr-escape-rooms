@@ -20,3 +20,13 @@ window.bot = {
   },
   state() { return { solved: [...game.theme.solved], next: game.theme.next.map(p => p.id), section: game.theme.current, held: !!this.held() }; },
 };
+/** Does a whole move the way a real hand would, through the game's own press and release, so it's written down for friends and for saved games. Returns what it did, or null if it couldn't be reached. */
+window.bot.seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+window.bot.top = () => { const T = game.theme; let k = 0; while (k < T.sections.length - 1 && T.gates[k]) k++; return k; };
+window.bot.name = q => q ? `${q.o?.name || 'thing ' + q.nid} in room ${q.section + 1}` : 'nothing';
+window.bot.move = (rnd, tick) => {
+  const I = game.interact, m = game.input.mouse, any = L => L[Math.floor(rnd() * L.length)], top = bot.top(), held = m.held; m.panel = null;
+  if (held) { const S = I.sockets.filter(s => s.enabled && s.section <= top && (!s.item || s.swap) && s.accepts(held)), s = rnd() < .75 && S.length ? any(S) : null; if (!s) { m.dropNext = 'home'; I.release(m); return `let go of ${bot.name(held)}`; } const at = s.world(bot.V()); if (bot.goto(null, { held: true, at })) { const e = game.camera.getWorldPosition(bot.V()); m.pos.copy(e); m.ray.origin.copy(e); m.ray.direction.copy(at).sub(e).normalize(); tick(.05); m.ray.origin.copy(e); m.ray.direction.copy(at).sub(e).normalize(); } m.dropNext = true; I.release(m); return `put ${bot.name(held)} somewhere${held.socket === s ? '' : ' (missed)'}`; }
+  const L = I.things.filter(q => q.enabled && q.section <= top && bot.seen(q.o) && (q.kind === 'item' ? !q.by && !q.fly : q.kind === 'rotary' || q.onPress)); if (!L.length) return 'nothing to touch'; const q = any(L); if (!bot.goto(q)) return null; m.hover = q; const was = q.kind === 'item' ? 'take' : q.kind === 'rotary' ? 'turn' : 'press';
+  for (let i = q.kind === 'rotary' ? 1 + Math.floor(rnd() * 3) : 1; i-- && q.enabled;) { m.hover = q; I.press(m, 'trigger'); if (q.kind !== 'item') I.release(m); if (i) tick(.1); } return `${was} ${bot.name(q)}`;
+};
