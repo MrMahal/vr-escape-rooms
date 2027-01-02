@@ -3,5 +3,6 @@
  "sleuth": {"Quick, before I put it right.": 1.0, "Ready?": 0.9, "One street at a time.": 0.8, "Nobody has to know.": 0.8},
  "dino": {"Hush, now.": 0.8, "And there's another.": 0.8, "Push.": 1.2, "Slowly.": 0.9, "She walked all night to get here.": 0.8},
  "theatre": {"So, keep your eye on the paper screen.": 0.9, "Ready?": 0.8, "Three.": 0.6, "Two.": 0.6, "And one.": 0.8, "Ladies and gentlemen, I give you, the Great Orlando!": 1.2, "Well, never mind.": 0.7, "So go on.": 0.7},
- "candy": {"Oh, look at the flowers.": 0.7, "And the lamps!": 0.8, "It's the cocoa.": 0.9}
+ "candy": {"Oh, look at the flowers.": 0.7, "And the lamps!": 0.8, "It's the cocoa.": 0.9},
+ "west": {"Now open those ears.": 0.7, "Can you hear it?": 0.9, "Go on, go out and see.": 0.9}
 }

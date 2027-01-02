@@ -38,11 +38,22 @@ def trim(x, longest):
     for k, p in enumerate(parts):
         if len(p) > 2 * f: p[:f] *= np.linspace(0, 1, f) if k == 0 else 1; p[-f:] *= np.linspace(1, 0, f) if k == len(parts) - 1 else 1
     return np.concatenate(parts)
+def squeeze(x, longest=.54):
+    """Some voices trail off in a breath that isn't quite silence, and then the gap after it comes on top. To anyone listening it's one long pause, so bring it down to what a person would leave."""
+    e = level(x); q = np.append(e < e.max() * .022, False); cut = []; i = 0
+    while i < len(e):
+        j = i
+        while q[j] == q[i] and j < len(e): j += 1
+        if q[i] and i and j < len(e) and (j - i) > longest * 100: m = (i + j) // 2; h = (j - i - int(longest * 100 * .92)) // 2; cut.append((m - h, m + h))
+        i = j
+    f = int(SR * .012)
+    for a, b in reversed(cut): A, Z = x[:a * 240].copy(), x[b * 240:].copy(); A[-f:] *= np.linspace(1, 0, f); Z[:f] *= np.linspace(0, 1, f); x = np.concatenate([A, Z])
+    return x
 def take(t, speed, big, gap):
     bits = []
     for p in breaths(t, big):
         p, slow = p if isinstance(p, tuple) else (p, 1); x, _ = K.create(p, voice=STYLE, speed=speed * slow / C['pitch'], lang='en-gb' if uk else 'en-us', is_phonemes=True, trim=False); bits += [trim(x, .48), np.zeros(int(SR * gap * C['pitch']), np.float32)]
-    x = np.concatenate(bits[:-1]); return x if C['pitch'] == 1 else librosa.resample(x, orig_sr=int(SR * C['pitch']), target_sr=SR, res_type='soxr_hq')
+    x = squeeze(np.concatenate(bits[:-1])); return x if C['pitch'] == 1 else librosa.resample(x, orig_sr=int(SR * C['pitch']), target_sr=SR, res_type='soxr_hq')
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def num(m):
     n = int(m.group().replace(',', '')); 
