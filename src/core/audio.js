@@ -59,6 +59,11 @@ const S = {
   /** A big gun heard through cotton wool: it swells instead of cracking, so nobody jumps. */
   boom: (o, t) => { hiss(o, t, .9, 1.6, { type: 'lowpass', f: 210, q: .8, to: 60, at: .07 }); tone(o, 78, t, .9, 1.1, { to: 34, at: .06 }); hiss(o, t + .1, .16, 1.4, { type: 'lowpass', f: 900, to: 160, at: .12 }); }, fizz: (o, t) => { hiss(o, t, .16, 1.5, { type: 'highpass', f: 3800, to: 5600, at: .12 }); },
   splash: (o, t) => { hiss(o, t, .5, .5, { type: 'lowpass', f: 1400, to: 300 }); for (let i = 0; i < 5; i++) tone(o, 500 + Math.random() * 700, t + .1 + i * .07, .08, .06, { to: 1500 }); },
+  /** One soft footstep: the heel, then the sole. */
+  step: (o, t) => { tone(o, 108, t, .42, .09, { to: 58 }); hiss(o, t, .30, .06, { type: 'lowpass', f: 620, q: .7, to: 240 }); hiss(o, t + .055, .12, .07, { f: 1500, q: .8, to: 800, at: .012 }); },
+  drip: (o, t) => { tone(o, 760, t, .26, .07, { to: 1550 }); tone(o, 1180, t + .09, .09, .09, { to: 1900 }); },
+  /** A short pour. */
+  water: (o, t) => { hiss(o, t, .22, .5, { type: 'lowpass', f: 900, q: .8, to: 1500, at: .08 }); for (let i = 0; i < 7; i++) tone(o, 420 + i * 55 + Math.random() * 160, t + .05 + i * .06, .07, .05, { to: 900 + i * 60 }); },
   /** A wet brush across wood. */
   brush: (o, t) => { hiss(o, t, .30, .17, { f: 1500, q: .7, to: 2600, at: .05 }); hiss(o, t + .13, .20, .15, { f: 2300, q: .7, to: 1100, at: .04 }); },
   /** The engine's whistle, one short and one long: a soft chord with steam in it, heard from inside the cab. */
