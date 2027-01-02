@@ -24,7 +24,7 @@ trunk((-10.76, 2.34, 0), (.66, .50, .46), 0, M); dove(-10.70, 2.34, .462, -20, M
 # ---- south: the linking rings, with a star cabinet on each side
 empty('rings', (-7.55, -W + .0250, 1.64), (0, 0, 180)); starcab(-9.58, -2.28, 180, M); starcab(-4.92, -2.28, 180, M, cloth_='velvet')
 # ---- east: scenery that's waiting its turn
-flatback(-4.44, 1.92, -90, 1.30, 2.90, M, 5); worklight(-4.62, -1.42, M, 1.72, 20)
+flatback(-4.44, 1.92, -90, 1.30, 2.90, M, 4); worklight(-4.62, -1.42, M, 1.72, 20)
 for s in (-1, 1): box('ja', (.040, .13, TE + .10), (X1 - .020, s * (HE + .065), (TE + .10) / 2), oak, bevel=.008, grain=False); wall('y', s * HE, X1, XE, 0, TE, M['velvet'], face=-s)
 box('jh', (.045, 2 * HE + .30, .15), (X1 - .0225, 0, TE + .075), oak, bevel=.010, grain=False); slab(X1, XE, -HE, HE, TE, M['velvet'], up=False); slab(X1, XE, -HE, HE, 0, M['boards'])
 # ---- west: the curtain. The game draws the part that goes up; the rest of it hangs at the sides

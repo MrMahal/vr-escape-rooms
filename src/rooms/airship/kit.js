@@ -17,7 +17,7 @@ export function enamel(c, w, h, tone = TEAL) {
   for (const [x, y] of [[m * 1.8, m * 1.8], [w - m * 1.8, m * 1.8], [m * 1.8, h - m * 1.8], [w - m * 1.8, h - m * 1.8]]) { c.fillStyle = GOLD; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 4 === 0 ? m * 1.5 : i % 2 ? m * .42 : m * .85; c.lineTo(x + r * Math.sin(a), y - r * Math.cos(a)); } c.closePath(); c.fill(); }
 }
 /** A sign in a brass-edged walnut frame, w by h metres. */
-export function sign(w, h, draw, { px = 1800, k = .96 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .028, h + .028, .016, walnut()), e = box(w + .010, h + .010, .017, brass()); b.position.z = -.0092; e.position.z = -.0090; m.add(b, e); m.tex = t; return m; }
+export function sign(w, h, draw, { px = 1800, k = .96 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .028, h + .028, .016, walnut()), e = box(w + .010, h + .010, .0155, brass()); b.position.z = -.0092; e.position.z = -.00825; /* the brass stays inside the wood at the back */ m.add(b, e); m.tex = t; return m; }
 /** Two thin legs so a sign can stand on a table. */
 export function legs(o, w, h, drop) { for (const s of [-1, 1]) { const c = cyl(.009, drop + h * .6, brass(), .009, 12); c.position.set(s * w * .36, -h / 2 - drop / 2 + h * .30, -.026); const f = cyl(.026, .010, brass(), .022, 20); f.position.set(s * w * .36, -h / 2 - drop + .005, -.026); o.add(c, f); } return o; }
 const ARROW = { '<': -1, '>': 1 };

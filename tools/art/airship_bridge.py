@@ -33,7 +33,7 @@ for (a, b), (c, d) in zip(P, P[1:]):
 cyl('bp', .018, .94, (*P[-1], .57), gold, seg=10); sphere('bpk', .032, (*P[-1], 1.07), gold, seg=12)
 # boards on the walls
 board('y', W, -13.72, 1.60, 1.96, 1.38, M, -1); empty('winds', (-13.72, W - .0625, 1.60)); board('y', -W, -13.72, 1.58, 1.42, 1.42, M, 1, mat='teal'); empty('cells', (-13.72, -W + .0625, 1.58), (0, 0, 180))
-roundwall(X1, -1, -W, W, H, M['boards']); hoop(X1 - .075, X1 + .02, MR - .004, MR + .13, gold); [box('pt', (.080, .105, H), (X1 - .040, y, H / 2), wood, bevel=.008, grain=False) for y in (-W + .055, W - .055)]; [box('rl', (.052, 2 * W, .11), (X1 - .026, 0, z), wood, bevel=.006, grain=False) for z in (2.42, H - .05)]
+roundwall(X1, -1, -W, W, H, M['boards']); hoop(X1 - .075, X1, MR - .004, MR + .13, gold); [box('pt', (.080, .105, H), (X1 - .040, y, H / 2), wood, bevel=.008, grain=False) for y in (-W + .055, W - .055)]; [box('rl', (.052, 2 * W, .11), (X1 - .026, 0, z), wood, bevel=.006, grain=False) for z in (2.42, H - .05)]
 board('x', X1, 2.14, 1.62, 1.36, 1.30, M, -1); empty('bearings', (X1 - .0625, 2.14, 1.62), (0, 0, -90)); empty('steps', (X1 - .0125, -2.10, 1.70), (0, 0, -90))
 # the wheel, the sight, and the engine telegraph
 HX, HY = -17.72, 1.72; lathe('hb', [(0, 0), (.20, 0), (.20, .04), (.13, .07), (.10, .14), (.09, .80), (.12, .88), (.10, .92), (0, .93)], (HX, HY, 0), wood, seg=28); [ring(r, .012, z, (HX, HY, 0), gold, h=.02, seg=28) for r, z in ((.205, .010), (.126, .872))]; box('hbk', (.15, .10, .30), (HX, HY, 1.02), wood, bevel=.012, grain=False); cyl('hax', .024, .22, (HX - .06, HY, 1.08), gold, seg=16, rot=(0, 90, 0)); w = shipwheel('wheel', (HX - .13, HY, 1.08), 90, M, .40, 'static')

@@ -11,7 +11,7 @@ export function washi(c, w, h, tone = PAPER) { c.fillStyle = tone; c.fillRect(0,
 /** Black lacquer with a gold line. */
 export function urushi(c, w, h, tone = LAC) { c.fillStyle = tone; c.fillRect(0, 0, w, h); const q = c.createLinearGradient(0, 0, w * .5, h); q.addColorStop(0, 'rgba(255,220,200,.10)'); q.addColorStop(1, 'rgba(0,0,0,.10)'); c.fillStyle = q; c.fillRect(0, 0, w, h); const m = Math.max(8, Math.min(22, Math.min(w, h) * .022)); c.strokeStyle = GOLD; c.lineWidth = m * .38; c.strokeRect(m, m, w - 2 * m, h - 2 * m); }
 /** A sign in a black lacquer frame, w by h metres. */
-export function sign(w, h, draw, { px = 1800, k = .96 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .026, h + .026, .016, lacquer()), e = box(w + .010, h + .010, .017, gold()); b.position.z = -.0092; e.position.z = -.0090; m.add(b, e); m.tex = t; return m; }
+export function sign(w, h, draw, { px = 1800, k = .96 } = {}) { const t = canvasTex(Math.round(w * px), Math.round(h * px), draw), m = lit(w, h, t, k), b = box(w + .026, h + .026, .016, lacquer()), e = box(w + .010, h + .010, .0155, gold()); b.position.z = -.0092; e.position.z = -.00825; m.add(b, e); m.tex = t; return m; }
 /** A title with a line or two under it. */
 export const notice = (title, words, w, h, opt) => sign(w, h, (c, a, b) => { washi(c, a, b); cin(c, title, a / 2, b * .34, b * .21, RED, a * .86); say(c, words, a / 2, b * .41, b * .90, b * .20, INK, a * .88); }, opt);
 /** Two thin legs so a sign can stand on a table. Goes behind it. */
