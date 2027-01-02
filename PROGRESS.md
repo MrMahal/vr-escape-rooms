@@ -10,6 +10,8 @@
   5. Every puzzle: one answer, or any answer that fits the rule is accepted.
   6. Headset, phone and computer together in one game, in every room.
   7. Look with my own eyes: through every doorway both ways, from corners, sitting down.
+  - **Standing at 06:25 UTC, 2 Jan.** Done: 2 (easy and hard; medium again at the end), 4 (all 22). 1 passed for 15 rooms with the mouse, the rest are running. 3, 5, 6 are running, one job per room, never more than four browsers at once (more makes them crash and looks like game faults). New tests: `pair.mjs` (two people on the same things at the same moment), `trio.mjs` (computer, headset, and a phone that joins halfway, whole room), `resume.mjs` (save and come back after every puzzle), `words.mjs` (every sign and hint to a text file), `look.mjs` (contact sheets of each doorway and room).
+  - Nothing since commit 0e2d88d is live yet. To publish: re-record the four reworded hints (samurai cranes_2, airship gores_2, temple offerings_2, train telegraph_2), `story.mjs` for those rooms, build, push.
 - **All 22 rooms have new voices (2 Jan 2027).** Saved games, score sheet, rescue and tiles went live in the same night. Nothing is queued. A new voice, or a changed line, always goes: record (see Voices), copy into `docs/voice/<room>`, time the ending (`endsAfter`, and `when` if the room has cues), `node test/endings.mjs <room>`, `node test/story.mjs <room>`, publish.
 - **`test/endings.mjs [room]`** plays an ending on a pretend clock: nothing may jump, and the "You escaped" card mustn't cover the speech or keep you waiting. It found the mother dinosaur popping up twice and the West's card coming eight seconds early.
 - **2 Jan 2027, from the owner's first long play on the Quest (Palace, Time Machine):**
@@ -185,6 +187,11 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - `DUO=guest` makes the robot the one who joined. Pair tests draw at 2 to 3 frames a second, so never run them beside a bake; `game.tapMs` stretches the tap time for them.
 - A puzzle that depends on *how long* something rests (safe dial) is decided by the screen of whoever last touched it, then shared.
 - `?broker=host:port` points at a different introduction service (tests run their own).
+
+### Who decides, since 2 Jan
+Two people pressing the same things at the same moment used to drift apart: each screen did its own press first and the friend's second. Now the host (whoever started the game) settles the order of presses. A friend's press goes to the host and is done when it comes back, about a tenth of a second. If the host has gone silent for a second and a half it is done at once instead. Picking up, putting down and turning still happen straight away. Every two seconds, when all is quiet, the host says how its room stands (`state`), and a friend's screen that has stood differently twice running puts itself right (`tidy`). Before any press, whatever was due to have finished by then is finished first (`catchUp`), and only that: pushing everything forward made one screen refuse a press the other took. Presses that came to nothing aren't written down.
+
+Saved games and late joiners replay the same record. It carries times, so what was refused then because something was still moving is refused again. Pieces of a finished puzzle aren't in it, so they can lie in another right order.
 
 ### Double check of joining, 31 Dec
 The owner asked whether adding another player really works and is easy. It mostly did, but these were real faults and are fixed:
