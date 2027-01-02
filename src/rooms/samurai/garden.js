@@ -11,6 +11,7 @@ export function petals(n, b, size = .030) {
 export function buildGarden(T, S, view) {
   const g = T.game, R = T.rand, st = T.mid = {}, at = placer(S, view), lv = T.level;
   T.maps[1] = { spawn: { x: -4.9, z: 0, yaw: Math.PI / 2 }, zones: [[-10.80, -4.52, -.92, .86], [-10.62, -8.22, -2.35, -.80], [-6.24, -4.60, -2.30, -.80], [-12.65, -10.70, -.42, .42]], blocks: [[-9.60, -8.90, -1.78, -1.06], [-9.62, -8.38, -2.6, -1.74]] }; T.maps[1].zones[3].open = () => T.gates[1]; T.guard(1, 'stones', [-12.2, -10.55, -.95, .95], 4.4);
+  { const r = new THREE.Mesh(new THREE.RingGeometry(1.205, 1.24, 72), new THREE.MeshBasicMaterial({ color: 0x010101, side: THREE.DoubleSide })); r.rotation.y = Math.PI / 2; r.position.set(-11.565, .94, 0); r.name = 'slotback'; view.add(r); } // closes the slot the round gate slides into, which let daylight in down one side
   { const p = petals(34, new THREE.Box3(V(-10.8, .02, -1.2), V(-4.6, 3.6, 5.0))); view.add(p); T.onTick((dt, t) => { if (T.current === 1) p.tick(t); }); }
 
   // ---- 4. straw mats

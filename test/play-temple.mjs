@@ -25,7 +25,7 @@ if (doing('sun')) {
   if (process.env.SKIP) for (const i of process.env.SKIP.split(',')) await ev(i => game.theme.solve(i, true), i); else
   { for (const k of await ev(() => game.theme.sun.path)) { const v = await ev(k => { const r = game.theme.sun.ch[k]; return r.okv; }, k); await turn(`${s}.ch[${k}]`, v, 'channel ' + k, 4); if (await ev(() => game.theme.sun.wet().out >= 0)) break; } await solved('water'); }
   await use(s + '.rings[0]', 'gold ring'); for (let i = 0; i < 2; i++) await turn(`${s}.rings[${i}]`, await ev(k => game.theme.sun.rings[k].want, i), 'ring ' + i); await solved('shadow');
-  for (const [m, t] of [['m1', 0], ['m2', 1]]) { await use(`${s}.${m}`, 'mirror ' + m); await wait(200); await putAt(`${s}.turn[${t}].slot`, 'stand ' + t); } for (let i = 0; i < 3; i++) await turn(`${s}.turn[${i}]`, await ev(k => game.theme.sun.turn[k].want, i), 'stand ' + i); await solved('mirrors');
+  for (const [m, t] of [['m1', 0], ['m2', 1]]) { await use(`${s}.${m}`, 'mirror ' + m); await wait(200); await putAt(`${s}.turn[${t}].slot`, 'stand ' + t); } for (let i = 0; i < 3; i++) if (!await ev(() => game.theme.solved.has('mirrors'))) /* one setting of the second stand sends the light straight to the eye, which opens the door just the same */ await turn(`${s}.turn[${i}]`, await ev(k => game.theme.sun.turn[k].want, i), 'stand ' + i); await solved('mirrors');
 }
 if (doing('sanctum')) {
   if (level !== 'easy') { await ev(() => { const t = game.theme, k = t.sanct.step.findIndex((s, i) => i !== t.sanct.walk[0]); game.loco.place(t.sanct.step[k].p.x, t.sanct.step[k].p.z); }); await wait(1200); if (await ev(() => game.theme.sanct.prog())) { fails++; say('FAIL wrong step counted'); } }

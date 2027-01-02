@@ -9,6 +9,7 @@ const P2 = L => L.map(q => new THREE.Vector2(...q));
 export function buildEngine(T, S, view) {
   const g = T.game, R = T.rand, st = T.eng = {}, at = placer(S, view), lv = T.level;
   T.maps[1] = { spawn: { x: -5.0, z: 0, yaw: Math.PI / 2 }, zones: [[-10.88, -4.55, -2.64, 2.64], [-12.5, -10.78, -.42, .42]], blocks: [[-10.14, -7.16, -3, -1.72], [-11.2, -10.0, -3, -1.80], [-6.14, -4.50, -3, -1.04], [-11.2, -10.02, 1.94, 3], [-5.26, -4.2, 1.62, 3]] }; T.maps[1].zones[1].open = () => T.gates[1]; T.guard(1, 'sparks', [-12.0, -10.72, -1.3, 1.3], 3.6);
+  { const r = new THREE.Mesh(new THREE.RingGeometry(1.205, 1.255, 72), new THREE.MeshBasicMaterial({ color: 0x0b0b0c, side: THREE.DoubleSide })); r.rotation.y = Math.PI / 2; r.position.set(-11.5475, .94, 0); r.name = 'slotback'; view.add(r); } // closes the slot the shutter slides into, which had a finger's width of daylight down one side
   view.add(motes(36, new THREE.Box3(V(-11, .3, -2.8), V(-4.4, 2.8, 2.8)), { size: 4, color: 0xffd9a8, opacity: .18 }));
 
   // ---- 4. drive belts: a twist turns the next wheel the other way

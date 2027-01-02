@@ -1,3 +1,4 @@
+import { cleanWheels } from '../../core/clean.js';
 import * as THREE from 'three';
 import * as audio from '../../core/audio.js';
 import { flameMesh } from '../../core/theme.js';
@@ -61,7 +62,7 @@ export function buildStudy(T, S, view) {
   });
   // ---- 3. the riddle casket
   const cq = S.get('casket'); const letters = 'ABCDEFGHIKLMNOPRSTUVWY'; const rid = R.pick(RIDDLES); st.word = rid[0]; st.drums = [];
-  const pool = [0, 1, 2, 3].map(i => { const s = new Set([rid[0][i]]); while (s.size < 8) s.add(letters[R.int(letters.length)]); return R.shuffle([...s]); });
+  const pool = cleanWheels([0, 1, 2, 3].map(i => { const s = new Set([rid[0][i]]); while (s.size < 8) s.add(letters[R.int(letters.length)]); return R.shuffle([...s]); }), rid[0], letters);
   const brass = mat(0xc99542, .3, 1);
   pool.forEach((L, i) => { let start = R.int(8); if (L[start] === rid[0][i]) start = (start + 1) % 8; const t = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = '#c39a52'; c.fillRect(0, 0, w, h); for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#c9a35d' : '#bd9249'; c.fillRect(k * 128, 0, 128, h); c.fillStyle = '#1c0f05'; c.font = '700 92px Cinzel'; c.textAlign = 'center'; c.save(); c.translate(k * 128 + 64, 64); c.rotate(Math.PI / 2); c.fillText(L[k], 0, 32); c.restore(); c.fillStyle = 'rgba(60,34,8,.6)'; c.fillRect(k * 128 - 2, 0, 4, h); } }); const m = new THREE.MeshStandardMaterial({ map: t, roughness: .38, metalness: .55 }); m.userData.hover = { value: 0 }; const d = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(.031, .031, .040, 40, 1), [m, brass, brass]); c.rotation.z = Math.PI / 2; { const G = c.geometry, a = G.groups; const n = a[0].count, t = G.index.count; G.clearGroups(); G.addGroup(0, n, 0); G.addGroup(n, t - n, 1); } d.add(c); d.position.set((i - 1.5) * .050, .068, .121); cq.add(d); hoverable(d);
     // face k sits at angle (k+.5)/8 round the drum; turn it to face the player

@@ -1,4 +1,5 @@
 // The nine puzzles of the Magician's Theatre: making them, checking them and working out what to say next.
+import { rudeGrid } from '../../core/clean.js';
 const range = n => [...Array(n).keys()], shuffle = (L, R) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; }, pick = (L, R) => L[Math.floor(R() * L.length)];
 
 // ---- 1. mind-reading cards. Card i holds every number with that bit in it, so the first numbers of the right cards add up to the answer.
@@ -16,7 +17,7 @@ export function slide(w, h, g, [col, i, d]) { const a = [...g], n = col ? h : w,
 export const slides = (w, h) => [...range(h).flatMap(i => [[0, i, 1], [0, i, -1]]), ...range(w).flatMap(i => [[1, i, 1], [1, i, -1]])];
 export function makeMarquee(R, lv) {
   const [w, h, k] = { easy: [4, 3, 3], medium: [4, 4, 4], hard: [5, 4, 5] }[lv], words = shuffle(w === 4 ? FOUR : FIVE, R).slice(0, h), goal = words.join('').split(''), W = slides(w, h);
-  for (;;) { let g = goal; const did = []; while (did.length < k) { const m = pick(W, R), p = did.at(-1); if (p && p[0] === m[0] && (p[1] === m[1] || did.length > 1 && did.at(-2)[0] === m[0])) continue; g = slide(w, h, g, m); did.push(m); } const s = sort(w, h, g, goal, k); if (s && s.length >= k - (lv === 'easy' ? 1 : 1)) return { w, h, words, goal, start: g, k: s.length }; }
+  for (;;) { let g = goal; const did = []; while (did.length < k) { const m = pick(W, R), p = did.at(-1); if (p && p[0] === m[0] && (p[1] === m[1] || did.length > 1 && did.at(-2)[0] === m[0])) continue; g = slide(w, h, g, m); did.push(m); } if (rudeGrid(g, w)) continue; const s = sort(w, h, g, goal, k); if (s && s.length >= k - (lv === 'easy' ? 1 : 1)) return { w, h, words, goal, start: g, k: s.length }; }
 }
 /** The shortest way home, worked out from both ends at once. Gives null if it's further than `far` slides. */
 export function sort(w, h, g, goal, far = 7) {
