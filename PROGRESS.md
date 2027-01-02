@@ -2,6 +2,14 @@
 
 ## Where we are
 
+- **NOW: deep glitch hunt (asked for 2 Jan, 4.30 a.m.).** The owner found in two rooms what thorough checks had missed. Why: every room was tested a section at a time by a robot that solves and walks on; nobody wandered. A scheduled task wakes this session at 2, 6, 11, 16 and 21 UK time after each usage reset; delete it when this is finished. Finish with a really short summary. To do, for all 22 rooms, mending whatever turns up:
+  1. `WANDER=1`: whole games in one sitting, mouse and headset, where the robot strolls back through every open door, looks about, carries things off, opens the menu and asks for hints between moves.
+  2. `test/monkey.mjs`: presses anything in any order, drops things anywhere, then checks the game can still be finished and nothing is lost.
+  3. Save and come back after every puzzle.
+  4. Words against what's really there: every sign and hint on easy, medium and hard.
+  5. Every puzzle: one answer, or any answer that fits the rule is accepted.
+  6. Headset, phone and computer together in one game, in every room.
+  7. Look with my own eyes: through every doorway both ways, from corners, sitting down.
 - **All 22 rooms have new voices (2 Jan 2027).** Saved games, score sheet, rescue and tiles went live in the same night. Nothing is queued. A new voice, or a changed line, always goes: record (see Voices), copy into `docs/voice/<room>`, time the ending (`endsAfter`, and `when` if the room has cues), `node test/endings.mjs <room>`, `node test/story.mjs <room>`, publish.
 - **`test/endings.mjs [room]`** plays an ending on a pretend clock: nothing may jump, and the "You escaped" card mustn't cover the speech or keep you waiting. It found the mother dinosaur popping up twice and the West's card coming eight seconds early.
 - **2 Jan 2027, from the owner's first long play on the Quest (Palace, Time Machine):**
