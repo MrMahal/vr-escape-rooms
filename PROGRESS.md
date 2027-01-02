@@ -2,7 +2,7 @@
 
 ## Where we are
 
-- **Live 2 Jan 2027, about 3 in the morning (commit 7208923):** saved games, score sheet, rescue, tiles, and new voices for time, dino, train, sleuth, apartment, galleon. **Still to do: the other 16 voices.** For each room: record (see Voices), copy into `docs/voice/<room>`, time the ending, `node test/endings.mjs <room>`, `node test/story.mjs <room>`, publish. Until a room is done it keeps its old voice and nothing is broken.
+- **All 22 rooms have new voices (2 Jan 2027).** Saved games, score sheet, rescue and tiles went live in the same night. Nothing is queued. A new voice, or a changed line, always goes: record (see Voices), copy into `docs/voice/<room>`, time the ending (`endsAfter`, and `when` if the room has cues), `node test/endings.mjs <room>`, `node test/story.mjs <room>`, publish.
 - **`test/endings.mjs [room]`** plays an ending on a pretend clock: nothing may jump, and the "You escaped" card mustn't cover the speech or keep you waiting. It found the mother dinosaur popping up twice and the West's card coming eight seconds early.
 - **2 Jan 2027, from the owner's first long play on the Quest (Palace, Time Machine):**
   - Palace, third doorway: a "screen" across the room was the painted garden of room 1, whose ring my own sky work of 1 Jan had closed right through room 3. Two plants also stuck through walls. Both fixed and live. `test/inway.mjs` now looks for pieces of one room inside another.
@@ -138,6 +138,8 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - Set-up (about 10 minutes): a Python 3.12 venv with `kokoro-onnx misaki[en] faster-whisper librosa lameenc soundfile torch==2.6.0` and spaCy's `en_core_web_sm`; `kokoro-v1.0.onnx` and `voices-v1.0.bin` from github.com/thewh1teagle/kokoro-onnx (release `model-files-v1.0`).
 - **Words with two sounds and unusual names have to be looked at, not listened to.** Whisper writes "Take a bow" whichever way it's said. `say.json` holds the right sounds (`[bow](/bˈW/)`). For a new room, print what misaki makes of every name and of bow, row, wind, read, live, close, used, tear and lead. On 2 Jan that turned up "take a bow" said like a bow tie, three "read"s said "red", and Pilar said like "pillar".
 - A countdown needs a breath of its own at 0.78 speed (`SLOW` in `speak.py`), and its last word something to start from: "And one."
+- `squeeze()` in `speak.py` brings any pause inside a breath down to about half a second. The octopus and the dormouse trail off in a whisper that isn't quite silence, so their gaps had grown to .86 s. A line said faster than 218 words a minute is said again slower by itself.
+- A line with an apostrophe in a `'...'` string stops the whole room loading, and nothing but opening the room shows it. Run `node --check` on changed files, and a story test on the room.
 - Never say one short sentence on its own: it comes out clipped or flat. `breaths()` puts neighbours together.
 - **Pace:** about 4 syllables a second is right for a clue heard once in a headset (3.6 to 4.2). Over 4.4 sounds rushed. The speeds in `cast.json` were set from that on 2 Jan.
 - After recording a room, its ending has to be timed again: `g.finish()` in most rooms is a plain number of seconds (`g.finish(); }, 26)`), in the others it's `endsAfter`. It must be later than the start of the speech plus its length plus a second or so. The West and a few others used to cut the speech off.
