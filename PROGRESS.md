@@ -8,6 +8,7 @@
   - Tapping a second room before the first had loaded used to leave both in the scene. `game.turn` stops that (`test/race.mjs`).
   - Tiles keep their description; how you got on goes underneath.
   - **Saved games and score sheet:** `src/core/keep.js` (storage), `src/core/books.js` (headset panels), `src/page.js` (start page). Any number of saves per room, each with a name. The game also keeps a spare by itself (newest three). Scores: every finish, with name, level, time, hints. All of it stays in that browser; nothing is shared between devices. Old saves and best times are brought forward (`bringForward`); a best time under a minute is nonsense and is dropped. `test/books.mjs pc|phone|vr`.
+  - Footsteps, drips and poured water were asked for by name in four rooms but never existed, so they came out as a clock's tick. They're real now (`step`, `drip`, `water` in `audio.js`). `test/sounds.mjs` is in the full run but not in a single room's run: run it after adding any room.
   - Time Machine: the calendar sign only mentions patch sizes that are there; the mouse puzzle's sign says the goal first. Every mouse board has one finishing position and can't be done with a gate shut (540 boards searched).
 - **Live:** https://mrmahal.github.io/vr-escape-rooms/ (repo public, Pages on). First tried on a real Quest on 26 Dec 2026.
 - **All six themes are published:** Clockmaker's Mansion, Lost Temple, Wizard's Academy, Maharaja's Palace, Halcyon Station (space), Museum Heist. Each played start to finish by the robot with a mouse and on a pretend Quest 3.
@@ -134,6 +135,9 @@ Written 31 Dec: code `src/rooms/samurai.js`, `src/rooms/samurai/{kit,script,hall
 - How to record a room: `node test/lines.mjs <room> lines.json`, then `speak.py`. It listens back to each line with Whisper, prints how much was heard right, tries again if it's under 98.5%, and prints `LOW` if it stays under 97%. It also prints when each sentence of the ending starts: set `when` and `endsAfter` in `src/rooms/<room>.js` from that.
 - Set-up (about 10 minutes): a Python 3.12 venv with `kokoro-onnx misaki[en] faster-whisper librosa lameenc soundfile torch==2.6.0` and spaCy's `en_core_web_sm`; `kokoro-v1.0.onnx` and `voices-v1.0.bin` from github.com/thewh1teagle/kokoro-onnx (release `model-files-v1.0`).
 - Never say one short sentence on its own: it comes out clipped or flat. `breaths()` puts neighbours together.
+- **Pace:** about 4 syllables a second is right for a clue heard once in a headset (3.6 to 4.2). Over 4.4 sounds rushed. The speeds in `cast.json` were set from that on 2 Jan.
+- After recording a room, its ending has to be timed again: `g.finish()` in most rooms is a plain number of seconds (`g.finish(); }, 26)`), in the others it's `endsAfter`. It must be later than the start of the speech plus its length plus a second or so. The West and a few others used to cut the speech off.
+- **Recording takes about two hours for all 22 rooms** and 1.7 GB for each copy of `speak.py`. Two at once, with one browser test beside them, is all this machine holds; more than that and tests die with "Target crashed", which says nothing about the game.
 - **The voice has its own path to the speakers** (`say` in `audio.js`). It used to share a compressor with every other sound, so it swelled and dipped with each tick of a clock. The music steps back while anyone's talking.
 
 ### Lessons from themes 7 to 12
