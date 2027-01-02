@@ -156,7 +156,7 @@ export class Interact {
     audio.unlock(); this.brush(p); if (p.held) { if (p.keep) p.btn = btn; return !p.isMouse; } if (p.grabbed && !p.isMouse) return true; p.btn = btn;
     if (p.isHand && this.onWatch(p)) { this.game.toggleMenu(); return true; }
     if (p.panel) { p.panel.pan.press(p.panel.index); if (p.panel.index >= 0) { audio.play('click', p.dot.position, .5); p.pulse(.4, 15); } return true; }
-    const t = p.hover; if (t && t.enabled) { const N = this.game.net; this.game.lastAction = performance.now(); if (t.kind === 'item') { N.act('g', t, p); t.grab(p); p.heldAt = performance.now(); p.keep = false; } else if (t.kind === 'rotary') { N.act('b', t, p); t.begin(p); } else { p.pulse(.5, 25); if (!t.mine) N.act('p', t, p); t.onPress?.(p); } return true; }
+    const t = p.hover; if (t && t.enabled) { const N = this.game.net; this.game.lastAction = performance.now(); if (t.kind === 'item') { N.act('g', t, p); t.grab(p); p.heldAt = performance.now(); p.keep = false; } else if (t.kind === 'rotary') { N.act('b', t, p); t.begin(p); } else { p.pulse(.5, 25); N.press(t, p); } return true; }
     if (btn === 'trigger' && !p.isMouse && this.game.playing) { p.aiming = true; return true; } return false;
   }
   /** Trigger and grip both pick things up, and it's easy to brush one while holding with the other. Only the one that took hold lets go, except that a pull of the other right on the spot puts the thing there. */
@@ -174,7 +174,7 @@ export class Interact {
   tapHolding(p) {
     const g = this.game, h = p.held; let ph = null; for (const pan of g.panels) { const hit = pan.hit(p.ray); if (hit && (!ph || hit.dist < ph.dist)) ph = { ...hit, pan }; } if (ph) { if (ph.index >= 0) audio.play('click', null, .5); return ph.pan.press(ph.index); } if (!g.playing) return; const back = () => { p.dropNext = 'home'; this.release(p); }; if (this.target(p)) { p.dropNext = true; return this.release(p); }
     const page = h.page; if (page && h.raycast(p.ray, REACH) !== null) return back();
-    const t = this.pick(p).thing; if (t?.enabled && t.kind !== 'item') { if (t.kind !== 'rotary') { p.hover = t; g.lastAction = performance.now(); if (!t.mine) g.net.act('p', t, p); return t.onPress?.(p); } const free = { i: 0 }; g.net.act('b', t, free); t.begin(p); g.net.act('e', t, free, 1); return t.end(p, true); }
+    const t = this.pick(p).thing; if (t?.enabled && t.kind !== 'item') { if (t.kind !== 'rotary') { p.hover = t; g.lastAction = performance.now(); return g.net.press(t, p); } const free = { i: 0 }; g.net.act('b', t, free); t.begin(p); g.net.act('e', t, free, 1); return t.end(p, true); }
     if (page && !g.loco.aim(p)) return back(); if (!this.walk(p) && !this.toldKeep) { this.toldKeep = true; g.toast("You're still holding that. Tap where it goes, or press Put back.", 5); }
   }
   walk(p) { const g = this.game, f = g.loco.aim(p) ?? g.loco.towards(p); if (!f) return false; g.loco.teleport(f); g.input.zoomTo = 1; g.input.zoomWas = 1; return true; }
