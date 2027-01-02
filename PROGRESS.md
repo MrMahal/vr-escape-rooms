@@ -2,6 +2,8 @@
 
 ## Where we are
 
+- **Live 2 Jan 2027, about 3 in the morning (commit 7208923):** saved games, score sheet, rescue, tiles, and new voices for time, dino, train, sleuth, apartment, galleon. **Still to do: the other 16 voices.** For each room: record (see Voices), copy into `docs/voice/<room>`, time the ending, `node test/endings.mjs <room>`, `node test/story.mjs <room>`, publish. Until a room is done it keeps its old voice and nothing is broken.
+- **`test/endings.mjs [room]`** plays an ending on a pretend clock: nothing may jump, and the "You escaped" card mustn't cover the speech or keep you waiting. It found the mother dinosaur popping up twice and the West's card coming eight seconds early.
 - **2 Jan 2027, from the owner's first long play on the Quest (Palace, Time Machine):**
   - Palace, third doorway: a "screen" across the room was the painted garden of room 1, whose ring my own sky work of 1 Jan had closed right through room 3. Two plants also stuck through walls. Both fixed and live. `test/inway.mjs` now looks for pieces of one room inside another.
   - The freeze (dark grey picture that moves with your head) was never reproduced. That's what a headset shows when the page stops drawing. So now: every part of a frame runs in `game.safe()`, faults go in the log as `ERROR`, a recentre puts you back where you were, and standing outside the walls for 2.5 s brings you back. If the picture itself is lost, `game.gone()` keeps the game and the page starts again with it waiting. `test/heal.mjs` forces each one. Ask for the `?report` page if it ever happens again.
