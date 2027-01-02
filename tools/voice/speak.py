@@ -10,7 +10,7 @@ K = Kokoro.from_session(ort.InferenceSession(models + '/kokoro-v1.0.onnx', o, pr
 EAR = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=N, download_root=models + '/wh')
 SLOW = {'theatre': ['Ready?', 'Three.', 'Two.', 'And one.']}.get(room, [])  # said in a breath of their own, and not hurried
 BEATS = json.load(open(HERE + '/beats.json')).get(room, {})  # for an ending: seconds to wait after a sentence, where there's something to look at
-SAY = json.load(open(HERE + '/say.json')) if os.path.exists(HERE + '/say.json') else {}  # how to say a name it gets wrong
+SAY = json.load(open(HERE + '/say.json')) if os.path.exists(HERE + '/say.json') else {}  # how to say a name it gets wrong, or a word with two sounds (take a bow, read the card). Whisper can't hear those mistakes: look at the sounds themselves
 def phon(t):
     for a, b in SAY.items(): t = re.sub(rf'\b{re.escape(a)}\b', b, t)
     return G(t)[0].strip()
@@ -92,7 +92,10 @@ if __name__ == '__main__':
             x = take(t, C['speed'] * sp, big, .36); r, c, heard = listen(x, t)
             if best is None or r + c * .25 > best[0]: best = (r + c * .25, x, r, c, heard)
             if r > .985: break
-        _, x, r, c, heard = best
+        _, x, r, c, heard = best; pace = len(t.split()) / (len(x) / SR) * 60
+        if pace > 218 and k != 'ending':  # short words, said at a gallop
+            y = take(t, C['speed'] * max(.86, 212 / pace), 170, .40); q = listen(y, t)
+            if q[0] >= r - .01: x, r, c, heard = y, *q
         if k == 'ending':
             if BEATS: x = wait(x, t, BEATS)
             at = starts(x, t); print('\n'.join(f'      {at[i][0] + .05:5.1f}  {s}' if i in at else f'        ?    {s}' for i, s in enumerate(sentences(t))))

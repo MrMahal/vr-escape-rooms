@@ -65,7 +65,7 @@ export function buildSanctum(T, S, view) {
   st.boat = new Socket(g, view, S.pos('boat'), { radius: .32, quat: E(0, Math.PI / 2, 0), accepts: it => it === st.idol, sound: 'place', onPut: (it, inst) => { if (!inst) T.solve('idol'); } });
   const L = S.get('exitL'), Rr = S.get('exitR'); T.puzzle('idol', 2, ['offerings'], ["The bars are up. The Sleeping Sun can finally leave his cupboard.", 'There is a golden boat on the altar in the middle of the room, with a seat just his size.', 'Pick up the golden idol and set him down in the boat on the altar.'], inst => {
     force(st.idol, st.boat); st.idol.enabled = false; st.boat.enabled = false; const t1 = V(1.35, 1.08, .82), day = k => S.tint.value.set(1, 1, 1).lerp(t1, k), a0 = L.quaternion.clone(), b0 = Rr.quaternion.clone(), doors = k => { L.quaternion.copy(a0).multiply(E(0, -1.75 * k, 0)); Rr.quaternion.copy(b0).multiply(E(0, 1.75 * k, 0)); }; if (inst) { day(1); doors(1); return; }
-    audio.play('magic', S.pos('boat'), 1); T.anim(6, day, null, .4); T.anim(3.4, doors, null, 1.8); audio.play('stone', L, 1, 1.8); audio.music({ scale: [0, 2, 4, 7, 9], root: 60, beat: 1.0 }); T.anim(1, () => {}, () => T.speak('ending'), 4.5); T.anim(1, () => {}, () => { if (g.theme === T) g.finish(); }, 20);
+    audio.play('magic', S.pos('boat'), 1); T.anim(6, day, null, .4); T.anim(3.4, doors, null, 1.8); audio.play('stone', L, 1, 1.8); audio.music({ scale: [0, 2, 4, 7, 9], root: 60, beat: 1.0 }); T.anim(1, () => {}, () => T.speak('ending'), 4.5); T.anim(1, () => {}, () => { if (g.theme === T) g.finish(); }, 18);
   });
   (T.beds ??= []).push(() => { T.loop('fire', S.pos('brazier2'), .5); T.loop('fire', S.pos('brazier1'), .4); });
 }

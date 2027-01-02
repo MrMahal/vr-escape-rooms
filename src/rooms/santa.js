@@ -11,7 +11,7 @@ import { buildBarn } from './santa/barn.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Santa extends Theme {
-  static id = 'santa'; static lines = LINES; static voice = 'Nutmeg'; static title = "Santa's Workshop"; static guide = 'Nutmeg the robin'; static guideName = 'the robin'; static endsAfter = 52;
+  static id = 'santa'; static lines = LINES; static voice = 'Nutmeg'; static title = "Santa's Workshop"; static guide = 'Nutmeg the robin'; static guideName = 'the robin'; static endsAfter = 48;
   static blurb = "It's Christmas Eve at the top of the world. The snow's stopped, the fire's lit, and the sleigh goes at midnight. There's just one snag. Somebody made the cocoa far too good, and now the whole workshop is fast asleep with nine jobs still to do. Only a robin called Nutmeg stayed awake. It weighs about as much as a biscuit, so it's rather hoping you'll do the lifting.";
   async load(progress) {
     const names = ['santa_shop', 'santa_post', 'santa_barn'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
