@@ -128,6 +128,8 @@ export class Theme {
   /** Each piece of clockwork runs on its own, so one that trips can't stop the rest. */
   tick(dt) { const g = this.game; g.safe('tweens', () => this.step(dt)); g.safe('room', () => this.update?.(dt)); }
   runTicks(dt, t) { const g = this.game, L = this.ticks ?? []; for (let i = 0; i < L.length; i++) try { L[i](dt, t); } catch (e) { g.fault('clockwork ' + i, e); } }
+  /** Get to the end of one tween now, and do what comes after it. */
+  finish(a) { const net = this.game.net, i = this.anims.indexOf(a); if (i < 0) return; this.anims.splice(i, 1); try { a.fn(1); } catch (e) { this.game.fault('tween', e); } if (a.done) try { net.at(Math.min(a.end, net.clock()), a.done); } catch (e) { this.game.fault('after a tween', e); } }
   /** Move every tween on. One that has only just begun waits for the next frame, so none can finish early by the clock. */
   step(dt) { const net = this.game.net; for (const a of [...this.anims]) { if (a.fresh) { a.fresh = false; continue; } a.t += dt; if (a.t < 0) continue; let k = Math.min(1, a.t / a.d); try { a.fn(ease(k)); } catch (e) { this.game.fault('tween', e); k = 1; /* give up on the movement, but still do what comes after it */ } if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) try { net.at(Math.min(a.end, net.clock()), a.done); } catch (e) { this.game.fault('after a tween', e); } } } }
   dispose() {

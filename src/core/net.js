@@ -91,7 +91,7 @@ export class Net {
   }
   // ------------------------------------------------------------ what people do
   /** Note something the player here has just done, and tell the others. */
-  act(kind, t, p, ...x) { if (this.applying || p?.remote) return; const e = [kind, t?.nid ?? 0, p?.i ?? 0, ...x]; this.note(e); if (this.role) { if (kind !== 'm') this.flush(); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), a: this.game.theme?.anims.length ?? 0, e }); } }
+  act(kind, t, p, ...x) { if (this.applying || p?.remote) return; if (this.role && this.game.theme && kind !== 'm') this.catchUp(now()); const e = [kind, t?.nid ?? 0, p?.i ?? 0, ...x]; this.note(e); if (this.role) { if (kind !== 'm') this.flush(); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), a: this.game.theme?.anims.length ?? 0, e }); } }
   /** What's been done so far, for late joiners and saved games. When it gets long, finished puzzles are dropped from it. */
   note(e) { if (this.replaying) return; const t = this.clock(); this.zero ??= t - ((this.log.at(-1)?.[5] ?? 0) + 10) * 1000; this.log.push([e[0], e[1], e[2], e[3] ?? null, e[4] ?? null, Math.round((t - this.zero) / 10) / 100]); if (this.log.length % 1000 === 0) this.log = this.history(true); }
   /** Sliding is continuous, so it goes out a few times a second, with the last spot always sent before letting go. */
@@ -100,8 +100,8 @@ export class Net {
   solved(id) { this.note(['s', 0, 0, id]); if (!this.applying) { const e = ['s', 0, 0, id]; if (this.role) this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
   /** Somebody here has pressed something. */
   press(t, p) {
-    if (t.mine) return t.onPress?.(p); if (this.role !== 'guest' || !this.hub || this.applying || p?.remote || now() < (this.slow ?? 0)) { this.act('p', t, p); return t.onPress?.(p); }
-    this.flush(); const id = ++this.asks, e = ['p', t.nid, p?.i ?? 0]; this.asked.set(id, { t, p, e, at: now() }); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), a: this.game.theme?.anims.length ?? 0, e, id });
+    if (t.mine) return t.onPress?.(p); if (this.role !== 'guest' || !this.hub || this.applying || p?.remote || now() < (this.slow ?? 0)) { this.act('p', t, p); return this.role && !t.enabled ? undefined : t.onPress?.(p); }
+    this.catchUp(now()); this.flush(); const id = ++this.asks, e = ['p', t.nid, p?.i ?? 0]; this.asked.set(id, { t, p, e, at: now() }); this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), a: this.game.theme?.anims.length ?? 0, e, id });
   }
   /** Word has come back (or hasn't, and we've waited long enough): do the press here. */
   pressed(id) { const q = this.asked.get(id); if (!q) return; this.asked.delete(id); this.note(q.e); try { if (q.t.enabled) q.t.onPress?.(q.p); } catch (x) { log('press ' + x.message); console.error(x); } }
@@ -149,7 +149,7 @@ export class Net {
   }
   // ------------------------------------------------------------ every frame
   update(dt) {
-    this.drawn = now(); if (!this.role) return; const g = this.game, T = g.theme; this.t += dt; if (this.asked.size && now() - this.asked.values().next().value.at > 900) { log('host is slow'); this.slow = now() + 5000; this.hurry(); }
+    this.drawn = now(); if (!this.role) return; const g = this.game, T = g.theme; this.t += dt; if (this.asked.size && now() - this.asked.values().next().value.at > 900 && now() - (this.hub?.seen ?? 0) > 1500) { /* not a word from the host; if it's only slow, waiting is better than getting out of step */ log('host is slow'); this.slow = now() + 5000; this.hurry(); }
     if (T && !this.loading) for (const L of this.role === 'guest' ? [this.lane] : [...this.players.values()]) while (L.q.length) {
         const m = L.q[0], mine = this.role === 'guest' && m.f === this.n; if (m.k < this.epoch) { L.q.shift(); continue; } if (m.k > this.epoch) break; if (m.x) { L.q.shift(); this.asked.delete(mine ? m.id : 0); continue; } /* an answered press goes ahead at once, but everything is timed as if it had waited its turn like the rest, so what had finished by then is the same everywhere */ let due = m.at + L.off + DELAY; if (now() < due - (m.id ? DELAY : 0)) break; if (this.role === 'host') due = Math.min(due, now()); this.catchUp(due, m.a); if (this.ahead(m.e) && now() < due + (!m.id && (T.anims.length || g.interact.things.some(t => t.fly)) ? 3000 : 350)) break; /* let our own copy finish what it's doing first: it nearly always gets there by itself */ L.q.shift(); if (this.role === 'host' && !m.told) this.pass(m, due); this.at(due, () => mine ? this.pressed(m.id) : this.run(m.e, this.players.get(m.f ?? 0)));
     }
@@ -162,7 +162,7 @@ export class Net {
   pass(m, due) { const x = m.e[0] === 'p' && !this.game.interact.byId.get(m.e[1])?.enabled || undefined; this.send({ t: 'ev', k: m.k, at: Math.round(due), a: this.game.theme?.anims.length ?? 0, e: m.e, f: m.f, id: m.id, x }, m.id ? undefined : m.f); }
   /** Nothing moving, nothing in anybody's hand, nothing on its way. */
   get still() { const g = this.game, T = g.theme; return !!T && !this.loading && now() - g.lastAction > 1200 && !this.asked.size && !this.lane.q.length && [...this.players.values()].every(p => !p.q.length && p.ptrs.every(r => !r.held && !r.grabbed)) && g.input.all.every(p => !p.held && !p.grabbed) && !T.anims.some(a => a.d < 6) && !g.interact.things.some(t => t.fly); }
-  state() { const I = this.game.interact; return { r: I.things.filter(t => t.kind === 'rotary' && t.enabled && !t.mine).map(t => [t.nid, t.value]), s: I.sockets.map(s => s.item?.nid ?? 0), d: [...this.game.theme.solved] }; }
+  state() { const I = this.game.interact; return { r: I.things.filter(t => t.kind === 'rotary' && t.enabled && !t.mine && Number.isFinite(t.value)).map(t => [t.nid, t.value]), s: I.sockets.map(s => s.item?.nid ?? 0), d: [...this.game.theme.solved] }; }
   /** When all is quiet the host says how its room stands. If this one has stood differently twice running, put it right. */
   tidy(m) {
     const g = this.game, T = g.theme, I = g.interact, p = this.players.get(0); if (m.k !== this.epoch || !p || !this.still || m.n !== this.box.got || m.g !== this.box.sent.length) { this.odd = null; return; } const me = this.state(), R = new Map(me.r), L = [];
@@ -170,12 +170,12 @@ export class Net {
     const key = L.join(); if (!key || this.fixed.has(key)) { this.odd = null; return; } if (this.odd !== key) { this.odd = key; return; } this.odd = null; this.fixed.add(key); log('tidied ' + key.slice(0, 80)); (this.tidied ??= []).push(key); const as = (...e) => { this.run(e, p); I.landAll(); };
     if (more.length) this.send({ t: 'solved', f: this.n, k: this.epoch, ids: more }); this.applying = true; try { for (const id of m.d) if (!T.solved.has(id)) T.solve(id); } finally { this.applying = false; } I.landAll();
     for (const [nid, v] of m.r) { const t = I.byId.get(nid); if (t?.enabled && R.has(nid) && t.value !== v) { as('b', nid, 0); as('r', nid, 0, v); as('e', nid, 0, 0); } }
-    m.s.forEach((v, i) => { const s = I.sockets[i], was = s.item, it = v && I.byId.get(v); if ((was?.nid ?? 0) === v || v && !it?.enabled) return; if (was && !(v && s.swap)) { if (!was.enabled) return; as('g', was.nid, 0); as('d', was.nid, 0); } if (v) { as('g', v, 0); as('u', v, 0, i); } });
+    m.s.forEach((v, i) => { const s = I.sockets[i], was = s.item, it = v && I.byId.get(v); if ((was?.nid ?? 0) === v || v && !it || was?.done || it?.done) return; for (const t of [was, it]) if (t) t.enabled = true; /* it may have been out of reach under something */ if (was && !(v && s.swap)) { as('g', was.nid, 0); as('d', was.nid, 0); } if (v) { as('g', v, 0); as('u', v, 0, i); } });
   }
-  /** Most puzzles ignore you while something is still pouring or sliding. So before a friend's next move is made here, finish whatever had finished on their screen by then, or it would be ignored here and the two rooms would drift apart. `n` is how many tweens they still had going, which settles the close calls. */
+  /** Most puzzles ignore you while something is still pouring or sliding. So before a move is made, here or on a friend's screen, finish whatever is due to have finished by then and nothing else, or it would be ignored on one screen and not on the other. `n` is how many tweens the one who made the move still had going, which settles the close calls. */
   catchUp(due, n = 99) {
     const g = this.game, T = g.theme; for (const t of [...g.interact.things]) if (t.fly?.done && t.fly.end < due) t.land();
-    for (let i = 0; i < 80 && T.anims.some(a => a.end < due - 60 || a.end < due + 300 && T.anims.length > n); i++) T.step(.05);
+    for (let i = 0; i < 200; i++) { let a = null; for (const q of T.anims) if (!a || q.end < a.end) a = q; if (!a || !(a.end <= due - (n === 99 ? 0 : 20) || a.end < due + 300 && T.anims.length > n)) break; T.finish(a); }
   }
   /** Has a friend's screen got further than ours? Either it says a puzzle is solved, or it's using something that hasn't finished arriving here, like a key in a drawer that's still sliding open. */
   ahead(e) { const g = this.game; if (e[0] === 's') return !g.theme.solved.has(e[3]); if (!'gbp'.includes(e[0]) || !g.theme.anims.length) return false; const t = g.interact.byId.get(e[1]); return !!t && !t.enabled; }
