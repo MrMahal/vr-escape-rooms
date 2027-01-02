@@ -72,9 +72,11 @@ def wait(x, t, B):
         assert s in S, s; i = S.index(s); a = at.get(i, (0, None))[1]; b = at.get(i + 1, (None, 0))[0]
         if a is None or b is None: print('   no place found for the wait after', s); continue
         m = (a + b) / 2; g = min((q for q in Q if q[0] > .2 and abs(sum(q) / 2 - m) < .7), key=lambda q: abs(sum(q) / 2 - m) - (q[1] - q[0]), default=None)
-        if g is None: print('   no gap after', s); continue
+        if g is None:  # said in one go: part them at the quietest moment between the two
+            e = level(x); lo, hi = max(0, int(a * 100) - 22), min(len(e), int(b * 100) + 23); q = lo + int(np.argmin(np.convolve(e[lo:hi], np.ones(3) / 3, 'same'))); g = (q * .01, q * .01 + .01); print('   parted after', s, round(g[0], 2))
         cuts.append((sum(g) / 2, max(0, n - (g[1] - g[0]))))
-    for c, n in sorted(cuts, reverse=True): k = int(c * SR); x = np.concatenate([x[:k], np.zeros(int(n * SR), np.float32), x[k:]])
+    f = int(SR * .015)
+    for c, n in sorted(cuts, reverse=True): k = int(c * SR); A, Z = x[:k].copy(), x[k:].copy(); A[-f:] *= np.linspace(1, 0, f); Z[:f] *= np.linspace(0, 1, f); x = np.concatenate([A, np.zeros(int(n * SR), np.float32), Z])
     return x
 def mp3(x, f): x = np.concatenate([np.zeros(int(SR * .05)), x * .80 / np.abs(x).max(), np.zeros(int(SR * .15))]); e = lameenc.Encoder(); e.set_bit_rate(64); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); d = e.encode((x * 32767).astype(np.int16).tobytes()) + e.flush(); open(f, 'wb').write(d); return len(x) / SR
 if __name__ == '__main__':

@@ -11,7 +11,7 @@ import { buildRoof } from './sleuth/roof.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z); const door = (x, w, h) => [V(x, 0, -w), V(x, 0, w), V(x, h, w), V(x, h, -w)];
 
 export default class Sleuth extends Theme {
-  static id = 'sleuth'; static lines = LINES; static voice = 'Bramble'; static title = 'The Victorian Detective'; static guide = 'Sergeant Bramble, the badger'; static guideName = 'the badger'; static endsAfter = 54; static when = { first: 26.5, last: 39 };
+  static id = 'sleuth'; static lines = LINES; static voice = 'Bramble'; static title = 'The Victorian Detective'; static guide = 'Sergeant Bramble, the badger'; static guideName = 'the badger'; static endsAfter = 48; static when = { first: 27.4, last: 34.6 };
   static blurb = "London, a foggy night in autumn. At nine o'clock every street lamp in the city went out at once, and nobody knows why. Miss Finch, the great detective of Lantern Street, has gone to look, and she's left the case to you. Sergeant Bramble of the police will help. He's a badger, he's very thorough, and he'd like you to know that he's never been wrong about a biscuit.";
   async load(progress) {
     const names = ['sleuth_study', 'sleuth_loft', 'sleuth_roof'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
