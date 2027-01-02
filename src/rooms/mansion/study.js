@@ -56,7 +56,7 @@ export function buildStudy(T, S, view) {
   buildLens(T, S, st, dr, db); const lens = st.lens.o;
   T.puzzle('drawer', 0, ['clock'], ["The clock gave you a small brass key. Something in this room has a brass keyhole.", "Try the top drawer of the dark chest to the left of the fire.", "Hold the key and point it at the keyhole in the top drawer, then let go."], inst => {
     if (st.key.by) { st.key.by.held = null; st.key.by = null; } st.key.enabled = false; key.visible = true; if (!st.key.socket || !lock.item) { lock.item = null; lock.put(st.key, true); } dr.attach(key); st.lockThing.enabled = false; lens.visible = true; const z0 = dr.position.z; const go = k => { dr.position.z = z0 + .26 * k; }; dr.attach(lens);
-    if (!inst) { audio.play('unlock', dr); audio.play('wood', dr, .8, .45); const kq = key.quaternion.clone(); T.anim(.4, k => { key.quaternion.copy(E(0, 0, -Math.PI / 2 * k)).multiply(kq); }); }
+    const kq = key.quaternion.clone(); if (inst) key.quaternion.copy(E(0, 0, -Math.PI / 2)).multiply(kq); else { audio.play('unlock', dr); audio.play('wood', dr, .8, .45); T.anim(.4, k => { key.quaternion.copy(E(0, 0, -Math.PI / 2 * k)).multiply(kq); }); }
     const end = () => { st.lens.setHome(lens.getWorldPosition(V()), lens.getWorldQuaternion(new THREE.Quaternion())); g.scene.attach(lens); st.lens.enabled = true; }; if (inst) { go(1); dr.updateMatrixWorld(true); end(); } else T.anim(1, go, end, .5);
   });
   // ---- 3. the riddle casket
