@@ -78,12 +78,14 @@ export class Net {
   setting(k, v) { if (this.role === 'host' && k === 'timer') this.send({ t: 'timer', v }); }
   /** Partly finished puzzles for someone who joins late: what has been done to things that are still in play. */
   history(all) {
-    const I = this.game.interact, T = this.game.theme, out = []; for (const e of this.log) { if (e[0] === 'c') { if (T.solved.has(T.shared[e[3]]?.id)) continue; } else if (!I.byId.get(e[1])?.enabled) continue; const l = out.at(-1); if (l && e[0] === 'r' && l[0] === 'r' && l[1] === e[1]) out.pop(); out.push(e); }
+    const I = this.game.interact, T = this.game.theme, out = [], busy = T.anims.length > 0; /* some things are only off for a moment, while something moves */ for (const e of this.log) { if (e[0] === 's') { out.push(e); continue; } if (e[0] === 'c') { if (T.solved.has(T.shared[e[3]]?.id)) continue; } else if (!busy && !I.byId.get(e[1])?.enabled) continue; const l = out.at(-1); if (l && e[0] === 'r' && l[0] === 'r' && l[1] === e[1]) out.pop(); out.push(e); }
     const last = new Map(); out.forEach((e, i) => { if (e[0] === 'g' || e[0] === 'b') last.set(e[1], i); else if ('udte'.includes(e[0])) last.delete(e[1]); }); const held = new Set(last.values()); return all ? out : out.filter((e, i) => !held.has(i)); // whatever is in somebody's hand this second is left out
   }
+  /** Puts a fresh copy of the room the way it was left. Puzzles are finished at the point in the story where they were finished, because a press that did nothing before one was solved would count if it came after. */
+  restore(solved, L) { const T = this.game.theme, told = new Set(L.filter(e => e[0] === 's').map(e => e[3])), rest = f => { const w = this.applying; this.applying = true; for (const id of solved) if (f(id)) T.solve(id, true); this.applying = w; }; rest(id => !told.has(id)); if (L.length) this.replay(L); rest(() => true); }
   replay(L) {
-    const g = this.game, T = g.theme, hand = [new Remote(0, true), new Remote(1, true), new Remote(2, true)], vol = audio.volumes.sfx; audio.volumes.sfx = 0; g.quiet = this.applying = true; const settle = () => { for (let i = 0; i < 60; i++) { let busy = T.anims.some(q => q.d < 3); for (const t of g.interact.things) { t.tick?.(.05); if (t.fly) busy = true; } T.tick(.05); if (!busy) break; } };
-    try { for (const e of L) { this.act_(e, hand[e[2] ?? 0]); if (!'gb'.includes(e[0])) settle(); } } catch (e) { log('replay ' + e.message); } hand.forEach(h => this.letGo(h)); settle(); audio.volumes.sfx = vol; g.quiet = this.applying = false;
+    const g = this.game, T = g.theme, hand = [new Remote(0, true), new Remote(1, true), new Remote(2, true)], vol = audio.volumes.sfx; audio.volumes.sfx = 0; g.quiet = this.applying = this.replaying = true; const settle = () => { for (let i = 0; i < 60; i++) { let busy = T.anims.some(q => q.d < 3); for (const t of g.interact.things) { t.tick?.(.05); if (t.fly) busy = true; } T.tick(.05); if (!busy) break; } };
+    try { for (const e of L) { if (e[0] === 's') { T.solve(e[3], true); continue; } this.act_(e, hand[e[2] ?? 0]); if (!'gb'.includes(e[0])) settle(); } } catch (e) { log('replay ' + e.message); } hand.forEach(h => this.letGo(h)); settle(); audio.volumes.sfx = vol; g.quiet = this.applying = this.replaying = false;
   }
   // ------------------------------------------------------------ what people do
   /** Note something the player here has just done, and tell the others. */
@@ -93,7 +95,7 @@ export class Net {
   /** Sliding is continuous, so it goes out a few times a second, with the last spot always sent before letting go. */
   slide(t, p, q) { if (!this.applying && !p.remote) (this.pend ??= new Map()).set(t, [p, r3(q.x), r3(q.y)]); }
   flush() { if (!this.pend?.size) return; const L = [...this.pend]; this.pend.clear(); for (const [t, [p, x, y]] of L) this.act('m', t, p, x, y); }
-  solved(id) { if (!this.applying) { const e = ['s', 0, 0, id]; if (this.role) this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
+  solved(id) { this.note(['s', 0, 0, id]); if (!this.applying) { const e = ['s', 0, 0, id]; if (this.role) this.send({ t: 'ev', k: this.epoch, at: Math.round(now()), e }); } }
   act_(e, r) {
     const [kind, nid, , x, y] = e, g = this.game, I = g.interact, T = g.theme; if (kind === 's') return T.solve(x); if (kind === 'c') return T.shared[x]?.fn(...y);
     const t = I.byId.get(nid); if (!t) return log('no thing ' + nid); if (!t.by && t.enabled && 'tudrme'.includes(kind)) { this.letGo(r); if (t.kind === 'item') t.grab(r); else if (t.begin) { t.by = r; r.grabbed = t; } /* its start was lost on the way */ } const mine = t.by === r;
@@ -126,7 +128,7 @@ export class Net {
     const g = this.game, T = g.theme; this.timer = m.timer; this.started = m.started; if (T && !this.loading && T.id === m.theme && T.seed === m.seed && T.built === m.level && T.shareKey === `${m.theme}${m.seed}${m.level}`) { // only lost touch for a moment: swap what each of us solved meanwhile
       this.epoch = m.k; this.box.sent.slice(m.got).forEach(e => this.raw(this.hub, e)); this.send({ t: 'solved', k: m.k, ids: [...T.solved].filter(id => !m.solved.includes(id)) }); this.applying = true; for (const id of m.solved) T.solve(id, true); this.applying = false; g.elapsed = Math.max(g.elapsed, m.elapsed); return; }
     this.loading = m; if (g.renderer.xr.isPresenting || this.opts.inside?.()) g.openMenu([{ title: 'Opening the room' }, 'One moment.']); const mine = m; for (const p of this.players.values()) p.q = p.q.filter(e => e.k >= m.k);
-    try { await this.opts.open(m); if (this.loading !== mine) return; this.epoch = m.k; g.theme.shareKey = `${m.theme}${m.seed}${m.level}`; g.elapsed = m.elapsed; g.hintsUsed = m.hints; g.hintLevel = m.hintLevel; this.applying = true; for (const id of m.solved) g.theme.solve(id, true); this.applying = false; if (m.log.length) this.replay(m.log); g.placeAtSpawn(); } catch (e) { log('room ' + e.message); console.error(e); } finally { this.applying = false; if (this.loading === mine) this.loading = null; }
+    try { await this.opts.open(m); if (this.loading !== mine) return; this.epoch = m.k; g.theme.shareKey = `${m.theme}${m.seed}${m.level}`; g.elapsed = m.elapsed; g.hintsUsed = m.hints; g.hintLevel = m.hintLevel; this.restore(m.solved, m.log); this.log = [...m.log, ...m.solved.filter(id => !m.log.some(e => e[0] === 's' && e[3] === id)).map(id => ['s', 0, 0, id])]; /* if the other person goes, this copy can still be saved */ g.placeAtSpawn(); } catch (e) { log('room ' + e.message); console.error(e); } finally { this.applying = false; if (this.loading === mine) this.loading = null; }
     if (g.renderer.xr.isPresenting || this.opts.inside?.()) { if (this.started) { this.applying = true; try { g.begin(true); } finally { this.applying = false; } } else { g.menu.visible = false; g.showLobby(); } } this.changed();
   }
   posed(p, m) {
