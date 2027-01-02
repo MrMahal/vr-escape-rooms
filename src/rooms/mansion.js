@@ -45,7 +45,7 @@ export default class Mansion extends Theme {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current) this.enter(i); this.peek(e, i);
     const t = shared.time.value; this.sections[0].glow.value = 1 + .035 * Math.sin(t * 7.1) * Math.sin(t * 3.3);
     const o = this.owls[this.current]; this.watchYou(o, e, dt, t);
-    for (const f of this.ticks ?? []) f(dt, t);
+    this.runTicks(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
 }

@@ -60,6 +60,10 @@ def cloth(axis, at, w, h, mat, face, folds=9, amp=.035, kind='static'):
     for j in range(6):
         for i in range(n): k = j * (n + 1) + i; q = (k, k + 1, k + n + 2, k + n + 1); f.append(q[::-1] if (face > 0) == (axis == 'x') else q)  # the lit side must face the room, or light behind the curtain is painted on its front
     return mesh('cloth', v, f, mat, kind, smooth=70)
+def potplant(x, y, rot, pot, rim, soil, s=.74):
+    """One money tree in a round pot. The model is a row of four, two metres apart: take the tallest and leave the rest, or they stand in the walls and the doorways."""
+    lathe('pot', [(0, 0), (.15, 0), (.17, .02), (.19, .10), (.205, .28), (0, .28)], (x, y, 0), pot, seg=32); lathe('potr', [(.200, .26), (.225, .27), (.225, .32), (.185, .32), (.180, .29)], (x, y, 0), rim, seg=32); cyl('soil', .183, .01, (x, y, .292), soil, seg=28)
+    a = math.radians(rot); model('pachira_aquatica_01', (x - 4 * s * math.cos(a), y - 4 * s * math.sin(a), .29), rot, s, budget=7000, drop=('bark_a', 'bark_b', 'bark_c', 'leaves_a', 'leaves_b', 'leaves_c'))
 def hang(at, L, gold, glow, s=1.0, name='x'):
     """A pierced brass lamp on a chain, hung from `at`."""
     x, y, z = at; cyl('ch', .006, L, (x, y, z - L / 2), gold, seg=6); zz = z - L

@@ -74,7 +74,7 @@ LX, LY = -13.60, -W + .92; box('l0', (1.36, 1.36, .30), (LX, LY, .15), marble, b
 # rug, guide, lamps, plants, floating lights
 box('rug', (2.6, 1.30, .012), (CX + .35, 0, .006), red, bevel=.003); box('rug2', (2.42, 1.12, .004), (CX + .35, 0, .013), silk, bevel=0)
 sx, sy = -12.75, 1.15; lathe('gs2', [(0, 0), (.17, 0), (.17, .04), (.10, .09), (.07, .16), (.07, .72), (.10, .80), (.15, .84), (.15, .88), (0, .88)], (sx, sy, 0), marble, seg=28); empty('guide', (sx, sy, .882), (0, 0, 145))
-model('brass_vase_01', (X0 + .42, -W + .42, 0), 0, 1.5, budget=3000); model('brass_vase_03', (X0 + .45, W - .45, 0), 0, 1.5, budget=2500); model('brass_diya_lantern', (X0 + .62, -1.35, 0), 0, 1.3, budget=3000); model('pachira_aquatica_01', (X1 - .45, -W + .5, 0), 80, .85, budget=8000)
+model('brass_vase_01', (X0 + .42, -W + .42, 0), 0, 1.5, budget=3000); model('brass_vase_03', (X0 + .45, W - .45, 0), 0, 1.5, budget=2500); model('brass_diya_lantern', (X0 + .62, -1.35, 0), 0, 1.3, budget=3000); potplant(X1 - .60, -W + .58, 80, blue, gold, flat('potsoil', (.05, .035, .025), 1))
 hang((CX, 0, H + 1.04), 1.62, gold, glow, 1.5); lamp('POINT', (CX, 0, H - 1.05), (1, .62, .30), 44, .16)
 for sx2 in (-1, 1):
     for s in (-1, 1): hang((CX + sx2 * 2.65, s * 2.55, H), .75, gold, glow, .9); lamp('POINT', (CX + sx2 * 2.65, s * 2.55, H - .98), (1, .62, .30), 13, .12)

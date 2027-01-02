@@ -123,9 +123,11 @@ export class Theme {
   /** The guide turns its head to watch you, and blinks. */
   watchYou(o, e, dt, t) { if (!o.userData.greeted) this.greet(o); for (const q of this.owls) q.visible = q === o; const h = o.userData.head, d = o.worldToLocal(PC.copy(e)); const yaw = Math.max(-1.2, Math.min(1.2, Math.atan2(d.x, d.z))); h.rotation.y += (yaw - h.rotation.y) * Math.min(1, dt * 3); h.rotation.z = .08 * Math.sin(t * .7); const bl = (t % 5.3) < .12 ? .1 : 1; o.userData.eyes.forEach(q => { q.scale.y = (o.userData.eyeY ?? .0125) * bl; }); }
   loop(kind, at, vol) { this.loops.push(audio.loop(kind, at, vol)); }
-  tick(dt) { this.step(dt); this.update?.(dt); }
+  /** Each piece of clockwork runs on its own, so one that trips can't stop the rest. */
+  tick(dt) { const g = this.game; g.safe('tweens', () => this.step(dt)); g.safe('room', () => this.update?.(dt)); }
+  runTicks(dt, t) { const g = this.game, L = this.ticks ?? []; for (let i = 0; i < L.length; i++) try { L[i](dt, t); } catch (e) { g.fault('clockwork ' + i, e); } }
   /** Move every tween on. One that has only just begun waits for the next frame, so none can finish early by the clock. */
-  step(dt) { const net = this.game.net; for (const a of [...this.anims]) { if (a.fresh) { a.fresh = false; continue; } a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.fn(ease(k)); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) net.at(Math.min(a.end, net.clock()), a.done); } } }
+  step(dt) { const net = this.game.net; for (const a of [...this.anims]) { if (a.fresh) { a.fresh = false; continue; } a.t += dt; if (a.t < 0) continue; let k = Math.min(1, a.t / a.d); try { a.fn(ease(k)); } catch (e) { this.game.fault('tween', e); k = 1; /* give up on the movement, but still do what comes after it */ } if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) try { net.at(Math.min(a.end, net.clock()), a.done); } catch (e) { this.game.fault('after a tween', e); } } } }
   dispose() {
     this.loops.forEach(l => l.stop()); audio.music(null); const g = this.game;
     const bin = r => { if (!r) return; r.parent?.remove(r); r.traverse(o => { if (!o.geometry) return; o.geometry.dispose(); for (const m of [].concat(o.material ?? [])) { for (const k of ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap']) if (m[k]?.isTexture) m[k].dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value?.isTexture) u.value.dispose(); m.dispose?.(); } }); };

@@ -37,7 +37,7 @@ export default class Wizard extends Theme {
   }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
-    const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);
+    const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); this.runTicks(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
 }

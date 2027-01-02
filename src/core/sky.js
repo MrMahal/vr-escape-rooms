@@ -57,7 +57,7 @@ const at = (x, z) => new THREE.Vector3(x, 1.6, z), CARRY = {
   temple_court: { sky: s => tile(s) }, temple_sun: { sky: s => tile(s) },
   temple_sanctum: { sunset: s => wrapRound(s, at(-17, 0), { high: 0x9c8190, low: 0x241926, side: 1.6, up: 2.4, down: 1.2, by: .32 }) },
   wizard_tower: { dawn: s => wrapRound(s, at(-15, 0), { high: 0x7088b4, low: 0x46313b, side: .6, down: .8 }) },
-  palace_court: { garden: s => capRound(s, { high: 0x1c1949, low: 0x324242, rise: 5, sink: 1 }) },
+  palace_court: { garden: s => capRound(s, { high: 0x1c1949, low: 0x324242, rise: 5, sink: 1, round: false }) },
   palace_pavilion: { sky: s => capRound(s, { high: 0x050718 }) },
   museum_vault: { dawn: s => capRound(s, { high: 0x3c5d96, on: .3, by: .24 }) },
   galleon_hold: { moonsky: s => tile(s) },

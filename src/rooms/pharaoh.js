@@ -38,7 +38,7 @@ export default class Pharaoh extends Theme {
   }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
-    const t = shared.time.value, o = this.owls[this.current]; this.watchYou(o, e, dt, t); o.userData.head.position.y = o.userData.y0 + .0018 * Math.sin(t * 1.2); for (const f of this.ticks ?? []) f(dt, t);
+    const t = shared.time.value, o = this.owls[this.current]; this.watchYou(o, e, dt, t); o.userData.head.position.y = o.userData.y0 + .0018 * Math.sin(t * 1.2); this.runTicks(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
 }

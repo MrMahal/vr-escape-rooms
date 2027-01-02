@@ -54,7 +54,7 @@ for c in AC:
     reveal('y', -W, c, AW, AS, AR, .42, marble, 1, foot=SILL); box('sill', (2 * AW + .36, .62, .07), (c, -W - .14, SILL - .034), marble, bevel=.012); band('y', -W, c - AW - .15, c + AW + .15, .0, SILL - .07, .06, marble, 1)
     for i in range(3): panel('sp', 'y', -W + .06, [(c - .66 + i * .45, .12), (c - .24 + i * .45, .12), (c - .24 + i * .45, .48), (c - .66 + i * .45, .48)], .010, teal, 1); [panel('sf', 'y', -W + .07, palart.petal(c - .45 + i * .45, .30, .02, .13, j * math.pi / 4, .030, 6), .008, gold, 1) for j in range(8)]
     jali('rj', 'y', -W - .34, c - AW + .01, c + AW - .01, SILL, SILL + .40, marble, 1, cell=.118, d=.035); box('rjt', (2 * AW - .02, .07, .045), (c, -W - .322, SILL + .42), marble, bevel=.01)
-backdrop('garden', 13, -2.6, 7.4, 172, 368, (0, -W + 1.2, 0), picture('pal_gardenp', f'{G}/pal_garden.png', 1))
+backdrop('garden', 13, -2.6, 7.4, 187, 353, (0, -W + 1.2, 0), picture('pal_gardenp', f'{G}/pal_garden.png', 1), u=(15 / 196, 181 / 196))      # any further round and it stands in the pavilion, two rooms away
 # north wall: the frame for the moonlight screens. The game draws what shines through.
 box('bx', (2.30, .02, 1.34), (0, W + .16, 1.56), dark, bevel=0)
 for s in (-1, 1): box('fj', (.13, .30, 1.08), (s * 1.085, W + .02, 1.56), marble, bevel=.012, grain=False); box('fh', (2.30, .30, .13), (0, W + .02, 1.56 + s * .605), marble, bevel=.012)
@@ -78,7 +78,7 @@ empty('board', (TX, TY, .826), (0, 0, 0))
 # furniture, lamps, plants
 sx, sy = 1.72, 1.98; lathe('gs', [(0, 0), (.17, 0), (.17, .04), (.10, .09), (.07, .16), (.07, .72), (.10, .80), (.15, .84), (.15, .88), (0, .88)], (sx, sy, 0), marble, seg=28); lathe('gsg', [(.072, .44), (.090, .46), (.072, .48)], (sx, sy, 0), gold, seg=24); empty('guide', (sx, sy, .882), (0, 0, 120))
 model('planter_pot_clay', (3.05, -2.55, 0), 0, 1.0, budget=2500) if os.path.isdir(f'{ASSETS}/models/planter_pot_clay') else None
-model('pachira_aquatica_01', (-3.02, 2.62, 0), 40, .85, budget=9000); model('brass_vase_01', (2.95, 2.55, 0), 0, 1.5, budget=3000); model('brass_vase_03', (2.62, 2.72, 0), 60, 1.2, budget=2500); model('carved_wooden_elephant', (2.98, -1.62, 0), 250, 2.2, budget=7000); model('brass_diya_lantern', (-1.05, -2.72, 0), 0, 1.0, budget=3000)
+potplant(-2.94, 2.54, 40, teal, gold, flat('potsoil', (.05, .035, .025), 1)); model('brass_vase_01', (2.95, 2.55, 0), 0, 1.5, budget=3000); model('brass_vase_03', (2.62, 2.72, 0), 60, 1.2, budget=2500); model('carved_wooden_elephant', (2.98, -1.62, 0), 250, 2.2, budget=7000); model('brass_diya_lantern', (-1.05, -2.72, 0), 0, 1.0, budget=3000)
 for i, (x, y) in enumerate(((-2.35, 1.35), (2.35, 1.35), (-2.35, -1.05), (2.35, -1.05))): hang((x, y, H), 1.05, gold, glow, 1.0); lamp('POINT', (x, y, H - 1.30), (1, .60, .28), 20, .12)
 for c in AC: lamp('AREA', (c, -W - .95, 2.0), (1, .52, .44), 9, 1.2, (90, 0, 0), size_y=1.3)
 lamp('POINT', (0, 0, 3.2), (1, .80, .60), 34, .5); lamp('POINT', (.5, 0, 1.6), (1, .74, .52), 8, .3); lamp('AREA', (0, W - .35, 2.3), (.62, .70, 1), 8, 1.4, (35, 0, 0)); lamp('POINT', (X0 + .9, 0, 2.6), (1, .74, .48), 7, .2)

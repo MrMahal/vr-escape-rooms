@@ -38,7 +38,7 @@ export default class Sleuth extends Theme {
   }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i); const street = this.sections[0]?.nodes?.vista; if (street) street.visible = e.x > -12.3; // from the roof the real sky does that job, and the street's picture would stick up over the ridge
-    const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); for (const f of this.ticks ?? []) f(dt, t);
+    const t = shared.time.value; this.watchYou(this.owls[this.current], e, dt, t); this.runTicks(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
 }

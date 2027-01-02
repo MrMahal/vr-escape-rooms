@@ -38,7 +38,7 @@ export default class Samurai extends Theme {
   }
   update(dt) {
     const e = this.game.eye, i = this.sectionAt(e.x); if (i !== this.current && this.sections[i]) this.enter(i); this.peek(e, i);
-    const t = shared.time.value, o = this.owls[this.current]; this.watchYou(o, e, dt, t); o.userData.wings.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (.05 + .09 * Math.sin(t * 1.5)); }); for (const f of this.ticks ?? []) f(dt, t);
+    const t = shared.time.value, o = this.owls[this.current]; this.watchYou(o, e, dt, t); o.userData.wings.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (.05 + .09 * Math.sin(t * 1.5)); }); this.runTicks(dt, t);
   }
   onTick(f) { (this.ticks ??= []).push(f); }
 }
