@@ -6,6 +6,7 @@ import { V, E, placer, force, sparks, tap, lit, cin, canvasTex, NUM, ORD, say, r
 import { slots, reads, mends, makeMatches, chained, finish, makeDominoes, runs, iced, makeIcing } from './logic.js';
 
 export function buildWorktop(T, S, view) {
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.16, 3.2), new THREE.MeshBasicMaterial({ color: 0x1a1009 })); b.rotation.x = -Math.PI / 2; b.position.set(-3.54, -.004, s * 2.3); b.name = 'underbooks'; view.add(b); } // under the books: there's a hairline between the board and the table, and the garden shone through it
   const g = T.game, R = T.rand, st = T.top = {}, at = placer(S, view), lv = T.level;
   T.maps[0] = { spawn: { x: 2.3, z: 0, yaw: Math.PI / 2 }, zones: [[-3.02, 3.02, -2.72, 2.74], [-4.95, -2.94, -.30, .30]], blocks: [[-3.5, .44, -3, -2.34], [.76, 2.80, -3, -2.42], [-1.98, .94, 1.42, 3], [2.30, 3.2, 1.30, 3], [-3.2, -2.34, 1.98, 3], [2.98, 3.6, -2.2, -.9], [-3.5, -2.98, -1.5, -.86], [-3.5, -2.98, .86, 1.5]] }; T.maps[0].zones[1].open = () => T.gates[0]; T.guard(0, 'icing', [-4.5, -2.92, -.72, .72], 4.0);
   view.add(motes(60, new THREE.Box3(V(-3.2, .4, -2.7), V(3.2, 3.2, 2.7)), { size: 4, color: 0xfff0d0, opacity: .24 }));

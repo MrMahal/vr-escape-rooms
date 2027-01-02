@@ -14,3 +14,12 @@ theatre_stage theavelvet  # the far edges of curtain folds and the undersides of
 theatre_stage theagilt  # the insides of the footlight shells and the balcony scrolls, slivers
 theatre_wings theavelvet  # the far edges of the folds in the hanging borders
 theatre_wings theastars  # the same
+temple_court boulder_01              # under a leaning rock
+wizard_cellar iron                   # the chandelier's ring, from below
+wizard_cellar cellwall               # slivers behind the arches
+wizard_library damaskplum            # slivers inside the doorway
+palace_court gold                    # lamp caps, from below
+palace_pavilion gold                 # lamp caps, from below
+palace_pavilion pachira_aquatica_01_leaves   # leaves
+museum_gallery gothic_statue         # inside the folds of the robe
+palace_treasury gold                 # lamp caps, from below

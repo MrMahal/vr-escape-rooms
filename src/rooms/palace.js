@@ -16,7 +16,7 @@ export default class Palace extends Theme {
   async load(progress) {
     const names = ['palace_court', 'palace_treasury', 'palace_pavilion'].slice(0, +new URLSearchParams(location.search).get('only') || 3); let done = 0;
     this.sections = names.map(n => new Section(this.game, n)); await Promise.all(this.sections.map(s => s.load().then(() => progress(++done / names.length * .95))));
-    this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(.2, 2.8, 0); B?.key.value.set(-7.7, 2.7, 0); C?.key.value.set(-15.3, 2.7, 0);
+    this.trim = 'tight'; /* the night behind the throne shows through both doors, and nowhere else */ this.gates = [false, false]; this.view = [0, 1, 2].map(() => new THREE.Group()); this.view.forEach(g => this.extra.add(g)); const [A, B, C] = this.sections; A.key.value.set(.2, 2.8, 0); B?.key.value.set(-7.7, 2.7, 0); C?.key.value.set(-15.3, 2.7, 0);
     this.lights = [new THREE.HemisphereLight(0xffe8d0, 0x3a2838, 1.0), new THREE.PointLight(0xffcc98, 12, 12, 1.5), new THREE.PointLight(0xffa868, 5, 9, 1.6)]; this.lights.forEach(l => this.game.scene.add(l));
     this.lightAt = [[V(.3, 2.8, .4), V(-1.9, 1.9, 1.2)], [V(-7.0, 2.5, .2), V(-9.2, 2.1, -.4)], [V(-15.0, 2.7, .2), V(-16.4, 1.9, .3)]]; this.portals = [door(-4.20, .58, 2.32), door(-11.90, .58, 2.32)];
     // what the throne will ask about, decided once so every room agrees
@@ -30,7 +30,7 @@ export default class Palace extends Theme {
   map() { const z = [], b = []; for (const p of this.maps) { z.push(...p.zones); b.push(...p.blocks); } this.game.loco.setMap(z, b); }
   get maps() { return this._maps ??= []; }
   spawn() { return this.maps[this.gates[1] && this.solved.size ? 2 : this.gates[0] ? 1 : 0].spawn; }
-  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.sections[0].get('garden').visible = i < 2; for (const n of ['sky', 'lake']) if (this.sections[2]) this.sections[2].get(n).visible = i > 0; this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
+  enter(i) { this.current = i; const vis = this.joined(i); this.sections.forEach((s, k) => { s.group.visible = vis[k]; this.view[k].visible = vis[k]; }); this.game.liveSections = new Set([i, ...(this.gates[i] ? [i + 1] : [])]); this.sections[0].get('garden').visible = i < 2; if (this.sections[2]) { this.sections[2].get('lake').visible = i > 0; this.sections[2].get('sky').visible = vis[2]; } /* with both doors open you can see right through to the throne, and the night behind it */ this.lights[1].position.copy(this.lightAt[i][0]); this.lights[2].position.copy(this.lightAt[i][1]); }
   openGate(i) { this.gates[i] = true; this.enter(this.current); }
   sectionAt(x) { return x > -3.9 ? 0 : x > -11.75 ? 1 : 2; }
   start(resumed) {

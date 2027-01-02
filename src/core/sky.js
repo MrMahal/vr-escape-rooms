@@ -70,7 +70,7 @@ const at = (x, z) => new THREE.Vector3(x, 1.6, z), CARRY = {
   pharaoh_king: { desertview: s => capRound(s, { high: 0x426aad, low: 0x937058, on: .3, by: .26 }) },
   giant_sill: { garden: s => capRound(s, { on: .15 }) },
   airship_bridge: { sky_port: s => capRound(s, { on: 2.5 }), sky_star: s => capRound(s, { on: 2.5 }) },
-  west_office: { sky_office: s => capRound(s, { high: 0x476795, low: 0xb9785a, rise: 10, sink: 0, by: .08 }) },
+  west_office: { sky_office: s => capRound(s, { high: 0x476795, low: 0xb9785a, rise: 10, sink: 0, by: .08, on: .3 }) },
   west_vault: { sky_west: s => capRound(s, { high: 0x476695, rise: 10 }) },
   viking_hall: { stars: s => tile(s) },
   viking_dock: { sky_west: s => capRound(s, { high: 0x473b69, by: .16, rise: 7 }) },
